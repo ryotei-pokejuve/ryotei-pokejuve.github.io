@@ -218,7 +218,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script src="market.js?v=catalog-price-1"></script>
-<script src="cardcorpus.js?v=1"></script>
+<script src="cardcorpus.js?v=2"></script>
 <script>
 (function(){
   "use strict";
@@ -344,7 +344,9 @@
       var item = document.createElement("li");
       var link = document.createElement("a");
       link.className = "counterpart-card";
-      link.href = variant.url;
+      link.href = variant.catalog === "english" && variant.language === "en"
+        ? CARD_CORPUS.englishCardUrl(variant.setId, variant.id)
+        : variant.url;
 
       var language = document.createElement("span");
       language.textContent = languages.of(variant.language);

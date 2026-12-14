@@ -4,12 +4,13 @@
   var base = "https://pokemon.cardcorpus.com/v1/";
   var slug = /^[a-z0-9][a-z0-9-]*$/;
   var setIdPattern = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
+  var cardIdPattern = /^[a-z0-9][a-z0-9._-]*$/i;
   var requests = new Map();
 
-  function get(path){
+  function get(path, timeout = 6000){
     if(!requests.has(path)){
       var request = fetch(base + path + ".json", {
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(timeout),
         referrerPolicy: "no-referrer"
       }).then(function(response){
         if(response.status === 404) return null;
@@ -55,31 +56,44 @@
     return matches.length === 1 ? {setId: set.id, card: matches[0]} : null;
   }
 
-  async function getCounterparts(name, setCode, number){
-    var source = await findJapanesePrint(name, setCode, number);
-    var paintingId = source?.card.painting?.id;
+  function imageUrl(image, width = 240){
+    return /^[a-f0-9]{32}$/.test(image) ? "https://img.cardcorpus.com/s1/" + width + "/" + image + ".avif" : "";
+  }
+
+  function externalCardUrl(setId, cardId){
+    return "https://pennysleeve.app/sets/" + setId + "/" + encodeURIComponent(cardId);
+  }
+
+  async function linkedPrints(setId, card){
+    var paintingId = card?.painting?.id;
     if(typeof paintingId !== "string" || !slug.test(paintingId)) return [];
 
     var painting = await get("paintings/" + paintingId);
     var prints = painting?.prints;
-    var pointers = prints?.[source.setId]?.[source.card.id]?.links?.counterparts;
-    var variants = Object.values(pointers || {}).flatMap(function(pointer){
+    var pointers = prints?.[setId]?.[card.id]?.links?.counterparts;
+    return Object.values(pointers || {}).flatMap(function(pointer){
       if(pointer?.$kind !== "card" || !setIdPattern.test(pointer.set) ||
-        typeof pointer.id !== "string" || !/^[a-z0-9][a-z0-9._-]*$/i.test(pointer.id)) return [];
+        typeof pointer.id !== "string" || !cardIdPattern.test(pointer.id)) return [];
       var print = prints[pointer.set]?.[pointer.id];
-      if(!print?.name || !print.language || print.language === "ja") return [];
-      var image = print.picture?.front?.image;
+      if(!print?.name || !print.language) return [];
       return [{
+        id: pointer.id,
         language: print.language,
         name: print.name,
         number: print.number?.printed || print.number?.short || "",
+        shortNumber: print.number?.short || "",
         catalog: pointer.set.split("/")[0],
         setId: pointer.set,
-        url: "https://pennysleeve.app/sets/" + pointer.set + "/" + encodeURIComponent(pointer.id),
-        image: /^[a-f0-9]{32}$/.test(image) ? "https://img.cardcorpus.com/s1/240/" + image + ".avif" : ""
+        url: externalCardUrl(pointer.set, pointer.id),
+        image: imageUrl(print.picture?.front?.image)
       }];
     });
+  }
 
+  async function getCounterparts(name, setCode, number){
+    var source = await findJapanesePrint(name, setCode, number);
+    if(!source) return [];
+    var variants = (await linkedPrints(source.setId, source.card)).filter(function(print){ return print.language !== "ja"; });
     var catalogs = [...new Set(variants.map(function(variant){ return variant.catalog; }))];
     var indexes = await Promise.allSettled(catalogs.map(function(catalog){ return get("sets/" + catalog); }));
     var setNames = new Map();
@@ -98,5 +112,42 @@
     });
   }
 
-  window.CARD_CORPUS = {findJapanesePrint: findJapanesePrint, getCounterparts: getCounterparts};
+  function englishCardUrl(setId, cardId){
+    return "overseas.html?" + new URLSearchParams({set: setId, id: cardId});
+  }
+
+  async function getEnglishCatalog(){
+    var results = await Promise.all([get("sets/english"), get("cards/english", 25000)]);
+    if(!Array.isArray(results[0]?.sets) || !Array.isArray(results[1]?.cards)){
+      throw new Error("CardCorpus: English catalog unavailable");
+    }
+    return {
+      sets: results[0].sets,
+      cards: results[1].cards.filter(function(card){ return card.language === "en"; })
+    };
+  }
+
+  async function getEnglishCard(setId, cardId){
+    if(!setIdPattern.test(setId) || !setId.startsWith("english/") ||
+      typeof cardId !== "string" || !cardIdPattern.test(cardId)) return null;
+    var set = await get("sets/" + setId);
+    if(set?.id !== setId) return null;
+    var card = set.cards.find(function(print){ return print.id === cardId && print.language === "en"; });
+    return card ? {set: set, card: card} : null;
+  }
+
+  async function getJapaneseCounterpart(setId, englishCard){
+    var variants = await linkedPrints(setId, englishCard);
+    var print = variants.find(function(variant){
+      return variant.catalog === "japanese" && variant.language === "ja";
+    });
+    if(!print) return null;
+    var set = await get("sets/" + print.setId);
+    return {...print, setName: set?.name || "", setCode: set?.code || ""};
+  }
+
+  window.CARD_CORPUS = {
+    findJapanesePrint, getCounterparts, getEnglishCatalog, getEnglishCard,
+    getJapaneseCounterpart, englishCardUrl, imageUrl, numberKey
+  };
 })();

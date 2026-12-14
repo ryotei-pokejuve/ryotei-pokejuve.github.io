@@ -16,21 +16,28 @@ function fixture({failFirstRequest = false} = {}){
     painting: {id: "pikachu-8grf"}
   };
   const english = {name: "Pikachu", language: "en", number: card.number, picture: {front: {image}}};
+  const englishDetail = {...english, id: "173", painting: card.painting};
   const data = {
     "sets/japanese": {sets: [{code: "SV2a", id: japaneseSetId}]},
-    ["sets/" + japaneseSetId]: {id: japaneseSetId, language: "ja", cards: [card]},
+    ["sets/" + japaneseSetId]: {id: japaneseSetId, language: "ja", code: "SV2a", name: "ポケモンカード151", cards: [card]},
     "sets/english": {sets: [{id: englishSetId, name: "Scarlet & Violet 151"}]},
+    "cards/english": {cards: [englishDetail, {id: "1", language: "ja"}]},
+    ["sets/" + englishSetId]: {id: englishSetId, cards: [englishDetail]},
     "paintings/pikachu-8grf": {
       prints: {
         [japaneseSetId]: {
           "173": {
+            ...card, language: "ja",
             links: {
               counterparts: {english: {$kind: "card", set: englishSetId, id: "173"}},
               reprints: [{set: englishSetId, id: "025"}]
             }
           }
         },
-        [englishSetId]: {"173": english, "025": {...english, number: {printed: "025/165"}}}
+        [englishSetId]: {
+          "173": {...english, links: {counterparts: {japanese: {$kind: "card", set: japaneseSetId, id: "173"}}}},
+          "025": {...english, number: {printed: "025/165"}}
+        }
       }
     }
   };
@@ -78,4 +85,27 @@ test("retries transient provider errors", async () => {
   const {api} = fixture({failFirstRequest: true});
   await assert.rejects(api.getCounterparts("ピカチュウ", "SV2a", "173"), /503/);
   assert.equal((await api.getCounterparts("ピカチュウ", "SV2a", "173")).length, 1);
+});
+
+test("the English catalog and details only include English prints", async () => {
+  const {api, calls} = fixture();
+  const catalog = await api.getEnglishCatalog();
+  assert.equal(catalog.cards.length, 1);
+  assert.equal(catalog.cards[0].language, "en");
+  assert.equal(catalog.sets[0].id, englishSetId);
+  const detail = await api.getEnglishCard(englishSetId, "173");
+  assert.equal(detail.card.name, "Pikachu");
+  assert.equal(await api.getEnglishCard(englishSetId, "174"), null);
+  assert.equal(await api.getEnglishCard(japaneseSetId, "173"), null);
+  assert.equal(calls.includes("sets/" + japaneseSetId), false);
+});
+
+test("an English detail only links back to its explicit Japanese counterpart", async () => {
+  const {api} = fixture();
+  const {card} = await api.getEnglishCard(englishSetId, "173");
+  const counterpart = await api.getJapaneseCounterpart(englishSetId, card);
+  assert.equal(counterpart.name, "ピカチュウ");
+  assert.equal(counterpart.number, "173/165");
+  assert.equal(counterpart.setCode, "SV2a");
+  assert.equal(await api.getJapaneseCounterpart(englishSetId, {...card, id: "025"}), null);
 });
