@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const title = 'りょていのサイト｜ポケカ開封・引退品のYouTube動画';
 const description = 'ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。';
-const canonicalUrl = 'https://ryotei-pokejuve.github.io/';
+const canonicalUrl = 'https://ryotei.blog/';
 
 assert.match(html, new RegExp(`<title>${title}</title>`), 'the existing title remains unchanged');
 assert.match(
@@ -17,5 +17,21 @@ assert.match(html, new RegExp(`<meta property="og:title" content="${title}">`));
 assert.match(html, new RegExp(`<meta property="og:description" content="${description}">`));
 assert.match(html, /<meta property="og:type" content="website">/);
 assert.match(html, new RegExp(`<meta property="og:url" content="${canonicalUrl}">`));
+
+const guide = 'pikachu-151-guide.html';
+const guideHtml = fs.readFileSync(guide, 'utf8');
+const blogHtml = fs.readFileSync('blog.html', 'utf8');
+const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+const robots = fs.readFileSync('robots.txt', 'utf8');
+
+for (const page of ['search.html', 'overseas.html', guide]) {
+  assert.ok(html.includes('href="' + page + '"'), page + ' is linked in the static homepage');
+  assert.ok(sitemap.includes('<loc>' + canonicalUrl + page + '</loc>'), page + ' is in the sitemap');
+}
+assert.ok(blogHtml.includes('href="' + guide + '"'));
+assert.ok(guideHtml.includes('<link rel="canonical" href="' + canonicalUrl + guide + '">'));
+assert.match(guideHtml, /<h1>ピカチュウ 173\/165/);
+assert.ok(robots.includes('Sitemap: ' + canonicalUrl + 'sitemap.xml'));
+assert.doesNotMatch(sitemap, /\.github\.io|card\.html\?|admin\.html/);
 
 console.log('TASK-003 SEO metadata contract test: PASS');

@@ -4,11 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>りょていのサイト｜ポケカ開封・引退品のYouTube動画</title>
   <meta name="description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
-  <link rel="canonical" href="https://ryotei-pokejuve.github.io/">
+  <link rel="canonical" href="https://ryotei.blog/">
   <meta property="og:title" content="りょていのサイト｜ポケカ開封・引退品のYouTube動画">
   <meta property="og:description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://ryotei-pokejuve.github.io/">
+  <meta property="og:url" content="https://ryotei.blog/">
   <meta name="google-adsense-account" content="ca-pub-3405662051867998">
   <link rel="icon" type="image/jpg" href="ryotei.jpg">
   <link rel="stylesheet" href="assets/css/2d-tokens.css"><link rel="stylesheet" href="assets/css/preview-2d.css">
@@ -34,6 +34,14 @@
       font-size:.72em;
       letter-spacing:.04em;
     }
+    .terminal-shell{grid-template-rows:auto auto minmax(420px,1fr) auto auto}
+    .home-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .home-links .mode-link{justify-content:center;text-align:center;line-height:1.4;min-width:0}
+    .home-links .mode-link:hover{background:var(--bar-bg);color:var(--bar-ink)}
+    @media(max-width:550px){
+      .home-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .home-links .guide-link{grid-column:1/-1}
+    }
     .history-list{
       margin:12px 0 0;
       padding-left:1.25rem;
@@ -56,6 +64,11 @@
       </dl>
       <div class="status-actions"><span class="mode-chip" aria-label="現在の表示モード">2D</span><button id="sound-toggle" type="button" aria-label="サウンドを切り替える" aria-pressed="false">SOUND: <span>OFF</span></button><button id="theme-toggle" type="button" aria-label="配色テーマを切り替える" aria-pressed="false">THEME: <span>DARK</span></button><a class="mode-link mode-link-coming-soon" id="lain-toggle" aria-disabled="true" tabindex="-1">3D MODE <span class="coming-soon-label">COMING SOON</span></a></div>
     </header>
+    <nav class="home-links" aria-label="カード図鑑とガイド">
+      <a class="mode-link" href="search.html">日本語版カード図鑑</a>
+      <a class="mode-link" href="overseas.html">海外版カード図鑑</a>
+      <a class="mode-link guide-link" href="pikachu-151-guide.html">ピカチュウ151の見分け方</a>
+    </nav>
     <section id="main-content" class="main-window win2" aria-label="メニューとコンテンツ">
       <nav class="menu-pane" aria-labelledby="menu-heading"><div class="pane-heading"><h2 id="menu-heading">MENU</h2><span id="item-count" aria-hidden="true"></span></div><div id="menu-list" class="menu-list" role="listbox" aria-label="サイトメニュー" tabindex="0"></div></nav>
       <article class="detail-pane" aria-labelledby="detail-title"><div class="pane-heading detail-heading"><div><p class="eyebrow">CONTENT</p><h2 id="detail-title">読み込み中</h2></div><span id="detail-code" class="detail-code" aria-hidden="true">DATA / --</span></div><div id="detail-content" class="detail-content"></div></article>

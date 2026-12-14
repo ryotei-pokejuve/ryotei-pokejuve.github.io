@@ -5,3 +5,5 @@ Disallow: /lain.html
 Disallow: /preview-2d.html
 Disallow: /preview-3d.html
 Disallow: /assets/3d/
+
+Sitemap: https://ryotei.blog/sitemap.xml
