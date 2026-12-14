@@ -2,6 +2,7 @@
   "use strict";
 
   const corpus = window.CARD_CORPUS;
+  const search = window.OVERSEAS_SEARCH;
   const params = new URLSearchParams(location.search);
   const setId = params.get("set") || "";
   const cardId = params.get("id");
@@ -53,28 +54,52 @@
   }
 
   async function renderList(){
-    const catalog = await corpus.getEnglishCatalog();
-    const sets = new Map(catalog.sets.map(set => [set.id, set]));
+    const [catalog, japanese] = await Promise.all([
+      corpus.getEnglishCatalog(), corpus.getJapaneseSearchData()
+    ]);
+    const index = search.buildIndex(japanese);
+    const packs = new Map(catalog.sets.map(set => [set.id, index.packInfo(set)]));
+    const rarities = new Map([...new Set(catalog.cards.map(search.rarityId))]
+      .map(id => [id, search.rarityLabel(id)])
+      .sort((a, b) => a[1].localeCompare(b[1], "ja")));
     const form = byId("filters");
     const field = name => form.elements.namedItem(name);
-    const selectedSet = sets.has(setId) ? setId : "";
+    const selectedSet = packs.has(setId) ? setId : "";
     const name = (params.get("name") || "").slice(0, 100);
+    const pack = (params.get("pack") || "").slice(0, 100);
+    const rarity = params.get("rarity") || "";
     const number = (params.get("number") || "").slice(0, 40);
-    const wantedName = nameKey(name);
+    const matchesName = index.matchName(name);
+    const wantedPack = search.compactKey(pack);
     const wantedNumber = corpus.numberKey(number);
+    const qualifiedPacks = new Set([...packs].filter(([, info]) => info.search.includes(wantedPack))
+      .map(([id]) => id));
 
     field("set").replaceChildren(new Option("すべて", ""));
     for(const set of [...catalog.sets].reverse()){
-      field("set").add(new Option(set.name + (set.code ? " (" + set.code + ")" : ""), set.id));
+      field("set").add(new Option(packs.get(set.id).label, set.id));
     }
+    field("rarity").replaceChildren(new Option("すべて", ""));
+    for(const [id, label] of rarities){
+      field("rarity").add(new Option(label, id));
+    }
+
     field("set").value = selectedSet;
     field("name").value = name;
+    field("pack").value = pack;
+    field("rarity").value = rarities.has(rarity) ? rarity : "";
     field("number").value = number;
     form.hidden = false;
 
+    const note = byId("search-note");
+    if(japanese.partial) note.textContent = "日本語の検索用データを一部取得できませんでした。英語名や型番でも検索できます。";
+    note.hidden = false;
+
     const results = catalog.cards.filter(card =>
       (!selectedSet || card.set === selectedSet) &&
-      (!wantedName || nameKey([card.name, card.subtitle].filter(Boolean).join(" ")).includes(wantedName)) &&
+      (!wantedPack || qualifiedPacks.has(card.set)) &&
+      (!rarities.has(rarity) || search.rarityId(card) === rarity) &&
+      matchesName(card) &&
       (!wantedNumber || corpus.numberKey(printedNumber(card)) === wantedNumber ||
         corpus.numberKey(card.number?.short) === wantedNumber)
     );
@@ -98,8 +123,13 @@
         const link = node("a");
         link.className = "card-tile";
         link.href = corpus.englishCardUrl(card.set, card.id);
-        link.append(image(card, 240, true), node("strong", card.name, "en"),
-          node("small", printedNumber(card)), node("small", sets.get(card.set)?.name, "en"));
+        const japaneseName = index.cardLabel(card);
+        const packLabel = packs.get(card.set)?.label;
+        const numberAndRarity = [printedNumber(card), search.rarityLabel(search.rarityId(card))].filter(Boolean);
+        link.append(image(card, 240, true));
+        if(japaneseName) link.append(node("strong", japaneseName, "ja"), node("small", card.name, "en"));
+        else link.append(node("strong", card.name, "en"));
+        link.append(node("small", numberAndRarity.join(" · ")), node("small", packLabel));
         item.append(link);
         return item;
       });
@@ -191,7 +221,7 @@
     const rows = [
       ["言語", node("span", "英語")], ["型番", node("span", printedNumber(card))],
       ["収録セット", setLink], ["セット記号", node("span", set.code)],
-      ["レアリティ", node("span", card.rarity, "en")], ["発売日", node("span", date?.replaceAll("-", "/"))]
+      ["レアリティ", node("span", search.rarityLabel(search.rarityId(card)))], ["発売日", node("span", date?.replaceAll("-", "/"))]
     ];
     for(const [label, value] of rows){
       if(!value.textContent) continue;

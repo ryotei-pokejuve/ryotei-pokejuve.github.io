@@ -127,6 +127,39 @@
     };
   }
 
+  async function getJapaneseSearchData(){
+    var loaded = await Promise.allSettled([
+      get("cards/japanese", 25000), get("pokemon", 15000), get("sets/japanese"),
+      fetch("data/overseas-set-links.json").then(function(response){
+        if(!response.ok) throw new Error("Overseas set links unavailable");
+        return response.json();
+      }), get("sets/english")
+    ]);
+    var [cards, pokemon, sets, setLinks, english] = loaded.map(function(result){ return result.value; });
+    setLinks ||= {};
+    var partial = loaded.some(function(result){ return !result.value; });
+    var pending = sets && loaded[3].status === "fulfilled"
+      ? (english?.sets || []).filter(function(set){
+        return set.linkCount && !Object.hasOwn(setLinks, set.id) &&
+          setIdPattern.test(set.id) && set.id.startsWith("english/");
+      }) : [];
+    for(var start = 0; start < pending.length; start += 4){
+      var batch = pending.slice(start, start + 4);
+      var details = await Promise.allSettled(batch.map(function(set){ return get("sets/" + set.id); }));
+      details.forEach(function(result, index){
+        if(!result.value){ partial = true; return; }
+        setLinks[batch[index].id] = (result.value?.links || []).filter(function(link){
+          return link.catalog === "japanese" && link.sameCardCount > 0 &&
+            ["equivalent", "merged_into", "subset_of"].includes(link.relation);
+        }).map(function(link){ return link.id; });
+      });
+    }
+    return {
+      cards: cards?.cards || [], species: pokemon?.species || [], sets: sets?.sets || [],
+      setLinks: setLinks, partial: partial
+    };
+  }
+
   async function getEnglishCard(setId, cardId){
     if(!setIdPattern.test(setId) || !setId.startsWith("english/") ||
       typeof cardId !== "string" || !cardIdPattern.test(cardId)) return null;
@@ -148,6 +181,6 @@
 
   window.CARD_CORPUS = {
     findJapanesePrint, getCounterparts, getEnglishCatalog, getEnglishCard,
-    getJapaneseCounterpart, englishCardUrl, imageUrl, numberKey
+    getJapaneseCounterpart, getJapaneseSearchData, englishCardUrl, imageUrl, numberKey
   };
 })();
