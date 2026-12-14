@@ -47,6 +47,17 @@
   .price-value{font-size:18px;color:var(--blue);font-weight:bold}
   .updated{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
   .external-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .card-counterparts{border:3px solid #293363;background:#fbf6e6}
+  .card-counterparts summary{cursor:pointer;font-weight:bold;padding:10px 14px;min-height:44px}
+  .card-counterparts summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .counterpart-status{margin:0 14px 12px;color:var(--sub)}
+  .counterpart-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:0 14px;margin:0 0 14px}
+  .counterpart-grid:empty{display:none}
+  .counterpart-card{display:flex;flex-direction:column;gap:4px;height:100%;padding:8px;border:1px solid var(--line);color:var(--ink);background:var(--white);text-decoration:none;overflow-wrap:anywhere}
+  .counterpart-card:is(:hover,:focus-visible) strong{text-decoration:underline}
+  .counterpart-card img,.counterpart-image-placeholder{width:min(100%, 144px);aspect-ratio:63 / 88;align-self:center;object-fit:contain}
+  .counterpart-image-placeholder{display:grid;place-items:center;background:var(--panel);font-size:12px}
+  .counterpart-card small{color:var(--sub)}
   .catalog-credit{margin:14px 0 0;font-size:11px}
   .store-search-link{
     display:inline-block;
@@ -184,6 +195,11 @@
         </div>
       </div>
     </section>
+    <details id="card-counterparts" class="card-counterparts detail-section" hidden>
+      <summary>他言語版</summary>
+      <p id="counterpart-status" class="counterpart-status" role="status" hidden></p>
+      <ul id="counterpart-grid" class="counterpart-grid"></ul>
+    </details>
     <section id="price-section" style="display:none">
       <h2>PRICE</h2>
       <div class="price-box" id="price-box"></div>
@@ -202,6 +218,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script src="market.js?v=catalog-price-1"></script>
+<script src="cardcorpus.js?v=1"></script>
 <script>
 (function(){
   "use strict";
@@ -303,26 +320,72 @@
     setupRushBuyLink(name, setCode, rawNumber);
   }
 
-  async function rushPrintedNumber(name, setCode, number){
-    var base = "https://pokemon.cardcorpus.com/v1/sets/";
-    var signal = AbortSignal.timeout(6000);
-    var indexResponse = await fetch(base + "japanese.json", {signal:signal, referrerPolicy:'no-referrer'});
-    if(!indexResponse.ok) return "";
-    var index = await indexResponse.json();
-    var sets = index.sets.filter(function(set){
-      return String(set.code || "").trim().toUpperCase() === setCode.toUpperCase() &&
-        /^japanese\/[a-z0-9][a-z0-9-]*$/.test(set.id);
+  function setupCounterparts(card){
+    if(!card.name || !card.set_code || !card.card_number) return;
+    var section = document.getElementById("card-counterparts");
+    var status = document.getElementById("counterpart-status");
+    var grid = document.getElementById("counterpart-grid");
+    var languages = new Intl.DisplayNames(["ja"], {type:"language"});
+    var requested = false;
+
+    function showStatus(message){
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function imagePlaceholder(){
+      var placeholder = document.createElement("span");
+      placeholder.className = "counterpart-image-placeholder";
+      placeholder.textContent = "画像なし";
+      return placeholder;
+    }
+
+    function renderVariant(variant){
+      var item = document.createElement("li");
+      var link = document.createElement("a");
+      link.className = "counterpart-card";
+      link.href = variant.url;
+
+      var language = document.createElement("span");
+      language.textContent = languages.of(variant.language);
+      link.append(language);
+      if(variant.image){
+        var image = document.createElement("img");
+        image.alt = "";
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("error", function(){ image.replaceWith(imagePlaceholder()); }, {once:true});
+        image.src = variant.image;
+        link.append(image);
+      }else{
+        link.append(imagePlaceholder());
+      }
+      var name = document.createElement("strong");
+      name.lang = variant.language;
+      name.textContent = variant.name;
+      var number = document.createElement("small");
+      number.textContent = variant.number;
+      var setName = document.createElement("small");
+      setName.lang = variant.language;
+      setName.textContent = variant.setName;
+      link.append(name, number, setName);
+      item.append(link);
+      return item;
+    }
+
+    section.hidden = false;
+    section.addEventListener("toggle", function(){
+      if(!section.open || requested) return;
+      requested = true;
+      showStatus("他言語版を読み込み中…");
+      CARD_CORPUS.getCounterparts(card.name, card.set_code, card.card_number).then(function(variants){
+        grid.replaceChildren(...variants.map(renderVariant));
+        showStatus(variants.length ? "" : "対応する他言語版の情報はまだありません。");
+      }).catch(function(){
+        requested = false;
+        showStatus("他言語版を取得できませんでした。閉じて開き直すと再試行できます。");
+      });
     });
-    if(sets.length !== 1) return "";
-    var response = await fetch(base + sets[0].id + ".json", {signal:signal, referrerPolicy:'no-referrer'});
-    if(!response.ok) return "";
-    var set = await response.json();
-    if(set.id !== sets[0].id || set.language !== "ja") return "";
-    var namesMatch = function(printed){ return String(printed || "").normalize("NFKC").trim() === name.normalize("NFKC"); };
-    var matches = set.cards.filter(function(card){
-      return card.number && String(card.number.short) === number && namesMatch(card.name);
-    });
-    return matches.length === 1 ? String(matches[0].number.printed || "").trim() : "";
   }
 
   function setupRushBuyLink(name, setCode, rawNumber){
@@ -340,7 +403,8 @@
     var numberReady = false;
     function resolveNumber(){
       if(!lookup){
-        lookup = rushPrintedNumber(name, setCode, rawNumber).then(function(printed){
+        lookup = CARD_CORPUS.findJapanesePrint(name, setCode, rawNumber).then(function(match){
+          var printed = match?.card.number?.printed;
           if(printed) setBuyNumber(printed);
         }).catch(function(){ /* The buyback link can still use the catalog number. */ })
           .finally(function(){ numberReady = true; });
@@ -640,6 +704,7 @@
     }).catch(function(){ /* The primary card details remain available. */ });
     setupMercariLink(card);
     setupShopSearchLinks(card);
+    setupCounterparts(card);
     addImage(card); renderPrices(prices);
     loading.style.display="none"; content.style.display="block";
   }).catch(function(err){
