@@ -55,6 +55,16 @@ class CatalogSyncTest(unittest.TestCase):
         updated = sync.get_releases(self.fetch, dt.date(2026, 11, 27), None)
         self.assertEqual(len(updated[0]["cards"]), 2)
 
+    def test_card_corpus_picture_uses_documented_cdn_url(self):
+        image_id = "a1" * 16
+        self.card["picture"]["front"]["image"] = image_id
+        card = sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None)[0]["cards"][0]
+        self.assertEqual(card["image_url"], f"https://img.cardcorpus.com/s1/480/{image_id}.avif")
+        self.assertEqual(card["image_source_note"], sync.CARD_CORPUS_IMAGE_NOTE)
+        self.card["picture"]["front"]["image"] = "https://example.org/wrong.jpg"
+        malformed = sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None)[0]["cards"][0]
+        self.assertNotIn("image_url", malformed)
+
     def test_metadata_only_preview(self):
         self.entry["cardCount"] = self.detail["cardCount"] = 0
         self.detail["cards"] = []
@@ -80,6 +90,7 @@ class CatalogSyncTest(unittest.TestCase):
         self.assertEqual(sync.get_releases(self.fetch, dt.date(2027, 3, 1), "m8")[0]["code"], "M8")
 
     def test_seed_merge_preserves_approved_urls_and_cards_missing_from_feed(self):
+        self.card["picture"]["front"]["image"] = "b" * 32
         source = sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None)
         seed = [{
             "code": "m8", "name": "テストパック", "cards": [
@@ -92,6 +103,7 @@ class CatalogSyncTest(unittest.TestCase):
         self.assertEqual(len(combined), 1)
         self.assertEqual([row["card_number"] for row in combined[0]["cards"]], ["001", "007"])
         self.assertEqual(combined[0]["cards"][0]["image_source_note"], "Licensed")
+        self.assertEqual(combined[0]["cards"][0]["image_url"], "https://example.org/approved.jpg")
         self.assertEqual(combined[0]["cards"][0]["rarity"], "AR")
 
     def test_seed_requires_permission_note(self):
@@ -140,7 +152,11 @@ class CatalogSyncTest(unittest.TestCase):
                          [f"{number:03d}" for number in range(1, 115)])
         secret = release["cards"][-1]
         self.assertEqual((secret["name"], secret["rarity"]), ("メガルカリオZex", "MUR"))
-        self.assertFalse(any(row.get("image_url") for row in release["cards"]))
+        urls = {row["image_url"] for row in release["cards"]}
+        self.assertEqual(len(urls), 114)
+        for row in release["cards"]:
+            self.assertRegex(row["image_url"], r"^https://img\.cardcorpus\.com/s1/480/[a-f0-9]{32}\.avif$")
+            self.assertEqual(row["image_source_note"], sync.CARD_CORPUS_IMAGE_NOTE)
 
 
 if __name__ == "__main__":

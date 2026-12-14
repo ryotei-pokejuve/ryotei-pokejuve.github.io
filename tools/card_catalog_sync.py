@@ -23,6 +23,9 @@ EXPANSION_TYPES = {"expansion", "special_expansion"}
 SET_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,23}")
 SET_SLUG = re.compile(r"japanese/[a-z0-9][a-z0-9-]*")
 COLLECTOR_NUMBER = re.compile(r"[A-Za-z0-9]{1,16}")
+CARD_CORPUS_PICTURE_ID = re.compile(r"[a-f0-9]{32}")
+CARD_CORPUS_IMAGE_ROOT = "https://img.cardcorpus.com/s1/480/"
+CARD_CORPUS_IMAGE_NOTE = "CardCorpus CDN (direct display)"
 SET_NAMES = {"japanese/aura-seeker": "ハドウシーカー"}
 CATEGORIES = {"pokemon": "Pokemon", "trainer": "Trainer", "energy": "Energy"}
 FINISHES = {"holo": "holo", "non_holo": "normal"}
@@ -141,7 +144,13 @@ def parse_card(raw):
         if species_id.isascii() and species_id.isdigit() and int(species_id) > 0:
             optional["pokedex_number"] = int(species_id)
     card.update({key: value for key, value in optional.items() if value})
-    # CardCorpus licenses the compiled data separately from third-party art.
+    picture = raw.get("picture")
+    front = picture.get("front") if isinstance(picture, dict) else None
+    picture_id = front.get("image") if isinstance(front, dict) else None
+    if isinstance(picture_id, str) and CARD_CORPUS_PICTURE_ID.fullmatch(picture_id):
+        # Keep the documented display URL. CardCorpus serves the artwork from its CDN.
+        card["image_url"] = CARD_CORPUS_IMAGE_ROOT + picture_id + ".avif"
+        card["image_source_note"] = CARD_CORPUS_IMAGE_NOTE
     return card
 
 
@@ -255,7 +264,11 @@ def merge_releases(seeds, published):
         cards = {card["card_number"]: card for card in seed.get("cards", [])}
         for card in release["cards"]:
             number = card["card_number"]
-            cards[number] = {**cards.get(number, {}), **card}
+            previous = cards.get(number, {})
+            cards[number] = {**previous, **card}
+            if previous.get("image_url") and previous.get("image_source_note") != CARD_CORPUS_IMAGE_NOTE:
+                cards[number]["image_url"] = previous["image_url"]
+                cards[number]["image_source_note"] = previous["image_source_note"]
         combined["cards"] = list(cards.values())
         by_code[code] = combined
     return sorted(by_code.values(), key=lambda row: row.get("release_date", ""))

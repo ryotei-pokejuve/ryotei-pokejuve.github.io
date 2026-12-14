@@ -17,7 +17,9 @@
           "category": "Pokemon",
           "illustrator": "Yoriyuki Ikegami",
           "regulation_mark": "J",
-          "pokedex_number": 69
+          "pokedex_number": 69,
+          "image_url": "https://img.cardcorpus.com/s1/480/f1fbc87a3f96d97e3d61127f6880b971.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "002",
@@ -28,7 +30,9 @@
           "category": "Pokemon",
           "illustrator": "IKEDA Saki",
           "regulation_mark": "J",
-          "pokedex_number": 70
+          "pokedex_number": 70,
+          "image_url": "https://img.cardcorpus.com/s1/480/a38547d29b592d631dd109b0790d9deb.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "003",
@@ -39,7 +43,9 @@
           "category": "Pokemon",
           "illustrator": "Gapao",
           "regulation_mark": "J",
-          "pokedex_number": 71
+          "pokedex_number": 71,
+          "image_url": "https://img.cardcorpus.com/s1/480/c7c9e1458bdedd508bbe46eca5fe65e1.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "004",
@@ -50,7 +56,9 @@
           "category": "Pokemon",
           "illustrator": "nisimono",
           "regulation_mark": "J",
-          "pokedex_number": 193
+          "pokedex_number": 193,
+          "image_url": "https://img.cardcorpus.com/s1/480/7f00863afcf422a86e7ae9fe82aa5838.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "005",
@@ -61,7 +69,9 @@
           "category": "Pokemon",
           "illustrator": "Takumi Wada",
           "regulation_mark": "J",
-          "pokedex_number": 469
+          "pokedex_number": 469,
+          "image_url": "https://img.cardcorpus.com/s1/480/84bd605e3466bd78dc393c756d3e40c0.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "006",
@@ -72,7 +82,9 @@
           "category": "Pokemon",
           "illustrator": "Alex Braun",
           "regulation_mark": "J",
-          "pokedex_number": 252
+          "pokedex_number": 252,
+          "image_url": "https://img.cardcorpus.com/s1/480/08ed6e070b6b254e675430257aa62171.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "007",
@@ -83,7 +95,9 @@
           "category": "Pokemon",
           "illustrator": "Kazuki Minami",
           "regulation_mark": "J",
-          "pokedex_number": 253
+          "pokedex_number": 253,
+          "image_url": "https://img.cardcorpus.com/s1/480/8e77e4433d357d14f9c41da3e72902e1.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "008",
@@ -94,7 +108,9 @@
           "category": "Pokemon",
           "illustrator": "PLANETA Yamashita",
           "regulation_mark": "J",
-          "pokedex_number": 254
+          "pokedex_number": 254,
+          "image_url": "https://img.cardcorpus.com/s1/480/c66e5732ef00f1c163b935cce56f7fea.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "009",
@@ -105,7 +121,9 @@
           "category": "Pokemon",
           "illustrator": "Ayako Ozaki",
           "regulation_mark": "J",
-          "pokedex_number": 588
+          "pokedex_number": 588,
+          "image_url": "https://img.cardcorpus.com/s1/480/9fee9e93ccde5b6270f8e305fa6f545b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "010",
@@ -116,7 +134,9 @@
           "category": "Pokemon",
           "illustrator": "USGMEN",
           "regulation_mark": "J",
-          "pokedex_number": 616
+          "pokedex_number": 616,
+          "image_url": "https://img.cardcorpus.com/s1/480/00bf8368d32c541aa73a3bf5672f498e.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "011",
@@ -127,7 +147,9 @@
           "category": "Pokemon",
           "illustrator": "Yuta Kawazu",
           "regulation_mark": "J",
-          "pokedex_number": 617
+          "pokedex_number": 617,
+          "image_url": "https://img.cardcorpus.com/s1/480/63efce106dadf55a182c4619b9117faa.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "012",
@@ -138,7 +160,9 @@
           "category": "Pokemon",
           "illustrator": "Mina Nakai",
           "regulation_mark": "J",
-          "pokedex_number": 37
+          "pokedex_number": 37,
+          "image_url": "https://img.cardcorpus.com/s1/480/dacc2f020e798800622bd7596235bb13.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "013",
@@ -149,7 +173,9 @@
           "category": "Pokemon",
           "illustrator": "Gemi",
           "regulation_mark": "J",
-          "pokedex_number": 38
+          "pokedex_number": 38,
+          "image_url": "https://img.cardcorpus.com/s1/480/f2564089d6f97d8551ca39a395408ec1.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "014",
@@ -160,7 +186,9 @@
           "category": "Pokemon",
           "illustrator": "Kariya",
           "regulation_mark": "J",
-          "pokedex_number": 7
+          "pokedex_number": 7,
+          "image_url": "https://img.cardcorpus.com/s1/480/3588dd057fe624d4e11a766fcb13d3c2.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "015",
@@ -171,7 +199,9 @@
           "category": "Pokemon",
           "illustrator": "yeinART",
           "regulation_mark": "J",
-          "pokedex_number": 8
+          "pokedex_number": 8,
+          "image_url": "https://img.cardcorpus.com/s1/480/f61cf27e94e84fc998194513bf2624b1.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "016",
@@ -182,7 +212,9 @@
           "category": "Pokemon",
           "illustrator": "Tonji Matsuno",
           "regulation_mark": "J",
-          "pokedex_number": 9
+          "pokedex_number": 9,
+          "image_url": "https://img.cardcorpus.com/s1/480/0303fa02a4c0fe805c1a659a682c732f.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "017",
@@ -193,7 +225,9 @@
           "category": "Pokemon",
           "illustrator": "Katsunori Sato",
           "regulation_mark": "J",
-          "pokedex_number": 194
+          "pokedex_number": 194,
+          "image_url": "https://img.cardcorpus.com/s1/480/cb71b0901f2c0173ef7fd6b9d6df0bc3.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "018",
@@ -204,7 +238,9 @@
           "category": "Pokemon",
           "illustrator": "hncl",
           "regulation_mark": "J",
-          "pokedex_number": 195
+          "pokedex_number": 195,
+          "image_url": "https://img.cardcorpus.com/s1/480/88f38bda30b4e6922141d0621c1bacf7.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "019",
@@ -215,7 +251,9 @@
           "category": "Pokemon",
           "illustrator": "Shigenori Negishi",
           "regulation_mark": "J",
-          "pokedex_number": 418
+          "pokedex_number": 418,
+          "image_url": "https://img.cardcorpus.com/s1/480/33d7f1e918edebc8bba581c889eea7c9.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "020",
@@ -226,7 +264,9 @@
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
           "regulation_mark": "J",
-          "pokedex_number": 419
+          "pokedex_number": 419,
+          "image_url": "https://img.cardcorpus.com/s1/480/395af7b5bc0e3cc31f1c09209b928c71.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "021",
@@ -237,7 +277,9 @@
           "category": "Pokemon",
           "illustrator": "Keisin",
           "regulation_mark": "J",
-          "pokedex_number": 615
+          "pokedex_number": 615,
+          "image_url": "https://img.cardcorpus.com/s1/480/27f1e4eca58ae0b35fcae26b4640032f.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "022",
@@ -248,7 +290,9 @@
           "category": "Pokemon",
           "illustrator": "Taira Akitsu",
           "regulation_mark": "J",
-          "pokedex_number": 741
+          "pokedex_number": 741,
+          "image_url": "https://img.cardcorpus.com/s1/480/980badad0607dcba999839725b65461a.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "023",
@@ -259,7 +303,9 @@
           "category": "Pokemon",
           "illustrator": "CHORISO",
           "regulation_mark": "J",
-          "pokedex_number": 921
+          "pokedex_number": 921,
+          "image_url": "https://img.cardcorpus.com/s1/480/1eb004e9d551a1c8440bc39cf0111e06.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "024",
@@ -270,7 +316,9 @@
           "category": "Pokemon",
           "illustrator": "kawayoo",
           "regulation_mark": "J",
-          "pokedex_number": 922
+          "pokedex_number": 922,
+          "image_url": "https://img.cardcorpus.com/s1/480/05ae8b435a214d0384c54a52d4958047.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "025",
@@ -281,7 +329,9 @@
           "category": "Pokemon",
           "illustrator": "Ligton",
           "regulation_mark": "J",
-          "pokedex_number": 923
+          "pokedex_number": 923,
+          "image_url": "https://img.cardcorpus.com/s1/480/c686ee2a0103bd9ca85a1f3a96ba9487.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "026",
@@ -292,7 +342,9 @@
           "category": "Pokemon",
           "illustrator": "cochi8i",
           "regulation_mark": "J",
-          "pokedex_number": 177
+          "pokedex_number": 177,
+          "image_url": "https://img.cardcorpus.com/s1/480/cc0db0e6ba1ecac00dab3e3fa766514b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "027",
@@ -303,7 +355,9 @@
           "category": "Pokemon",
           "illustrator": "Mori Yuu",
           "regulation_mark": "J",
-          "pokedex_number": 178
+          "pokedex_number": 178,
+          "image_url": "https://img.cardcorpus.com/s1/480/38a2eff017cc2b6b3ea7f3c9b8c15bf9.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "028",
@@ -314,7 +368,9 @@
           "category": "Pokemon",
           "illustrator": "Yukihiro Tada",
           "regulation_mark": "J",
-          "pokedex_number": 307
+          "pokedex_number": 307,
+          "image_url": "https://img.cardcorpus.com/s1/480/1b2af8192ee854721d0d4b73b142e6b9.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "029",
@@ -325,7 +381,9 @@
           "category": "Pokemon",
           "illustrator": "Nisota Niso",
           "regulation_mark": "J",
-          "pokedex_number": 308
+          "pokedex_number": 308,
+          "image_url": "https://img.cardcorpus.com/s1/480/a4536dfd9ab46da7b785919a89f2eb79.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "030",
@@ -336,7 +394,9 @@
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
           "regulation_mark": "J",
-          "pokedex_number": 359
+          "pokedex_number": 359,
+          "image_url": "https://img.cardcorpus.com/s1/480/18dd2c3f79cfb037bb96b4aa2d96eaf0.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "031",
@@ -347,7 +407,9 @@
           "category": "Pokemon",
           "illustrator": "takuyoa",
           "regulation_mark": "J",
-          "pokedex_number": 561
+          "pokedex_number": 561,
+          "image_url": "https://img.cardcorpus.com/s1/480/738adc3e168de446ed3a140c02e38a63.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "032",
@@ -358,7 +420,9 @@
           "category": "Pokemon",
           "illustrator": "UKUMO uiti",
           "regulation_mark": "J",
-          "pokedex_number": 648
+          "pokedex_number": 648,
+          "image_url": "https://img.cardcorpus.com/s1/480/57d7555ffe21cd740c5dd450960d35d9.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "033",
@@ -369,7 +433,9 @@
           "category": "Pokemon",
           "illustrator": "Shinya Komatsu",
           "regulation_mark": "J",
-          "pokedex_number": 765
+          "pokedex_number": 765,
+          "image_url": "https://img.cardcorpus.com/s1/480/7f051f2be3e7b691210cc0be7962b30f.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "034",
@@ -380,7 +446,9 @@
           "category": "Pokemon",
           "illustrator": "Yuka Morii",
           "regulation_mark": "J",
-          "pokedex_number": 856
+          "pokedex_number": 856,
+          "image_url": "https://img.cardcorpus.com/s1/480/18f7472a665be878e126735466bd825a.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "035",
@@ -391,7 +459,9 @@
           "category": "Pokemon",
           "illustrator": "Tomowaka",
           "regulation_mark": "J",
-          "pokedex_number": 857
+          "pokedex_number": 857,
+          "image_url": "https://img.cardcorpus.com/s1/480/cdaf8bf097f4bafb03eb9ed6a45e0047.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "036",
@@ -402,7 +472,9 @@
           "category": "Pokemon",
           "illustrator": "YASHIRO Nanaco",
           "regulation_mark": "J",
-          "pokedex_number": 858
+          "pokedex_number": 858,
+          "image_url": "https://img.cardcorpus.com/s1/480/454c22f73f188b80d0864775f8ecbcac.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "037",
@@ -413,7 +485,9 @@
           "category": "Pokemon",
           "illustrator": "svlt",
           "regulation_mark": "J",
-          "pokedex_number": 66
+          "pokedex_number": 66,
+          "image_url": "https://img.cardcorpus.com/s1/480/5de33344bb3238a4d35ee5304a2e5245.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "038",
@@ -424,7 +498,9 @@
           "category": "Pokemon",
           "illustrator": "Tomoki Sone",
           "regulation_mark": "J",
-          "pokedex_number": 67
+          "pokedex_number": 67,
+          "image_url": "https://img.cardcorpus.com/s1/480/5b6209c849a30552800a8f9e206c3176.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "039",
@@ -435,7 +511,9 @@
           "category": "Pokemon",
           "illustrator": "Kazumasa Yasukuni",
           "regulation_mark": "J",
-          "pokedex_number": 68
+          "pokedex_number": 68,
+          "image_url": "https://img.cardcorpus.com/s1/480/d541f729f43058fcd21e18add9c8f227.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "040",
@@ -446,7 +524,9 @@
           "category": "Pokemon",
           "illustrator": "GOTO minori",
           "regulation_mark": "J",
-          "pokedex_number": 237
+          "pokedex_number": 237,
+          "image_url": "https://img.cardcorpus.com/s1/480/99d632f9d5a91be3fce1a312933f6355.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "041",
@@ -457,7 +537,9 @@
           "category": "Pokemon",
           "illustrator": "Miki Tanaka",
           "regulation_mark": "J",
-          "pokedex_number": 328
+          "pokedex_number": 328,
+          "image_url": "https://img.cardcorpus.com/s1/480/f6e3b9edb8302682c0b5dc4f1191f412.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "042",
@@ -468,7 +550,9 @@
           "category": "Pokemon",
           "illustrator": "Acorviart",
           "regulation_mark": "J",
-          "pokedex_number": 339
+          "pokedex_number": 339,
+          "image_url": "https://img.cardcorpus.com/s1/480/21bb7c3b11120a93c91539451bc30b46.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "043",
@@ -479,7 +563,9 @@
           "category": "Pokemon",
           "illustrator": "AKIRA EGAWA",
           "regulation_mark": "J",
-          "pokedex_number": 340
+          "pokedex_number": 340,
+          "image_url": "https://img.cardcorpus.com/s1/480/2428dbcf4a3a3cce47e959e2cce83392.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "044",
@@ -490,7 +576,9 @@
           "category": "Pokemon",
           "illustrator": "SENZAKI MAKOTO",
           "regulation_mark": "J",
-          "pokedex_number": 447
+          "pokedex_number": 447,
+          "image_url": "https://img.cardcorpus.com/s1/480/62a4d18deded86b0825e1cf42caa1eb0.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "045",
@@ -501,7 +589,9 @@
           "category": "Pokemon",
           "illustrator": "Anesaki Dynamic",
           "regulation_mark": "J",
-          "pokedex_number": 538
+          "pokedex_number": 538,
+          "image_url": "https://img.cardcorpus.com/s1/480/5584876bf6a717a76ce9aa516f97ec16.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "046",
@@ -512,7 +602,9 @@
           "category": "Pokemon",
           "illustrator": "Krgc",
           "regulation_mark": "J",
-          "pokedex_number": 701
+          "pokedex_number": 701,
+          "image_url": "https://img.cardcorpus.com/s1/480/90bc623060f6b06268e0b9256c479570.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "047",
@@ -523,7 +615,9 @@
           "category": "Pokemon",
           "illustrator": "Amelicart",
           "regulation_mark": "J",
-          "pokedex_number": 870
+          "pokedex_number": 870,
+          "image_url": "https://img.cardcorpus.com/s1/480/4b6cd1abf204a86f3bacf3ee60a3bcbe.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "048",
@@ -534,7 +628,9 @@
           "category": "Pokemon",
           "illustrator": "HYOGONOSUKE",
           "regulation_mark": "J",
-          "pokedex_number": 891
+          "pokedex_number": 891,
+          "image_url": "https://img.cardcorpus.com/s1/480/b4f5b96f8e610ffd0faa343d02bc006c.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "049",
@@ -545,7 +641,9 @@
           "category": "Pokemon",
           "illustrator": "danciao",
           "regulation_mark": "J",
-          "pokedex_number": 892
+          "pokedex_number": 892,
+          "image_url": "https://img.cardcorpus.com/s1/480/743a8314a1060769f5b4eb69e5172601.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "050",
@@ -556,7 +654,9 @@
           "category": "Pokemon",
           "illustrator": "Taiga Kasai",
           "regulation_mark": "J",
-          "pokedex_number": 892
+          "pokedex_number": 892,
+          "image_url": "https://img.cardcorpus.com/s1/480/ec52858664e06edf4e1fd832e139b10c.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "051",
@@ -567,7 +667,9 @@
           "category": "Pokemon",
           "illustrator": "Saboteri",
           "regulation_mark": "J",
-          "pokedex_number": 686
+          "pokedex_number": 686,
+          "image_url": "https://img.cardcorpus.com/s1/480/68fed73a98787e3b665b230c801d1044.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "052",
@@ -578,7 +680,9 @@
           "category": "Pokemon",
           "illustrator": "Kouki Saitou",
           "regulation_mark": "J",
-          "pokedex_number": 687
+          "pokedex_number": 687,
+          "image_url": "https://img.cardcorpus.com/s1/480/1f5eeeef4879177e980889a1badd4324.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "053",
@@ -589,7 +693,9 @@
           "category": "Pokemon",
           "illustrator": "OKUBO",
           "regulation_mark": "J",
-          "pokedex_number": 969
+          "pokedex_number": 969,
+          "image_url": "https://img.cardcorpus.com/s1/480/45e6f938acd4cf7fe5a73810297c2ee1.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "054",
@@ -600,7 +706,9 @@
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
           "regulation_mark": "J",
-          "pokedex_number": 970
+          "pokedex_number": 970,
+          "image_url": "https://img.cardcorpus.com/s1/480/02b05a1e66a4286fc30ed897843b5606.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "055",
@@ -611,7 +719,9 @@
           "category": "Pokemon",
           "illustrator": "matazo",
           "regulation_mark": "J",
-          "pokedex_number": 1003
+          "pokedex_number": 1003,
+          "image_url": "https://img.cardcorpus.com/s1/480/04bbf222353fef00d19f7ab30d8d0f40.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "056",
@@ -622,7 +732,9 @@
           "category": "Pokemon",
           "illustrator": "Terada Tera",
           "regulation_mark": "J",
-          "pokedex_number": 303
+          "pokedex_number": 303,
+          "image_url": "https://img.cardcorpus.com/s1/480/b2c71d039465408b24b8cddc4af387ca.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "057",
@@ -633,7 +745,9 @@
           "category": "Pokemon",
           "illustrator": "takuyoa",
           "regulation_mark": "J",
-          "pokedex_number": 448
+          "pokedex_number": 448,
+          "image_url": "https://img.cardcorpus.com/s1/480/1d52d7c2a495cda7dc47bac5fec2dde9.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "058",
@@ -644,7 +758,9 @@
           "category": "Pokemon",
           "illustrator": "Shiburingaru",
           "regulation_mark": "J",
-          "pokedex_number": 589
+          "pokedex_number": 589,
+          "image_url": "https://img.cardcorpus.com/s1/480/9563d4aea4c6a89b5b77ff9e3e80d802.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "059",
@@ -655,7 +771,9 @@
           "category": "Pokemon",
           "illustrator": "PLANETA Igarashi",
           "regulation_mark": "J",
-          "pokedex_number": 777
+          "pokedex_number": 777,
+          "image_url": "https://img.cardcorpus.com/s1/480/031ded924fc14d3b8c5e0c39398dca7b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "060",
@@ -666,7 +784,9 @@
           "category": "Pokemon",
           "illustrator": "Tomokazu Komiya",
           "regulation_mark": "J",
-          "pokedex_number": 965
+          "pokedex_number": 965,
+          "image_url": "https://img.cardcorpus.com/s1/480/f43c492bdc84a9bdd03a789fca90583b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "061",
@@ -677,7 +797,9 @@
           "category": "Pokemon",
           "illustrator": "Hachinana",
           "regulation_mark": "J",
-          "pokedex_number": 966
+          "pokedex_number": 966,
+          "image_url": "https://img.cardcorpus.com/s1/480/972ccee596a2124041ad1168e41975eb.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "062",
@@ -688,7 +810,9 @@
           "category": "Pokemon",
           "illustrator": "Yuriko Akase",
           "regulation_mark": "J",
-          "pokedex_number": 968
+          "pokedex_number": 968,
+          "image_url": "https://img.cardcorpus.com/s1/480/2ebd9bf413917a8488e937666b595af9.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "063",
@@ -699,7 +823,9 @@
           "category": "Pokemon",
           "illustrator": "Ryuta Fuse",
           "regulation_mark": "J",
-          "pokedex_number": 329
+          "pokedex_number": 329,
+          "image_url": "https://img.cardcorpus.com/s1/480/20045485cab5b1c897de80a9d5492ed7.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "064",
@@ -710,7 +836,9 @@
           "category": "Pokemon",
           "illustrator": "Sanosuke Sakuma",
           "regulation_mark": "J",
-          "pokedex_number": 330
+          "pokedex_number": 330,
+          "image_url": "https://img.cardcorpus.com/s1/480/b186802f0f335d8b8e1f69bb03cd1257.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "065",
@@ -721,7 +849,9 @@
           "category": "Pokemon",
           "illustrator": "Bun Toujo",
           "regulation_mark": "J",
-          "pokedex_number": 443
+          "pokedex_number": 443,
+          "image_url": "https://img.cardcorpus.com/s1/480/c9c7f163fd69ec2179be850ef9da24f5.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "066",
@@ -732,7 +862,9 @@
           "category": "Pokemon",
           "illustrator": "Takeshi Nakamura",
           "regulation_mark": "J",
-          "pokedex_number": 444
+          "pokedex_number": 444,
+          "image_url": "https://img.cardcorpus.com/s1/480/18f6c13a60f149d2bd1cffa2656dd2d6.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "067",
@@ -743,7 +875,9 @@
           "category": "Pokemon",
           "illustrator": "aky CG Works",
           "regulation_mark": "J",
-          "pokedex_number": 445
+          "pokedex_number": 445,
+          "image_url": "https://img.cardcorpus.com/s1/480/2f4dea33e1dc7daa66824e7cc5983273.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "068",
@@ -754,7 +888,9 @@
           "category": "Pokemon",
           "illustrator": "Dsuke",
           "regulation_mark": "J",
-          "pokedex_number": 780
+          "pokedex_number": 780,
+          "image_url": "https://img.cardcorpus.com/s1/480/b28e83e12437346c16a0223c9508a6cf.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "069",
@@ -765,7 +901,9 @@
           "category": "Pokemon",
           "illustrator": "Whisker",
           "regulation_mark": "J",
-          "pokedex_number": 52
+          "pokedex_number": 52,
+          "image_url": "https://img.cardcorpus.com/s1/480/bbe25883c65f8a04dca0f8bd8a6d6cad.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "070",
@@ -776,7 +914,9 @@
           "category": "Pokemon",
           "illustrator": "buchi",
           "regulation_mark": "J",
-          "pokedex_number": 53
+          "pokedex_number": 53,
+          "image_url": "https://img.cardcorpus.com/s1/480/04f6dce5316a09efd66d43dcf0150c17.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "071",
@@ -787,7 +927,9 @@
           "category": "Pokemon",
           "illustrator": "TOMATO MARKET",
           "regulation_mark": "J",
-          "pokedex_number": 352
+          "pokedex_number": 352,
+          "image_url": "https://img.cardcorpus.com/s1/480/f2bea208ee963f3c5fe581c82494c256.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "072",
@@ -798,7 +940,9 @@
           "category": "Pokemon",
           "illustrator": "satoma",
           "regulation_mark": "J",
-          "pokedex_number": 446
+          "pokedex_number": 446,
+          "image_url": "https://img.cardcorpus.com/s1/480/c09487f042f71cc7865a99874f1432b6.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "073",
@@ -809,7 +953,9 @@
           "category": "Pokemon",
           "illustrator": "bee4",
           "regulation_mark": "J",
-          "pokedex_number": 486
+          "pokedex_number": 486,
+          "image_url": "https://img.cardcorpus.com/s1/480/7ff411ac140b56980b535a44dcd7df3c.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "074",
@@ -819,7 +965,9 @@
           "set_order": 74,
           "category": "Trainer",
           "illustrator": "Studio Bora Inc.",
-          "regulation_mark": "J"
+          "regulation_mark": "J",
+          "image_url": "https://img.cardcorpus.com/s1/480/f183f5827d5de7140d63a2a8bc5653a7.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "075",
@@ -829,7 +977,9 @@
           "set_order": 75,
           "category": "Trainer",
           "illustrator": "Naoki Saito",
-          "regulation_mark": "J"
+          "regulation_mark": "J",
+          "image_url": "https://img.cardcorpus.com/s1/480/d70c91450ece1b2d2217d6d2b6a9db7a.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "076",
@@ -839,7 +989,9 @@
           "set_order": 76,
           "category": "Trainer",
           "illustrator": "GOSSAN",
-          "regulation_mark": "J"
+          "regulation_mark": "J",
+          "image_url": "https://img.cardcorpus.com/s1/480/7952a32b27a06fc2c317612b6a6bb557.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "077",
@@ -849,7 +1001,9 @@
           "set_order": 77,
           "category": "Trainer",
           "illustrator": "Teeziro",
-          "regulation_mark": "J"
+          "regulation_mark": "J",
+          "image_url": "https://img.cardcorpus.com/s1/480/a12e1be304d6bbd85e86d9df420af38b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "078",
@@ -859,7 +1013,9 @@
           "set_order": 78,
           "category": "Trainer",
           "illustrator": "AYUMI ODASHIMA",
-          "regulation_mark": "J"
+          "regulation_mark": "J",
+          "image_url": "https://img.cardcorpus.com/s1/480/1e5d1bbd09bb7eaeef424d7157f2bb45.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "079",
@@ -869,7 +1025,9 @@
           "set_order": 79,
           "category": "Pokemon",
           "illustrator": "okayamatakatoshi",
-          "pokedex_number": 69
+          "pokedex_number": 69,
+          "image_url": "https://img.cardcorpus.com/s1/480/fe6caed2918eb0e288b50b1a63b534b0.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "080",
@@ -879,7 +1037,9 @@
           "set_order": 80,
           "category": "Pokemon",
           "illustrator": "KEIICHIRO ITO",
-          "pokedex_number": 38
+          "pokedex_number": 38,
+          "image_url": "https://img.cardcorpus.com/s1/480/613f666aac79fca3db67565b4bd241b3.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "081",
@@ -889,7 +1049,9 @@
           "set_order": 81,
           "category": "Pokemon",
           "illustrator": "Nurikabe",
-          "pokedex_number": 9
+          "pokedex_number": 9,
+          "image_url": "https://img.cardcorpus.com/s1/480/b4f8410f35e7fc4e38edde201b79b6f3.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "082",
@@ -899,7 +1061,9 @@
           "set_order": 82,
           "category": "Pokemon",
           "illustrator": "aspara",
-          "pokedex_number": 418
+          "pokedex_number": 418,
+          "image_url": "https://img.cardcorpus.com/s1/480/014af858a4af6a2d3404951e797d5a89.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "083",
@@ -909,7 +1073,9 @@
           "set_order": 83,
           "category": "Pokemon",
           "illustrator": "Minahamu",
-          "pokedex_number": 765
+          "pokedex_number": 765,
+          "image_url": "https://img.cardcorpus.com/s1/480/4f354bfe17b05d46486bcd259fea79f4.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "084",
@@ -919,7 +1085,9 @@
           "set_order": 84,
           "category": "Pokemon",
           "illustrator": "mashu",
-          "pokedex_number": 858
+          "pokedex_number": 858,
+          "image_url": "https://img.cardcorpus.com/s1/480/0d79a656765abcb45ff40b9572bcfac8.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "085",
@@ -929,7 +1097,9 @@
           "set_order": 85,
           "category": "Pokemon",
           "illustrator": "Yoshioka",
-          "pokedex_number": 447
+          "pokedex_number": 447,
+          "image_url": "https://img.cardcorpus.com/s1/480/26836b578fc1554cab8b731eab70e7c3.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "086",
@@ -939,7 +1109,9 @@
           "set_order": 86,
           "category": "Pokemon",
           "illustrator": "GOSSAN",
-          "pokedex_number": 701
+          "pokedex_number": 701,
+          "image_url": "https://img.cardcorpus.com/s1/480/5d07d78a5d18c630fac18a9bfd4b8c7c.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "087",
@@ -949,7 +1121,9 @@
           "set_order": 87,
           "category": "Pokemon",
           "illustrator": "GOTO minori",
-          "pokedex_number": 870
+          "pokedex_number": 870,
+          "image_url": "https://img.cardcorpus.com/s1/480/077e5975496b696166c81774fbe311c6.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "088",
@@ -959,7 +1133,9 @@
           "set_order": 88,
           "category": "Pokemon",
           "illustrator": "satoma",
-          "pokedex_number": 969
+          "pokedex_number": 969,
+          "image_url": "https://img.cardcorpus.com/s1/480/271f087cabcbc8796753f7d5163d18dc.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "089",
@@ -969,7 +1145,9 @@
           "set_order": 89,
           "category": "Pokemon",
           "illustrator": "Tomowaka",
-          "pokedex_number": 53
+          "pokedex_number": 53,
+          "image_url": "https://img.cardcorpus.com/s1/480/aa42309aac9034563f10961cd0782e67.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "090",
@@ -979,7 +1157,9 @@
           "set_order": 90,
           "category": "Pokemon",
           "illustrator": "Gapao",
-          "pokedex_number": 486
+          "pokedex_number": 486,
+          "image_url": "https://img.cardcorpus.com/s1/480/3af8381a1510d151c1a4d4dcfb8f195b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "091",
@@ -989,7 +1169,9 @@
           "set_order": 91,
           "category": "Pokemon",
           "illustrator": "PLANETA Yamashita",
-          "pokedex_number": 254
+          "pokedex_number": 254,
+          "image_url": "https://img.cardcorpus.com/s1/480/b530aa3b37ef344aeb38223cf8674c74.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "092",
@@ -999,7 +1181,9 @@
           "set_order": 92,
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
-          "pokedex_number": 419
+          "pokedex_number": 419,
+          "image_url": "https://img.cardcorpus.com/s1/480/108a0a249596df8ce993c9b52347e196.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "093",
@@ -1009,7 +1193,9 @@
           "set_order": 93,
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
-          "pokedex_number": 359
+          "pokedex_number": 359,
+          "image_url": "https://img.cardcorpus.com/s1/480/7ee6f9f0351e03efc918bac2b71094d3.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "094",
@@ -1019,7 +1205,9 @@
           "set_order": 94,
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
-          "pokedex_number": 561
+          "pokedex_number": 561,
+          "image_url": "https://img.cardcorpus.com/s1/480/796f8791804c1834c1790f723cd021bc.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "095",
@@ -1029,7 +1217,9 @@
           "set_order": 95,
           "category": "Pokemon",
           "illustrator": "5ban Graphics",
-          "pokedex_number": 970
+          "pokedex_number": 970,
+          "image_url": "https://img.cardcorpus.com/s1/480/25e37d24fdaf9cfa17d930e30df5854d.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "096",
@@ -1039,7 +1229,9 @@
           "set_order": 96,
           "category": "Pokemon",
           "illustrator": "takuyoa",
-          "pokedex_number": 448
+          "pokedex_number": 448,
+          "image_url": "https://img.cardcorpus.com/s1/480/e0234cb2ca6338cd71730b54f190d4f1.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "097",
@@ -1049,7 +1241,9 @@
           "set_order": 97,
           "category": "Pokemon",
           "illustrator": "PLANETA Igarashi",
-          "pokedex_number": 777
+          "pokedex_number": 777,
+          "image_url": "https://img.cardcorpus.com/s1/480/864944c3d1424b962120645306396a0c.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "098",
@@ -1059,7 +1253,9 @@
           "set_order": 98,
           "category": "Pokemon",
           "illustrator": "aky CG Works",
-          "pokedex_number": 445
+          "pokedex_number": 445,
+          "image_url": "https://img.cardcorpus.com/s1/480/1faa874aab27248ae0955e6384fb7cdb.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "099",
@@ -1068,7 +1264,9 @@
           "rarity": "SR",
           "set_order": 99,
           "category": "Trainer",
-          "illustrator": "Toyste Beach"
+          "illustrator": "Toyste Beach",
+          "image_url": "https://img.cardcorpus.com/s1/480/fadb4588cd937d2dac2c9c53a1039609.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "100",
@@ -1077,7 +1275,9 @@
           "rarity": "SR",
           "set_order": 100,
           "category": "Trainer",
-          "illustrator": "Studio Bora Inc."
+          "illustrator": "Studio Bora Inc.",
+          "image_url": "https://img.cardcorpus.com/s1/480/68db0d0dc7def7be9c3f7cce770e9985.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "101",
@@ -1086,7 +1286,9 @@
           "rarity": "SR",
           "set_order": 101,
           "category": "Trainer",
-          "illustrator": "Naoki Saito"
+          "illustrator": "Naoki Saito",
+          "image_url": "https://img.cardcorpus.com/s1/480/1bb079041047c4b8b6e21066581561cc.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "102",
@@ -1095,7 +1297,9 @@
           "rarity": "SR",
           "set_order": 102,
           "category": "Trainer",
-          "illustrator": "GOSSAN"
+          "illustrator": "GOSSAN",
+          "image_url": "https://img.cardcorpus.com/s1/480/cbaac7004bc744c768e62a951d5ee047.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "103",
@@ -1104,7 +1308,9 @@
           "rarity": "SR",
           "set_order": 103,
           "category": "Trainer",
-          "illustrator": "Teeziro"
+          "illustrator": "Teeziro",
+          "image_url": "https://img.cardcorpus.com/s1/480/e3f36178c21befea2b81ca563703b7ab.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "104",
@@ -1113,7 +1319,9 @@
           "rarity": "SR",
           "set_order": 104,
           "category": "Trainer",
-          "illustrator": "AYUMI ODASHIMA"
+          "illustrator": "AYUMI ODASHIMA",
+          "image_url": "https://img.cardcorpus.com/s1/480/e06c7d4a9607550637fb46a66aec862b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "105",
@@ -1121,7 +1329,9 @@
           "variant": "holo",
           "rarity": "SR",
           "set_order": 105,
-          "category": "Energy"
+          "category": "Energy",
+          "image_url": "https://img.cardcorpus.com/s1/480/054c64e00c1dcf9479da3a7357f90911.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "106",
@@ -1129,7 +1339,9 @@
           "variant": "holo",
           "rarity": "SR",
           "set_order": 106,
-          "category": "Energy"
+          "category": "Energy",
+          "image_url": "https://img.cardcorpus.com/s1/480/e2c4eb73fe7b4412697b74809ae0459b.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "107",
@@ -1137,7 +1349,9 @@
           "variant": "holo",
           "rarity": "SR",
           "set_order": 107,
-          "category": "Energy"
+          "category": "Energy",
+          "image_url": "https://img.cardcorpus.com/s1/480/9279ca0a85458fc7644a70a293bf0e01.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "108",
@@ -1147,7 +1361,9 @@
           "set_order": 108,
           "category": "Pokemon",
           "illustrator": "DOM",
-          "pokedex_number": 359
+          "pokedex_number": 359,
+          "image_url": "https://img.cardcorpus.com/s1/480/b40dfbf6bfc043caeed261603dbf6da5.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "109",
@@ -1157,7 +1373,9 @@
           "set_order": 109,
           "category": "Pokemon",
           "illustrator": "Hataya",
-          "pokedex_number": 561
+          "pokedex_number": 561,
+          "image_url": "https://img.cardcorpus.com/s1/480/2ee7c197c1781ca5f54395ea520a1d64.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "110",
@@ -1167,7 +1385,9 @@
           "set_order": 110,
           "category": "Pokemon",
           "illustrator": "REND",
-          "pokedex_number": 448
+          "pokedex_number": 448,
+          "image_url": "https://img.cardcorpus.com/s1/480/5f56d79fcf322c0fb0b2a4b14f28bfc2.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "111",
@@ -1177,7 +1397,9 @@
           "set_order": 111,
           "category": "Pokemon",
           "illustrator": "akagi",
-          "pokedex_number": 445
+          "pokedex_number": 445,
+          "image_url": "https://img.cardcorpus.com/s1/480/b8205f17ed04318ad903cb96bf622f76.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "112",
@@ -1186,7 +1408,9 @@
           "rarity": "SAR",
           "set_order": 112,
           "category": "Trainer",
-          "illustrator": "GIDORA"
+          "illustrator": "GIDORA",
+          "image_url": "https://img.cardcorpus.com/s1/480/e3d2bc30b5d1b7976e6571a65e07ff52.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "113",
@@ -1195,7 +1419,9 @@
           "rarity": "SAR",
           "set_order": 113,
           "category": "Trainer",
-          "illustrator": "Tetsuo Hara"
+          "illustrator": "Tetsuo Hara",
+          "image_url": "https://img.cardcorpus.com/s1/480/4188166992a5e07013634ac28341cba3.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         },
         {
           "card_number": "114",
@@ -1205,12 +1431,15 @@
           "set_order": 114,
           "category": "Pokemon",
           "illustrator": "takuyoa",
-          "pokedex_number": 448
+          "pokedex_number": 448,
+          "image_url": "https://img.cardcorpus.com/s1/480/a4ca830cefdb12196dbe1cfdf5851018.avif",
+          "image_source_note": "CardCorpus CDN (direct display)"
         }
       ],
       "release_date": "2026-11-27",
       "series_name": "MEGA",
       "series_id": "M"
     }
-  ]
+  ],
+  "image_display_docs": "https://www.cardcorpus.com/docs/tutorial"
 }

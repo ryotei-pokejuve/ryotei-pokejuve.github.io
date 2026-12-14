@@ -50,6 +50,8 @@ set lock_timeout = '5s'
 as $$
 declare
   v_started_at timestamptz := clock_timestamp();
+  v_cardcorpus_image_note constant text := 'CardCorpus CDN (direct display)';
+  v_cardcorpus_image_url constant text := '^https://img[.]cardcorpus[.]com/s1/480/[0-9a-f]{32}[.]avif$';
   v_pack jsonb;
   v_card jsonb;
   v_code text;
@@ -77,6 +79,7 @@ declare
   v_set_id uuid;
   v_card_id uuid;
   v_old_name text;
+  v_refresh_catalog_image boolean;
   v_sets_seen integer;
   v_cards_seen integer := 0;
   v_sets_added integer := 0;
@@ -247,7 +250,15 @@ begin
         );
         v_cards_added := v_cards_added + 1;
       else
-        select c.name into v_old_name from public.cards c where c.id = v_card_id;
+        -- Only change a nonempty image when both references record the same CDN provenance.
+        select c.name, (
+          c.image_url is distinct from v_card_image
+          and c.image_source_note = v_cardcorpus_image_note
+          and c.image_url ~ v_cardcorpus_image_url
+          and (v_card ->> 'image_source_note') = v_cardcorpus_image_note
+          and (v_card ->> 'image_url') ~ v_cardcorpus_image_url
+        ) into v_old_name, v_refresh_catalog_image
+        from public.cards c where c.id = v_card_id;
         if public.normalize_card_name(v_old_name) is distinct from public.normalize_card_name(v_card_name) then
           raise exception 'Catalog card name conflicts with existing card: %/%', v_code, v_card_number
             using errcode = '22023';
@@ -255,8 +266,11 @@ begin
         update public.cards as c
         set rarity = case when nullif(btrim(c.rarity), '') is null and v_rarity is not null
                    then v_rarity else c.rarity end,
-            image_url = case when nullif(btrim(c.image_url), '') is null and v_card_image is not null
-                   then v_card_image else c.image_url end,
+            image_url = case
+              when (nullif(btrim(c.image_url), '') is null and v_card_image is not null)
+                or v_refresh_catalog_image
+              then v_card_image
+              else c.image_url end,
             image_source_note = case
               when nullif(btrim(c.image_source_note), '') is null
                 and v_card_image is not null
@@ -276,6 +290,7 @@ begin
         where c.id = v_card_id and (
           (nullif(btrim(c.rarity), '') is null and v_rarity is not null)
           or (nullif(btrim(c.image_url), '') is null and v_card_image is not null)
+          or v_refresh_catalog_image
           or (nullif(btrim(c.image_source_note), '') is null and v_image_note is not null
               and v_card_image is not null
               and (nullif(btrim(c.image_url), '') is null or c.image_url = v_card_image))

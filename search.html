@@ -182,6 +182,7 @@
     display:block;
     margin-bottom: 6px;
   }
+  .card-thumb.cardcorpus-thumb{object-fit:contain}
   .card-thumb.placeholder{
     display:flex; align-items:center; justify-content:center;
     font-size: 10px; color: var(--text-sub);
@@ -441,7 +442,7 @@
   <a href="privacy.html">プライバシー</a>
   <a href="terms.html">免責事項</a>
   <a href="contact.html">お問い合わせ</a>
-  <span>一部カードデータ提供 <a href="https://www.cardcorpus.com/">CardCorpus</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</span>
+  <span>一部のカードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</span>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
@@ -906,6 +907,13 @@
     }
   });
 
+  function createThumbnailPlaceholder(){
+    var placeholder = document.createElement("div");
+    placeholder.className = "card-thumb placeholder";
+    placeholder.textContent = "NO IMAGE";
+    return placeholder;
+  }
+
   // XSS対策: DOM APIで要素を組み立てる（innerHTMLへの文字列結合は行わない）。
   // 画像URLは MARKET.sanitizeImageUrl() を必ず通し、https以外・不正な値はプレースホルダーにする。
   function createCardTile(card){
@@ -917,15 +925,14 @@
     if(safeUrl){
       var img = document.createElement("img");
       img.className = "card-thumb";
-      img.src = safeUrl;
+      if(safeUrl.startsWith("https://img.cardcorpus.com/")) img.classList.add("cardcorpus-thumb");
       img.alt = "";
       img.loading = "lazy";
+      img.addEventListener("error", function(){ img.replaceWith(createThumbnailPlaceholder()); }, { once: true });
+      img.src = safeUrl;
       a.appendChild(img);
     } else {
-      var ph = document.createElement("div");
-      ph.className = "card-thumb placeholder";
-      ph.textContent = "NO IMAGE";
-      a.appendChild(ph);
+      a.appendChild(createThumbnailPlaceholder());
     }
 
     var nameEl = document.createElement("div");

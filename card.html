@@ -185,7 +185,7 @@
       <div class="price-box" id="price-box"></div>
       <div class="updated" id="latest-updated"></div>
     </section>
-    <p class="catalog-credit">一部カードデータ提供 <a href="https://www.cardcorpus.com/">CardCorpus</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</p>
+    <p class="catalog-credit">一部のカードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</p>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
@@ -208,12 +208,16 @@
   function addImage(card){
     var wrap = document.getElementById("image-wrap");
     var safe = MARKET.sanitizeImageUrl(card.image_url);
-    if(safe){
-      var img = document.createElement("img");
-      img.className = "card-img"; img.src = safe; img.alt = card.name || ""; wrap.appendChild(img);
-    } else {
-      var ph = document.createElement("div"); ph.className = "no-img"; ph.textContent = "NO IMAGE"; wrap.appendChild(ph);
-    }
+    var placeholder = document.createElement("div");
+    placeholder.className = "no-img";
+    placeholder.textContent = "NO IMAGE";
+    if(!safe){ wrap.appendChild(placeholder); return; }
+    var img = document.createElement("img");
+    img.className = "card-img";
+    img.alt = card.name || "";
+    img.addEventListener("error", function(){ img.replaceWith(placeholder); }, { once: true });
+    img.src = safe;
+    wrap.appendChild(img);
   }
 
   function renderPrices(rows){

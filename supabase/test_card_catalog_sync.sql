@@ -120,6 +120,72 @@ begin
 end;
 $test$;
 
+do $test$
+declare
+  v_source constant text := 'CardCorpus CDN (direct display)';
+  v_old_url constant text := 'https://img.cardcorpus.com/s1/480/11111111111111111111111111111111.avif';
+  v_new_url constant text := 'https://img.cardcorpus.com/s1/480/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.avif';
+  v_other_url constant text := 'https://images.scrydex.com/pokemon/fixture/medium';
+  v_set_id uuid;
+  v_card_id uuid;
+  v_payload jsonb;
+  v_result jsonb;
+begin
+  insert into public.card_sets (code, name) values ('T-Catalog-Cdn-Test', '画像テスト')
+  returning id into v_set_id;
+  insert into public.cards (set_id, card_number, name, variant, image_url, image_source_note)
+  values
+    (v_set_id, '001', '画像１', 'normal', null, null),
+    (v_set_id, '002', '画像２', 'normal', v_old_url, v_source),
+    (v_set_id, '003', '画像３', 'normal', v_old_url, 'manual'),
+    (v_set_id, '004', '画像４', 'normal', v_other_url, v_source),
+    (v_set_id, '005', '画像５', 'normal', v_old_url, v_source),
+    (v_set_id, '006', '画像６', 'normal', v_old_url, v_source);
+  select id into strict v_card_id from public.cards where set_id = v_set_id and card_number = '002';
+
+  select jsonb_build_array(jsonb_build_object(
+    'code', 'T-Catalog-Cdn-Test', 'name', '画像テスト',
+    'cards', jsonb_agg(jsonb_build_object(
+      'card_number', item.card_number, 'name', item.name, 'image_url', item.url, 'image_source_note', item.source
+    ))
+  )) into v_payload
+  from (values
+    ('001', '画像１', v_new_url, v_source),
+    ('002', '画像２', v_new_url, v_source),
+    ('003', '画像３', v_new_url, v_source),
+    ('004', '画像４', v_new_url, v_source),
+    ('005', '画像５', v_other_url, v_source),
+    ('006', '画像６', v_new_url, v_source || ' ')
+  ) as item(card_number, name, url, source);
+
+  v_result := api.sync_card_catalog('pg-catalog-image-test', v_payload);
+  if (v_result ->> 'cards_updated')::integer <> 2 or (v_result ->> 'cards_added')::integer <> 0 then
+    raise exception 'Only a blank image and a previously imported CDN image should change: %', v_result;
+  end if;
+  if not exists (
+    select from public.cards where id = v_card_id and image_url = v_new_url
+  ) or exists (
+    select
+    from (values
+      ('001', v_new_url, v_source),
+      ('002', v_new_url, v_source),
+      ('003', v_old_url, 'manual'),
+      ('004', v_other_url, v_source),
+      ('005', v_old_url, v_source),
+      ('006', v_old_url, v_source)
+    ) as expected(card_number, url, source)
+    left join public.cards c on c.set_id = v_set_id and c.card_number = expected.card_number
+    where c.image_url is distinct from expected.url or c.image_source_note is distinct from expected.source
+  ) then
+    raise exception 'A CDN image was not filled or replaced correctly, or another image was overwritten';
+  end if;
+  v_result := api.sync_card_catalog('pg-catalog-image-test', v_payload);
+  if (v_result ->> 'cards_updated')::integer <> 0 then
+    raise exception 'Repeating a CDN image update should be a no-op: %', v_result;
+  end if;
+end;
+$test$;
+
 set local role service_role;
 do $test$
 begin
