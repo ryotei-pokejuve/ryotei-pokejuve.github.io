@@ -51,4 +51,12 @@ for (const page of ['search.html', 'price.html']) {
 }
 assert.match(html, /name="google-adsense-account"/);
 
+const packDirectory = fs.readFileSync('pack.html', 'utf8');
+const m7Pack = fs.readFileSync('pack-m7.html', 'utf8');
+assert.match(packDirectory, /href="pack-m7\.html"/);
+assert.match(m7Pack, /rel="canonical" href="https:\/\/ryotei\.blog\/pack-m7\.html"/);
+assert.match(m7Pack, /<time datetime="2026-11-27"/);
+assert.match(sitemap, /<loc>https:\/\/ryotei\.blog\/pack-m7\.html<\/loc>/);
+assert.doesNotMatch(packDirectory + m7Pack, /adsbygoogle|googlesyndication/);
+
 console.log('TASK-003 SEO metadata contract test: PASS');

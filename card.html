@@ -195,6 +195,11 @@
         </div>
       </div>
     </section>
+    <details id="card-variants" class="card-counterparts detail-section" hidden>
+      <summary>加工・仕様違い</summary>
+      <p class="counterpart-status" role="status" hidden></p>
+      <ul class="counterpart-grid"></ul>
+    </details>
     <details id="card-counterparts" class="card-counterparts detail-section" hidden>
       <summary>他言語版</summary>
       <p id="counterpart-status" class="counterpart-status" role="status" hidden></p>
@@ -218,7 +223,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script src="market.js?v=catalog-price-1"></script>
-<script src="cardcorpus.js?v=3"></script>
+<script src="cardcorpus.js?v=4"></script>
 <script>
 (function(){
   "use strict";
@@ -320,12 +325,10 @@
     setupRushBuyLink(name, setCode, rawNumber);
   }
 
-  function setupCounterparts(card){
-    if(!card.name || !card.set_code || !card.card_number) return;
-    var section = document.getElementById("card-counterparts");
-    var status = document.getElementById("counterpart-status");
-    var grid = document.getElementById("counterpart-grid");
-    var languages = new Intl.DisplayNames(["ja"], {type:"language"});
+  function setupPrintSection(sectionId, label, load, render, emptyMessage){
+    var section = document.getElementById(sectionId);
+    var status = section.querySelector("[role=status]");
+    var grid = section.querySelector("ul");
     var requested = false;
 
     function showStatus(message){
@@ -333,12 +336,39 @@
       status.hidden = !message;
     }
 
-    function imagePlaceholder(){
-      var placeholder = document.createElement("span");
-      placeholder.className = "counterpart-image-placeholder";
-      placeholder.textContent = "画像なし";
-      return placeholder;
-    }
+    section.hidden = false;
+    section.addEventListener("toggle", function(){
+      if(!section.open || requested) return;
+      requested = true;
+      showStatus(label + "を読み込み中…");
+      load().then(function(items){
+        grid.replaceChildren(...items.map(render));
+        showStatus(items.length ? "" : emptyMessage);
+      }).catch(function(){
+        requested = false;
+        showStatus(label + "を取得できませんでした。閉じて開き直すと再試行できます。");
+      });
+    });
+  }
+
+  function printImage(url){
+    var placeholder = document.createElement("span");
+    placeholder.className = "counterpart-image-placeholder";
+    placeholder.textContent = "画像なし";
+    if(!url) return placeholder;
+    var image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", function(){ image.replaceWith(placeholder); }, {once:true});
+    image.src = url;
+    return image;
+  }
+
+  function setupPrintSections(card){
+    if(!card.name || !card.set_code || !card.card_number) return;
+    var identity = [card.name, card.set_code, card.card_number];
+    var languages = new Intl.DisplayNames(["ja"], {type:"language"});
 
     function renderVariant(variant){
       var item = document.createElement("li");
@@ -351,17 +381,7 @@
       var language = document.createElement("span");
       language.textContent = languages.of(variant.language);
       link.append(language);
-      if(variant.image){
-        var image = document.createElement("img");
-        image.alt = "";
-        image.loading = "lazy";
-        image.referrerPolicy = "no-referrer";
-        image.addEventListener("error", function(){ image.replaceWith(imagePlaceholder()); }, {once:true});
-        image.src = variant.image;
-        link.append(image);
-      }else{
-        link.append(imagePlaceholder());
-      }
+      link.append(printImage(variant.image));
       var name = document.createElement("strong");
       name.lang = variant.language;
       name.textContent = variant.name;
@@ -375,19 +395,28 @@
       return item;
     }
 
-    section.hidden = false;
-    section.addEventListener("toggle", function(){
-      if(!section.open || requested) return;
-      requested = true;
-      showStatus("他言語版を読み込み中…");
-      CARD_CORPUS.getCounterparts(card.name, card.set_code, card.card_number).then(function(variants){
-        grid.replaceChildren(...variants.map(renderVariant));
-        showStatus(variants.length ? "" : "対応する他言語版の情報はまだありません。");
-      }).catch(function(){
-        requested = false;
-        showStatus("他言語版を取得できませんでした。閉じて開き直すと再試行できます。");
-      });
-    });
+    function renderFinish(variant){
+      var item = document.createElement("li");
+      var frame = document.createElement(variant.image ? "a" : "div");
+      frame.className = "counterpart-card";
+      if(variant.image){
+        frame.href = variant.image;
+        frame.target = "_blank";
+        frame.rel = "noopener noreferrer";
+      }
+      var name = document.createElement("strong");
+      name.textContent = variant.name;
+      frame.append(printImage(variant.image), name);
+      item.append(frame);
+      return item;
+    }
+
+    setupPrintSection("card-counterparts", "他言語版", function(){
+      return CARD_CORPUS.getCounterparts(...identity);
+    }, renderVariant, "対応する他言語版の情報はまだありません。");
+    setupPrintSection("card-variants", "加工・仕様違い", function(){
+      return CARD_CORPUS.getJapaneseVariants(...identity);
+    }, renderFinish, "この型番で比較できる加工・仕様違いの情報はまだありません。");
   }
 
   function setupRushBuyLink(name, setCode, rawNumber){
@@ -684,9 +713,17 @@
     document.getElementById("card-name").textContent = card.name || "";
     document.getElementById("card-number").textContent = card.card_number || "";
     document.getElementById("card-rarity").textContent = card.rarity || "ー";
-    document.getElementById("card-set").textContent = card.set_name || "";
+    var setName = document.getElementById("card-set");
+    setName.textContent = card.set_name || "";
     var expansionMark = String((card && card.set_code) || "").trim();
     document.getElementById("m7-official-link").hidden = expansionMark.toUpperCase() !== "M7";
+    if(expansionMark && card.set_name){
+      var setLink = document.createElement("a");
+      setLink.href = expansionMark.toUpperCase() === "M7" ? "pack-m7.html"
+        : "pack.html?" + new URLSearchParams({set: expansionMark});
+      setLink.textContent = card.set_name;
+      setName.replaceChildren(setLink);
+    }
     if(expansionMark){
       document.getElementById("card-expansion-mark").textContent = expansionMark;
       document.getElementById("card-expansion-row").style.display = "";
@@ -706,7 +743,7 @@
     }).catch(function(){ /* The primary card details remain available. */ });
     setupMercariLink(card);
     setupShopSearchLinks(card);
-    setupCounterparts(card);
+    setupPrintSections(card);
     addImage(card); renderPrices(prices);
     loading.style.display="none"; content.style.display="block";
   }).catch(function(err){

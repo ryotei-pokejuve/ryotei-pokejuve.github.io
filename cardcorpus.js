@@ -35,10 +35,8 @@
     }).join("/");
   }
 
-  async function findJapanesePrint(name, setCode, number){
-    var wanted = numberKey(number);
-    if(!clean(name) || !clean(setCode) || !wanted) return null;
-
+  async function getJapaneseSet(setCode){
+    if(!clean(setCode)) return null;
     var index = await get("sets/japanese");
     var sets = (index?.sets || []).filter(function(set){
       return clean(set.code).toUpperCase() === clean(setCode).toUpperCase() &&
@@ -47,7 +45,14 @@
     if(sets.length !== 1) return null;
 
     var set = await get("sets/" + sets[0].id);
-    if(set?.id !== sets[0].id || set.language !== "ja") return null;
+    return set?.id === sets[0].id && set.language === "ja" ? set : null;
+  }
+
+  async function findJapanesePrint(name, setCode, number){
+    var wanted = numberKey(number);
+    if(!clean(name) || !wanted) return null;
+    var set = await getJapaneseSet(setCode);
+    if(!set) return null;
     var matches = (set.cards || []).filter(function(card){
       if(clean(card.name) !== clean(name)) return false;
       var printed = numberKey(card.number?.printed);
@@ -58,6 +63,26 @@
 
   function imageUrl(image, width = 240){
     return /^[a-f0-9]{32}$/.test(image) ? "https://img.cardcorpus.com/s1/" + width + "/" + image + ".avif" : "";
+  }
+
+  async function getJapaneseVariants(name, setCode, number){
+    var match = await findJapanesePrint(name, setCode, number);
+    var variants = match?.card.variants || [];
+    if(variants.length < 2) return [];
+    var labels = {
+      "non-holo": "通常版（ノンホロ）",
+      "holo": "ホロ",
+      "reverse-holo": "ミラー",
+      "poke-ball": "モンスターボール柄ミラー",
+      "master-ball": "マスターボール柄ミラー"
+    };
+    return variants.map(function(variant){
+      var front = variant.picture?.front;
+      return {
+        name: labels[variant.id] || variant.name,
+        image: front?.of ? "" : imageUrl(front?.image, 480)
+      };
+    });
   }
 
   function externalCardUrl(setId, cardId){
@@ -180,7 +205,7 @@
   }
 
   window.CARD_CORPUS = {
-    findJapanesePrint, getCounterparts, getEnglishCatalog, getEnglishCard,
+    getJapaneseSet, findJapanesePrint, getJapaneseVariants, getCounterparts, getEnglishCatalog, getEnglishCard,
     getJapaneseCounterpart, getJapaneseSearchData, englishCardUrl, imageUrl, numberKey
   };
 })();

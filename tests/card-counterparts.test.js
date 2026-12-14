@@ -13,7 +13,11 @@ function fixture({failFirstRequest = false} = {}){
   const card = {
     id: "173", name: "ピカチュウ",
     number: {short: "173", printed: "173/165"},
-    painting: {id: "pikachu-8grf"}
+    painting: {id: "pikachu-8grf"},
+    variants: [
+      {id:"non-holo", name:"Standard", picture:{front:{image}}},
+      {id:"poke-ball", name:"Poké Ball pattern", picture:{front:{image, of:"non-holo"}}}
+    ]
   };
   const english = {name: "Pikachu", language: "en", number: card.number, picture: {front: {image}}};
   const englishDetail = {...english, id: "173", painting: card.painting};
@@ -108,4 +112,15 @@ test("an English detail only links back to its explicit Japanese counterpart", a
   assert.equal(counterpart.number, "173/165");
   assert.equal(counterpart.setCode, "SV2a");
   assert.equal(await api.getJapaneseCounterpart(englishSetId, {...card, id: "025"}), null);
+});
+
+test("compares variants of the same Japanese number without mislabeling borrowed images", async () => {
+  const {api} = fixture();
+  const variants = await api.getJapaneseVariants("ピカチュウ", "SV2a", "173/165");
+  assert.equal(variants.length, 2);
+  assert.equal(variants[0].name, "通常版（ノンホロ）");
+  assert.equal(variants[0].image, "https://img.cardcorpus.com/s1/480/" + image + ".avif");
+  assert.equal(variants[1].name, "モンスターボール柄ミラー");
+  assert.equal(variants[1].image, "");
+  assert.equal((await api.getJapaneseVariants("ピカチュウ", "SV2a", "025/165")).length, 0);
 });
