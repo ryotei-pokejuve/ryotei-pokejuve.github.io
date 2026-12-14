@@ -16,9 +16,13 @@
     .blog-list h2,.blog-article h2{margin:.25rem 0 .35rem}.blog-meta{margin-bottom:12px}.blog-body p{line-height:1.9;white-space:pre-line}.blog-body h3{margin:1.8em 0 .55em}.blog-content-image{margin:20px 0}.blog-content-image img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}.blog-content-image figcaption{text-align:center;font-size:12px;opacity:.72;margin-top:6px}
     .blog-hero{display:block;width:100%;max-height:560px;object-fit:contain;margin:14px 0 20px;border:1px solid var(--line);background:rgba(0,0,0,.18)}.blog-list-image{display:block;width:100%;max-height:320px;object-fit:cover;margin:10px 0 12px;border:1px solid var(--line)}
     .blog-title-link{color:inherit;text-decoration:none}.blog-title-link:hover{text-decoration:underline}.back-link{display:inline-block;margin-top:18px}
-    .featured-guide{padding:14px 0 20px;border-bottom:1px solid var(--line);margin-bottom:18px}
-    .featured-guide h2{margin:0 0 4px;font-size:1.1rem}
-    .featured-guide p{margin:0}
+    .featured-guide{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    .featured-guide h2{margin:0 0 12px}
+    .guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .guide-list article{padding:12px;border:1px solid var(--line)}
+    .guide-list h3{margin:0 0 6px;font-size:1.05rem}
+    .guide-list p{margin:0}
+    @media(max-width:640px){.guide-list{grid-template-columns:1fr}}
     .loading{opacity:.72}.site-footer{margin-top:14px}
     @media(max-width:640px){body{padding:12px 8px}.blog-window{padding:14px}.blog-head{align-items:flex-start;flex-direction:column}}
   </style>
@@ -30,11 +34,27 @@
       <nav class="blog-nav"><a href="index.html#blog">戻る</a><a href="index.html">TOP</a></nav>
     </header>
     <section class="win2 blog-window">
-      <article class="featured-guide" id="featured-guide">
-        <time class="blog-meta" datetime="2026-12-14">2026年12月14日</time>
-        <h2><a class="blog-title-link" href="pikachu-151-guide.html">ピカチュウ 173/165の日本語版・英語版の見分け方</a></h2>
-        <p>ポケモンカード151のピカチュウを画像で比較して、SV2a、MEW EN、025/165との違いを紹介します。</p>
-      </article>
+      <section class="featured-guide" id="featured-guide" aria-labelledby="guide-list-title">
+        <h2 id="guide-list-title">ポケカの調べ方ガイド</h2>
+        <div class="guide-list">
+          <article>
+            <h3><a class="blog-title-link" href="pikachu-151-guide.html">ピカチュウ 173/165の日本語版・英語版の見分け方</a></h3>
+            <p>SV2a、MEW EN、025/165との違いをカード画像で比較します。</p>
+          </article>
+          <article>
+            <h3><a class="blog-title-link" href="card-buyback-guide.html">ポケカの買取表で同じカードを探す方法</a></h3>
+            <p>カードラッシュの買取表でカード名と型番を使って絞り込み、ピカチュウ025/165の通常版・ミラー版を見分ける手順です。</p>
+          </article>
+          <article>
+            <h3><a class="blog-title-link" href="destined-rivals-guide.html">英語版ロケット団のミュウツーexを日本語から探す</a></h3>
+            <p>ロケット団のミュウツーexの日本語版と英語版の番号を比較。Destined Rivalsを日本語のパック名とレアリティから探せます。</p>
+          </article>
+          <article>
+            <h3><a class="blog-title-link" href="aura-seeker-lucario-guide.html">ハドウシーカーのメガルカリオZex 4種の違い</a></h3>
+            <p>メガルカリオZexの057/078、096/078、110/078、114/078を比較。番号・レアリティと、カードの効果の読み方を解説します。</p>
+          </article>
+        </div>
+      </section>
       <div id="blog-root" class="loading">BLOGを読み込んでいます……</div>
     </section>
     <footer class="site-footer"><a href="about.html">このサイトについて</a><a href="privacy.html">プライバシー</a><a href="terms.html">免責事項</a><a href="contact.html">お問い合わせ</a><span>©2026 りょてい</span></footer>

@@ -34,4 +34,21 @@ assert.match(guideHtml, /<h1>ピカチュウ 173\/165/);
 assert.ok(robots.includes('Sitemap: ' + canonicalUrl + 'sitemap.xml'));
 assert.doesNotMatch(sitemap, /\.github\.io|card\.html\?|admin\.html/);
 
+const newGuides = ['card-buyback-guide.html', 'destined-rivals-guide.html', 'aura-seeker-lucario-guide.html'];
+for (const page of newGuides) {
+  const contents = fs.readFileSync(page, 'utf8');
+  assert.ok(blogHtml.includes('href="' + page + '"'), page + ' is linked from the guide index');
+  assert.ok(sitemap.includes('<loc>' + canonicalUrl + page + '</loc>'), page + ' is in the sitemap');
+  assert.ok(contents.includes('<link rel="canonical" href="' + canonicalUrl + page + '">'));
+  assert.match(contents, /<article class="window guide">/);
+}
+assert.ok(html.includes('href="blog.html#featured-guide"'));
+
+for (const page of ['search.html', 'price.html']) {
+  const contents = fs.readFileSync(page, 'utf8');
+  assert.doesNotMatch(contents, /adsbygoogle|googlesyndication|doubleclick|google-adsense-account/i);
+  assert.match(contents, /connect-src 'self' https:\/\/idnhamxtwxfcxflenxko\.supabase\.co/);
+}
+assert.match(html, /name="google-adsense-account"/);
+
 console.log('TASK-003 SEO metadata contract test: PASS');
