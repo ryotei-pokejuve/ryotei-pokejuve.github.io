@@ -374,16 +374,44 @@
     }
     document.getElementById("copy-rush-buy-name").addEventListener("click", copy(nameInput,"カード名"));
     copyNumber.addEventListener("click", copy(numberInput,"型番"));
-    if(setCode && /^[0-9]{1,5}[A-Za-z]?$/.test(rawNumber)){
-      function fillNumber(){
-        if(!details.open) return;
-        details.removeEventListener("toggle", fillNumber);
-        rushPrintedNumber(name, setCode, rawNumber).then(function(printed){
-          if(printed) numberInput.value = printed;
-        }).catch(function(){ /* Keep the number from this catalog. */ });
-      }
-      details.addEventListener("toggle", fillNumber);
+    var buyLink = document.getElementById("cardrush-buy-link");
+    var buyURL = new URL(buyLink.href);
+    buyURL.searchParams.set("name", name);
+    function setBuyNumber(number){
+      numberInput.value = number;
+      if(number) buyURL.searchParams.set("model_number", number);
+      buyLink.href = buyURL.href;
     }
+    setBuyNumber(rawNumber);
+
+    if(!setCode || !/^[0-9]{1,5}[A-Za-z]?$/.test(rawNumber)) return;
+    var lookup;
+    var numberReady = false;
+    function resolveNumber(){
+      if(!lookup){
+        lookup = rushPrintedNumber(name, setCode, rawNumber).then(function(printed){
+          if(printed) setBuyNumber(printed);
+        }).catch(function(){ /* The buyback link can still use the catalog number. */ })
+          .finally(function(){ numberReady = true; });
+      }
+      return lookup;
+    }
+    details.addEventListener("toggle", function(){
+      if(details.open) resolveNumber();
+    });
+    buyLink.addEventListener("pointerenter", resolveNumber, {once:true});
+    buyLink.addEventListener("focus", resolveNumber, {once:true});
+    buyLink.addEventListener("click", function(event){
+      if(numberReady || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Create the tab during the click so the print lookup cannot block the popup.
+      var target = window.open("", "_blank");
+      if(target) target.opener = null;
+      resolveNumber().then(function(){
+        if(target && !target.closed) target.location.replace(buyLink.href);
+        else if(!target) location.assign(buyLink.href);
+      });
+    });
   }
 
   function asArray(value){
