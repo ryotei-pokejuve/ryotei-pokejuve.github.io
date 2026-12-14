@@ -46,7 +46,8 @@
   .price-label{color:var(--sub)}
   .price-value{font-size:18px;color:var(--blue);font-weight:bold}
   .updated{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
-  .external-actions{margin-top:14px}
+  .external-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .catalog-credit{margin:14px 0 0;font-size:11px}
   .mercari-link{
     display:inline-block;
     min-height:44px;
@@ -151,6 +152,7 @@
     </div>
     <div class="external-actions">
       <a id="mercari-link" class="mercari-link" href="https://jp.mercari.com/" target="_blank" rel="noopener noreferrer" style="display:none">メルカリで探す</a>
+      <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
     </div>
     <section id="card-detail-section" class="detail-section" style="display:none">
       <h2>CARD DATA</h2>
@@ -183,6 +185,7 @@
       <div class="price-box" id="price-box"></div>
       <div class="updated" id="latest-updated"></div>
     </section>
+    <p class="catalog-credit">一部カードデータ提供 <a href="https://www.cardcorpus.com/">CardCorpus</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</p>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
@@ -520,6 +523,7 @@
     document.getElementById("card-rarity").textContent = card.rarity || "ー";
     document.getElementById("card-set").textContent = card.set_name || "";
     var expansionMark = String((card && card.set_code) || "").trim();
+    document.getElementById("m7-official-link").hidden = expansionMark.toUpperCase() !== "M7";
     if(expansionMark){
       document.getElementById("card-expansion-mark").textContent = expansionMark;
       document.getElementById("card-expansion-row").style.display = "";

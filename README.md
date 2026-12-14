@@ -43,6 +43,10 @@ git push
 
 初回セットアップは会話ログ、またはGitHubのリポジトリ設定 → Pages で確認。
 
+## カードデータの自動更新
+
+新しい日本語拡張パックは GitHub Actions で定期同期します。手動実行、履歴の確認、画像を登録する場合の手順は [カードデータ同期](docs/card-catalog-sync.md) を参照してください。
+
 ## Google Analytics
 
 `index.html` と `lain.html` それぞれの末尾にある `GA_MEASUREMENT_ID` に測定ID（`G-XXXXXXXXXX`）を入れるだけで有効化（両方に同じIDを入れる）。
