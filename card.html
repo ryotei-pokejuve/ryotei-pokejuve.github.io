@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <meta name="description" content="ポケモンカードの詳細・相場情報。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co https://pokemon.cardcorpus.com;">
 <title>カード詳細｜りょていのサイト</title>
 <link rel="icon" type="image/jpg" href="ryotei.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,9 +47,13 @@
   .price-value{font-size:18px;color:var(--blue);font-weight:bold}
   .updated{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
   .external-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-  .shop-search-key{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;font-size:12px}
-  .shop-search-key[hidden]{display:none}
-  .shop-search-key button{min-height:32px;cursor:pointer;font:inherit}
+  .rush-buy-fields{margin-top:10px;font-size:12px}
+  .rush-buy-fields summary{cursor:pointer;width:fit-content}
+  .rush-buy-row{display:flex;align-items:end;gap:8px;margin-top:8px}
+  .rush-buy-row label{display:grid;gap:4px;min-width:0;flex:0 1 240px}
+  .rush-buy-row input,.rush-buy-row button{min-height:36px;font:inherit}
+  .rush-buy-row input{width:100%;min-width:0;padding:4px 6px}
+  .rush-buy-row button{cursor:pointer;flex-shrink:0}
   .catalog-credit{margin:14px 0 0;font-size:11px}
   .store-search-link{
     display:inline-block;
@@ -161,11 +165,19 @@
       <a id="mercari-link" class="store-search-link" href="https://jp.mercari.com/" target="_blank" rel="noopener noreferrer" style="display:none">メルカリで探す</a>
       <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
     </div>
-    <p class="shop-search-key" id="shop-search-key" hidden>
-      <span>検索語 <strong id="shop-search-term"></strong></span>
-      <button id="copy-shop-search" type="button">検索語をコピー</button>
-      <span id="copy-shop-search-status" role="status"></span>
-    </p>
+    <details class="rush-buy-fields" id="rush-buy-fields" hidden>
+      <summary>カードラッシュ買取表に入力する情報</summary>
+      <div class="rush-buy-row">
+        <label>カード名 <input id="rush-buy-name" readonly></label>
+        <button id="copy-rush-buy-name" type="button">カード名をコピー</button>
+      </div>
+      <div class="rush-buy-row">
+        <label>型番 <input id="rush-buy-number" readonly></label>
+        <button id="copy-rush-buy-number" type="button">型番をコピー</button>
+      </div>
+      <p id="rush-buy-set" hidden></p>
+      <span id="rush-buy-copy-status" role="status"></span>
+    </details>
     <section id="card-detail-section" class="detail-section" style="display:none">
       <h2>CARD DATA</h2>
       <div class="detail-panel">
@@ -308,17 +320,70 @@
       link.href = shop[1] + encodeURIComponent(term);
       link.style.display = "";
     });
-    document.getElementById("shop-search-term").textContent = term;
-    document.getElementById("shop-search-key").hidden = false;
-    document.getElementById("copy-shop-search").addEventListener("click", async function(){
-      var status = document.getElementById("copy-shop-search-status");
-      try {
-        await navigator.clipboard.writeText(term);
-        status.textContent = "コピーしました";
-      } catch(error) {
-        status.textContent = "表示中の検索語を選択してコピーしてください";
-      }
+    setupRushBuyFields(name, setCode, rawNumber);
+  }
+
+  async function rushPrintedNumber(name, setCode, number){
+    var base = "https://pokemon.cardcorpus.com/v1/sets/";
+    var signal = AbortSignal.timeout(6000);
+    var indexResponse = await fetch(base + "japanese.json", {signal:signal, referrerPolicy:'no-referrer'});
+    if(!indexResponse.ok) return "";
+    var index = await indexResponse.json();
+    var sets = index.sets.filter(function(set){
+      return String(set.code || "").trim().toUpperCase() === setCode.toUpperCase() &&
+        /^japanese\/[a-z0-9][a-z0-9-]*$/.test(set.id);
     });
+    if(sets.length !== 1) return "";
+    var response = await fetch(base + sets[0].id + ".json", {signal:signal, referrerPolicy:'no-referrer'});
+    if(!response.ok) return "";
+    var set = await response.json();
+    if(set.id !== sets[0].id || set.language !== "ja") return "";
+    var namesMatch = function(printed){ return String(printed || "").normalize("NFKC").trim() === name.normalize("NFKC"); };
+    var matches = set.cards.filter(function(card){
+      return card.number && String(card.number.short) === number && namesMatch(card.name);
+    });
+    return matches.length === 1 ? String(matches[0].number.printed || "").trim() : "";
+  }
+
+  function setupRushBuyFields(name, setCode, rawNumber){
+    var details = document.getElementById("rush-buy-fields");
+    var nameInput = document.getElementById("rush-buy-name");
+    var numberInput = document.getElementById("rush-buy-number");
+    var copyNumber = document.getElementById("copy-rush-buy-number");
+    var setLabel = document.getElementById("rush-buy-set");
+    var status = document.getElementById("rush-buy-copy-status");
+    nameInput.value = name;
+    numberInput.value = rawNumber;
+    copyNumber.disabled = !rawNumber;
+    if(setCode){
+      setLabel.textContent = "収録セット " + setCode;
+      setLabel.hidden = false;
+    }
+    details.hidden = false;
+
+    function copy(input, label){
+      return async function(){
+        try {
+          await navigator.clipboard.writeText(input.value);
+          status.textContent = label + "をコピーしました";
+        } catch(error) {
+          input.select();
+          status.textContent = "選択した" + label + "をコピーしてください";
+        }
+      };
+    }
+    document.getElementById("copy-rush-buy-name").addEventListener("click", copy(nameInput,"カード名"));
+    copyNumber.addEventListener("click", copy(numberInput,"型番"));
+    if(setCode && /^[0-9]{1,5}[A-Za-z]?$/.test(rawNumber)){
+      function fillNumber(){
+        if(!details.open) return;
+        details.removeEventListener("toggle", fillNumber);
+        rushPrintedNumber(name, setCode, rawNumber).then(function(printed){
+          if(printed) numberInput.value = printed;
+        }).catch(function(){ /* Keep the number from this catalog. */ });
+      }
+      details.addEventListener("toggle", fillNumber);
+    }
   }
 
   function asArray(value){
