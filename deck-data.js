@@ -37,6 +37,28 @@
     return {title:deck.title,cards};
   }
 
+  function normalizeLibrary(library){
+    if(!library || !Array.isArray(library.decks) || !library.decks.length){
+      fail("保存したデッキ一覧の形式を確認してください。");
+    }
+    const ids = new Set();
+    const decks = library.decks.map(entry => {
+      if(!entry || typeof entry.id !== "string" || !idPattern.test(entry.id) || ids.has(entry.id)){
+        fail("保存したデッキIDに誤りがあります。");
+      }
+      ids.add(entry.id);
+      return {id:entry.id, deck:normalize(entry.deck)};
+    });
+    return {activeId:ids.has(library.activeId) ? library.activeId : decks[0].id, decks};
+  }
+
+  function restoreLibrary(saved, legacy, makeId){
+    if(saved !== null) return normalizeLibrary(JSON.parse(saved));
+    const deck = legacy === null ? {title:"マイデッキ",cards:[]} : normalize(JSON.parse(legacy));
+    const id = makeId();
+    return normalizeLibrary({activeId:id,decks:[{id,deck}]});
+  }
+
   function shield(value){
     return /^[\s]*[=+\-@']/.test(value) || /^[\t\r\n]/.test(value) ? "'" + value : value;
   }
@@ -132,5 +154,5 @@
     else table[target].push(card);
   }
 
-  root.RYOTEI_DECK = {idPattern,limit,normalize,serialize,deserialize,shuffle,createTable,copyTable,move};
+  root.RYOTEI_DECK = {idPattern,limit,normalize,normalizeLibrary,restoreLibrary,serialize,deserialize,shuffle,createTable,copyTable,move};
 })(typeof window === "undefined" ? globalThis : window);

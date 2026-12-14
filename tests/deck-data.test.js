@@ -55,3 +55,19 @@ test("Table snapshots preserve zone membership and exact order across moves and 
   assert.notEqual(before.hand,table.hand);
   assert.notEqual(before.pile,table.pile);
 });
+
+test("Migrates the existing browser deck into a collection without changing its cards", () => {
+  const id = "c72c8cbc-0816-4b9b-a8ac-4dec0010abc1";
+  const library = deck.restoreLibrary(null,JSON.stringify(example),() => id);
+  assert.deepEqual(library,{activeId:id,decks:[{id,deck:example}]});
+  assert.deepEqual(deck.restoreLibrary(JSON.stringify(library),'broken legacy',() => null),library);
+});
+
+test("Deck collection validation keeps independent copies and rejects duplicate deck IDs", () => {
+  const id1 = "c72c8cbc-0816-4b9b-a8ac-4dec0010abc1";
+  const id2 = "c72c8cbc-0816-4b9b-a8ac-4dec0010abc2";
+  const collection = deck.normalizeLibrary({activeId:id2,decks:[{id:id1,deck:example},{id:id2,deck:example}]});
+  collection.decks[1].deck.cards[0].count = 1;
+  assert.equal(collection.decks[0].deck.cards[0].count,4);
+  assert.throws(() => deck.normalizeLibrary({activeId:id1,decks:[{id:id1,deck:example},{id:id1,deck:example}]}),/デッキID/);
+});

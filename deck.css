@@ -14,7 +14,9 @@ h3{font-size:.97rem;margin:0 0 7px}
 nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 5px}
 label{display:flex;flex-direction:column;gap:4px;min-width:0}
 .search-field{flex:1 1 120px}
-button,input{min-width:0;border-radius:0;border:1px solid #718894;padding:7px 10px;background:#121e26;color:var(--ink);font:inherit;min-height:44px}
+.deck-library{margin-bottom:12px}
+.library-controls select{width:100%;text-overflow:ellipsis}
+button,input,select{min-width:0;border-radius:0;border:1px solid #718894;padding:7px 10px;background:#121e26;color:var(--ink);font:inherit;min-height:44px}
 button{cursor:pointer}
 button:is(:hover,[aria-pressed=true]):enabled{background:#32554e}
 button:disabled{opacity:.45;cursor:default}
