@@ -30,7 +30,7 @@ for (const page of ['search.html', 'overseas.html', guide]) {
 }
 assert.ok(blogHtml.includes('href="' + guide + '"'));
 assert.ok(guideHtml.includes('<link rel="canonical" href="' + canonicalUrl + guide + '">'));
-assert.match(guideHtml, /<h1>日本語版と海外版の見分け方<\/h1>/);
+assert.match(guideHtml, /<h1>日本語版と海外版の違い<\/h1>/);
 assert.ok(robots.includes('Sitemap: ' + canonicalUrl + 'sitemap.xml'));
 assert.doesNotMatch(sitemap, /\.github\.io|card\.html\?|admin\.html/);
 
