@@ -17,7 +17,9 @@ a{color:var(--mint);text-underline-offset:3px}
 .pack-header h1{margin:4px 0;font-size:clamp(1.55rem,4.7vw,2.55rem);line-height:1.25;overflow-wrap:anywhere}
 .pack-intro{max-width:39em;margin:10px 0 0}
 .pack-links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}
-.pack-hero-card img{display:block;width:clamp(82px,18vw,174px);height:auto;aspect-ratio:63/88;object-fit:contain;filter:drop-shadow(4px 5px 0 #0d181e)}
+.pack-photo{width:clamp(200px,34vw,390px);max-width:100%;margin:0;padding:6px;border:1px solid #5a7683;background:#111d23}
+.pack-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.pack-photo figcaption a{display:inline-flex;align-items:center;min-height:44px;padding:0 5px;font-size:.85rem}
 .pack-panel{margin-top:16px;padding:clamp(10px,2vw,20px);border:2px solid var(--frame);background:var(--panel)}
 .pack-panel h2{margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line);font-size:1.2rem}
 .pack-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end;gap:8px}
@@ -42,7 +44,7 @@ a{color:var(--mint);text-underline-offset:3px}
 @media(max-width:540px){
   .pack-shell{width:calc(100% - 14px);margin-top:7px}
   .pack-header{grid-template-columns:1fr}
-  .pack-hero-card{display:none}
+  .pack-photo{width:100%}
   .pack-filters{grid-template-columns:minmax(0,1fr) auto}
   #rarity-filter{grid-row:2;grid-column:1/-1}
   .pack-filters button{grid-column:2;grid-row:1}
