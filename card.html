@@ -47,13 +47,6 @@
   .price-value{font-size:18px;color:var(--blue);font-weight:bold}
   .updated{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
   .external-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-  .rush-buy-fields{margin-top:10px;font-size:12px}
-  .rush-buy-fields summary{cursor:pointer;width:fit-content}
-  .rush-buy-row{display:flex;align-items:end;gap:8px;margin-top:8px}
-  .rush-buy-row label{display:grid;gap:4px;min-width:0;flex:0 1 240px}
-  .rush-buy-row input,.rush-buy-row button{min-height:36px;font:inherit}
-  .rush-buy-row input{width:100%;min-width:0;padding:4px 6px}
-  .rush-buy-row button{cursor:pointer;flex-shrink:0}
   .catalog-credit{margin:14px 0 0;font-size:11px}
   .store-search-link{
     display:inline-block;
@@ -165,19 +158,6 @@
       <a id="mercari-link" class="store-search-link" href="https://jp.mercari.com/" target="_blank" rel="noopener noreferrer" style="display:none">メルカリで探す</a>
       <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
     </div>
-    <details class="rush-buy-fields" id="rush-buy-fields" hidden>
-      <summary>カードラッシュ買取表に入力する情報</summary>
-      <div class="rush-buy-row">
-        <label>カード名 <input id="rush-buy-name" readonly></label>
-        <button id="copy-rush-buy-name" type="button">カード名をコピー</button>
-      </div>
-      <div class="rush-buy-row">
-        <label>型番 <input id="rush-buy-number" readonly></label>
-        <button id="copy-rush-buy-number" type="button">型番をコピー</button>
-      </div>
-      <p id="rush-buy-set" hidden></p>
-      <span id="rush-buy-copy-status" role="status"></span>
-    </details>
     <section id="card-detail-section" class="detail-section" style="display:none">
       <h2>CARD DATA</h2>
       <div class="detail-panel">
@@ -320,7 +300,7 @@
       link.href = shop[1] + encodeURIComponent(term);
       link.style.display = "";
     });
-    setupRushBuyFields(name, setCode, rawNumber);
+    setupRushBuyLink(name, setCode, rawNumber);
   }
 
   async function rushPrintedNumber(name, setCode, number){
@@ -345,40 +325,11 @@
     return matches.length === 1 ? String(matches[0].number.printed || "").trim() : "";
   }
 
-  function setupRushBuyFields(name, setCode, rawNumber){
-    var details = document.getElementById("rush-buy-fields");
-    var nameInput = document.getElementById("rush-buy-name");
-    var numberInput = document.getElementById("rush-buy-number");
-    var copyNumber = document.getElementById("copy-rush-buy-number");
-    var setLabel = document.getElementById("rush-buy-set");
-    var status = document.getElementById("rush-buy-copy-status");
-    nameInput.value = name;
-    numberInput.value = rawNumber;
-    copyNumber.disabled = !rawNumber;
-    if(setCode){
-      setLabel.textContent = "収録セット " + setCode;
-      setLabel.hidden = false;
-    }
-    details.hidden = false;
-
-    function copy(input, label){
-      return async function(){
-        try {
-          await navigator.clipboard.writeText(input.value);
-          status.textContent = label + "をコピーしました";
-        } catch(error) {
-          input.select();
-          status.textContent = "選択した" + label + "をコピーしてください";
-        }
-      };
-    }
-    document.getElementById("copy-rush-buy-name").addEventListener("click", copy(nameInput,"カード名"));
-    copyNumber.addEventListener("click", copy(numberInput,"型番"));
+  function setupRushBuyLink(name, setCode, rawNumber){
     var buyLink = document.getElementById("cardrush-buy-link");
     var buyURL = new URL(buyLink.href);
     buyURL.searchParams.set("name", name);
     function setBuyNumber(number){
-      numberInput.value = number;
       if(number) buyURL.searchParams.set("model_number", number);
       buyLink.href = buyURL.href;
     }
@@ -396,9 +347,6 @@
       }
       return lookup;
     }
-    details.addEventListener("toggle", function(){
-      if(details.open) resolveNumber();
-    });
     buyLink.addEventListener("pointerenter", resolveNumber, {once:true});
     buyLink.addEventListener("focus", resolveNumber, {once:true});
     buyLink.addEventListener("click", function(event){
