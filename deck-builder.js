@@ -235,20 +235,29 @@
     for(const [zone,label] of Object.entries(zones)){
       const rows = table[zone];
       byId(zone+"-title").textContent = label + "（" + rows.length + "枚）";
-      byId("zone-"+zone).replaceChildren(...rows.map((card,index) => {
+      const zoneList = byId("zone-"+zone);
+      const scrollLeft = zoneList.scrollLeft;
+      const scrollTop = zoneList.scrollTop;
+      zoneList.replaceChildren(...rows.map((card,index) => {
         const li = el("li");
-        const action = button(card.name,() => {
+        const action = button(card.name,event => {
           selection = {zone,index};
           tableStatus.textContent = card.name + "を選択中";
           paintTable();
-          byId("zone-"+zone).children[index].firstElementChild.focus();
+          const target = event.detail === 0
+            ? buttons.find(control => !control.disabled)
+            : zoneList.children[index].firstElementChild;
+          target?.focus({preventScroll:true});
         },card.name + (zone === "pile" ? "　山札の上から" + (index+1) + "枚目" : ""));
         action.setAttribute("aria-pressed",String(selection?.zone === zone && selection.index === index));
         action.prepend(thumb(card));
         li.append(action);
         return li;
       }));
+      zoneList.scrollLeft = scrollLeft;
+      zoneList.scrollTop = scrollTop;
     }
+    byId("move-actions").hidden = !selection;
     buttons.forEach(action => {
       action.disabled = !selection || selection.zone === action.dataset.move;
     });
@@ -367,6 +376,22 @@
     addDeck(current,"ファイルのデッキを一覧に追加しました。");
   });
   byId("cancel-import").addEventListener("click",clearImport);
+  function clearSelection(){
+    if(!selection) return;
+    const {zone,index} = selection;
+    selection = null;
+    tableStatus.textContent = "カードの選択を解除しました。";
+    paintTable();
+    byId("zone-"+zone).children[index]?.firstElementChild.focus({preventScroll:true});
+  }
+
+  byId("clear-selection").addEventListener("click",clearSelection);
+  byId("table").addEventListener("keydown", event => {
+    if(event.key === "Escape" && selection){
+      event.preventDefault();
+      clearSelection();
+    }
+  });
   byId("start").addEventListener("click",start);
   undo.addEventListener("click",() => {
     const previous = tableHistory.pop();
@@ -394,11 +419,17 @@
     updateTable(() => table.hand.push(table.reserve.shift()), "サイドを1枚手札に加えました。");
   });
   for(const action of buttons){
-    action.addEventListener("click",() => {
+    action.addEventListener("click",event => {
       if(!selection) return;
+      const {zone,index} = selection;
       const target = action.dataset.move;
-      const card = table[selection.zone][selection.index];
-      updateTable(() => data.move(table,selection.zone,selection.index,target), card.name + "を移動しました。");
+      const card = table[zone][index];
+      updateTable(() => data.move(table,zone,index,target), card.name + "を移動しました。");
+      if(event.detail === 0){
+        const items = byId("zone-"+zone).children;
+        const next = items[Math.min(index,items.length-1)]?.firstElementChild || undo;
+        next.focus();
+      }
     });
   }
 

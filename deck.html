@@ -8,15 +8,15 @@
   <title>デッキ作成と一人回し｜りょていのサイト</title>
   <link rel="canonical" href="https://ryotei.blog/deck.html">
   <link rel="icon" type="image/jpg" href="ryotei.jpg">
-  <link rel="stylesheet" href="deck.css?v=2">
+  <link rel="stylesheet" href="deck.css?v=3">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
   <script defer src="market.js?v=catalog-price-1"></script>
   <script defer src="deck-data.js?v=3"></script>
-  <script defer src="deck-builder.js?v=3"></script>
+  <script defer src="deck-builder.js?v=4"></script>
 </head>
 <body>
 <main class="deck-shell">
-  <nav class="actions" aria-label="サイト内の案内"><a href="./">トップ</a><a href="search.html">カード図鑑</a></nav>
+  <nav class="actions" aria-label="サイト内の案内"><a href="./">トップ</a><a href="search.html">カード図鑑</a><a href="#practice-title">一人回しへ</a></nav>
   <h1>デッキ作成と一人回し</h1>
   <section id="deck-library" class="panel deck-library" aria-labelledby="library-title" hidden>
     <h2 id="library-title">マイデッキ</h2>
@@ -66,31 +66,56 @@
   <section class="panel practice" aria-labelledby="practice-title">
     <h2 id="practice-title">一人回し</h2>
     <p>7枚以上のデッキで試せます。カードの効果は自動で発動しません。カードの移動や山札の操作で手動で再現できます。</p>
-    <button id="start" type="button">シャッフルして初手を引く</button>
-    <p id="practice-deck" class="notice" hidden></p>
-    <p id="table-status" class="notice" role="status"></p>
-    <div id="table" hidden>
-      <div class="actions">
-        <button id="undo" type="button" disabled>1手戻す</button>
-        <button id="draw" type="button">1枚引く</button>
-        <button id="shuffle" type="button">山札をシャッフル</button>
-        <button id="place-prizes" type="button">サイドに6枚置く</button>
-        <button id="take-prize" type="button">サイドを1枚取る</button>
+    <button id="start" class="practice-primary" type="button">シャッフルして初手を引く</button>
+    <div id="table" class="practice-board" hidden>
+      <div class="board-controls">
+        <p id="practice-deck" class="practice-deck" hidden></p>
+        <div class="actions board-actions" aria-label="盤面の操作">
+          <button id="draw" class="practice-primary" type="button">1枚引く</button>
+          <button id="shuffle" type="button">山札をシャッフル</button>
+          <button id="undo" type="button" disabled>1手戻す</button>
+        </div>
+        <p id="table-status" class="board-status" role="status"></p>
+        <div id="move-actions" class="actions move-actions" role="group" aria-label="選んだカードの移動先" hidden>
+          <button type="button" data-move="field">場へ</button>
+          <button type="button" data-move="hand">手札へ</button>
+          <button type="button" data-move="discard">トラッシュへ</button>
+          <button type="button" data-move="reserve">サイド・取り置きへ</button>
+          <button type="button" data-move="top">山札の上へ</button>
+          <button type="button" data-move="bottom">山札の下へ</button>
+          <button id="clear-selection" type="button">選択を解除</button>
+        </div>
       </div>
       <div class="table-zones" id="zones">
-        <section class="zone zone-hand"><h3 id="hand-title">手札</h3><ul id="zone-hand" class="zone-cards" aria-labelledby="hand-title"></ul></section>
-        <section class="zone"><h3 id="field-title">場</h3><ul id="zone-field" class="zone-cards" aria-labelledby="field-title"></ul></section>
-        <section class="zone"><h3 id="discard-title">トラッシュ</h3><ul id="zone-discard" class="zone-cards" aria-labelledby="discard-title"></ul></section>
-        <details class="zone"><summary id="reserve-title">サイド・取り置きを見る</summary><ul id="zone-reserve" class="zone-cards" aria-labelledby="reserve-title"></ul></details>
-        <details class="zone"><summary id="pile-title">山札を見る</summary><ul id="zone-pile" class="zone-cards" aria-labelledby="pile-title"></ul></details>
-      </div>
-      <div class="actions move-actions" aria-label="選んだカードの移動先">
-        <button type="button" data-move="hand">手札へ</button>
-        <button type="button" data-move="field">場へ</button>
-        <button type="button" data-move="discard">トラッシュへ</button>
-        <button type="button" data-move="reserve">サイド・取り置きへ</button>
-        <button type="button" data-move="top">山札の上へ</button>
-        <button type="button" data-move="bottom">山札の下へ</button>
+        <section class="zone zone-field">
+          <h3 id="field-title">場</h3>
+          <ul id="zone-field" class="zone-cards" aria-labelledby="field-title"></ul>
+          <p class="zone-empty">手札のカードを選んで「場へ」を押す</p>
+        </section>
+        <div class="zone-rail">
+          <details class="zone zone-pile">
+            <summary id="pile-title">山札を見る</summary>
+            <ul id="zone-pile" class="zone-cards" aria-labelledby="pile-title"></ul>
+            <p class="zone-empty">山札は空です</p>
+          </details>
+          <details class="zone zone-reserve">
+            <summary id="reserve-title">サイド・取り置きを見る</summary>
+            <div class="actions prize-actions">
+              <button id="place-prizes" type="button">サイドに6枚置く</button>
+              <button id="take-prize" type="button">サイドを1枚取る</button>
+            </div>
+            <ul id="zone-reserve" class="zone-cards" aria-labelledby="reserve-title"></ul>
+          </details>
+          <details class="zone zone-discard">
+            <summary id="discard-title">トラッシュ</summary>
+            <ul id="zone-discard" class="zone-cards" aria-labelledby="discard-title"></ul>
+          </details>
+        </div>
+        <section class="zone zone-hand">
+          <h3 id="hand-title">手札</h3>
+          <ul id="zone-hand" class="zone-cards" aria-labelledby="hand-title"></ul>
+          <p class="zone-empty">山札からカードを引けます</p>
+        </section>
       </div>
     </div>
     <p class="notice">保存ファイルで復元できるのはデッキの内容です。</p>
