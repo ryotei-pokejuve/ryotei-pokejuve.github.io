@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ポケモンカードを検索してデッキを作るツール。CSV・テキストでデッキを保存し、一人回しで初手や展開を試せます。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' https:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co; frame-src 'none';">
+  <title>デッキ作成と一人回し｜りょていのサイト</title>
+  <link rel="canonical" href="https://ryotei.blog/deck.html">
+  <link rel="icon" type="image/jpg" href="ryotei.jpg">
+  <link rel="stylesheet" href="deck.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
+  <script defer src="market.js?v=catalog-price-1"></script>
+  <script defer src="deck-data.js?v=1"></script>
+  <script defer src="deck-builder.js?v=1"></script>
+</head>
+<body>
+<main class="deck-shell">
+  <nav class="actions" aria-label="サイト内の案内"><a href="./">トップ</a><a href="search.html">カード図鑑</a></nav>
+  <h1>デッキ作成と一人回し</h1>
+  <div class="builder">
+    <section class="panel" aria-labelledby="find-title">
+      <h2 id="find-title">カードを探す</h2>
+      <form id="card-search" role="search" class="actions" hidden>
+        <label class="search-field">カード名<input id="query" type="search" maxlength="100" placeholder="例：ピカチュウ"></label>
+        <button type="submit">検索</button>
+      </form>
+      <p id="search-status" class="notice" role="status"></p>
+      <noscript><p>デッキ作成と一人回しにはJavaScriptが必要です。</p></noscript>
+      <ul id="search-results" class="card-list"></ul>
+      <div id="search-pages" class="actions" hidden><button id="search-prev" type="button">前へ</button><button id="search-next" type="button">次へ</button></div>
+    </section>
+    <section class="panel" aria-labelledby="deck-title">
+      <h2 id="deck-title">デッキ <span id="deck-count"></span></h2>
+      <label>デッキ名<input id="deck-name" value="マイデッキ" maxlength="80"></label>
+      <p id="deck-status" class="notice" role="status"></p>
+      <ul id="deck-list" class="card-list"></ul>
+      <p id="deck-empty" class="notice">カードを探して「追加」を押してください。</p>
+      <div class="actions">
+        <button id="export-csv" type="button">CSVで保存</button>
+        <button id="export-txt" type="button">テキストで保存</button>
+      </div>
+      <label class="file-field">CSV・テキストを読み込む<input id="deck-file" type="file" accept=".csv,.txt,.tsv,text/plain,text/csv"></label>
+      <p class="notice">このサイトから保存したファイルを読み込めます。編集中のデッキはこのブラウザにも保存されます。</p>
+      <div id="import-preview" class="confirm" hidden>
+        <p id="import-info"></p>
+        <div class="actions"><button id="apply-import" type="button">このデッキに切り替える</button><button id="cancel-import" type="button">キャンセル</button></div>
+      </div>
+    </section>
+  </div>
+  <section class="panel practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">一人回し</h2>
+    <p>7枚以上のデッキで試せます。初手を引いたらカードを選んで手動で移動します。</p>
+    <button id="start" type="button">シャッフルして初手を引く</button>
+    <p id="table-status" class="notice" role="status"></p>
+    <div id="table" hidden>
+      <div class="actions">
+        <button id="draw" type="button">1枚引く</button>
+        <button id="shuffle" type="button">山札をシャッフル</button>
+        <button id="place-prizes" type="button">サイドに6枚置く</button>
+        <button id="take-prize" type="button">サイドを1枚取る</button>
+      </div>
+      <div class="table-zones" id="zones">
+        <section class="zone zone-hand"><h3 id="hand-title">手札</h3><ul id="zone-hand" class="zone-cards" aria-labelledby="hand-title"></ul></section>
+        <section class="zone"><h3 id="field-title">場</h3><ul id="zone-field" class="zone-cards" aria-labelledby="field-title"></ul></section>
+        <section class="zone"><h3 id="discard-title">トラッシュ</h3><ul id="zone-discard" class="zone-cards" aria-labelledby="discard-title"></ul></section>
+        <details class="zone"><summary id="reserve-title">サイド・取り置きを見る</summary><ul id="zone-reserve" class="zone-cards" aria-labelledby="reserve-title"></ul></details>
+        <details class="zone"><summary id="pile-title">山札を見る</summary><ul id="zone-pile" class="zone-cards" aria-labelledby="pile-title"></ul></details>
+      </div>
+      <div class="actions move-actions" aria-label="選んだカードの移動先">
+        <button type="button" data-move="hand">手札へ</button>
+        <button type="button" data-move="field">場へ</button>
+        <button type="button" data-move="discard">トラッシュへ</button>
+        <button type="button" data-move="reserve">サイド・取り置きへ</button>
+        <button type="button" data-move="top">山札の上へ</button>
+        <button type="button" data-move="bottom">山札の下へ</button>
+      </div>
+    </div>
+    <p class="notice">カードの効果や大会の使用条件は自分で確認してください。保存ファイルにはデッキの内容が入ります。練習中の手札や場は含まれません。</p>
+  </section>
+  <footer>カード情報は日本語版図鑑のデータを使用しています。 <a href="https://www.pokemon-card.com/howtoplay/">ポケモンカードゲーム公式のルール</a></footer>
+</main>
+</body>
+</html>

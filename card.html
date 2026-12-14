@@ -167,6 +167,7 @@
       <a id="cardrush-buy-link" class="store-search-link" href="https://cardrush.media/pokemon/buying_prices" target="_blank" rel="noopener noreferrer">カードラッシュの買取表</a>
       <a id="hareruya2-buy-link" class="store-search-link" target="_blank" rel="noopener noreferrer" style="display:none">晴れる屋2の買取</a>
       <a id="mercari-link" class="store-search-link" href="https://jp.mercari.com/" target="_blank" rel="noopener noreferrer" style="display:none">メルカリで探す</a>
+      <a id="deck-add-link" class="store-search-link" href="deck.html">デッキに追加</a>
       <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
     </div>
     <section id="card-detail-section" class="detail-section" style="display:none">
@@ -741,6 +742,7 @@
       document.getElementById("catalog-market-date").textContent = quote.observed_date;
       document.getElementById("catalog-market-price").hidden = false;
     }).catch(function(){ /* The primary card details remain available. */ });
+    document.getElementById("deck-add-link").href = "deck.html?" + new URLSearchParams({add:id});
     setupMercariLink(card);
     setupShopSearchLinks(card);
     setupPrintSections(card);
