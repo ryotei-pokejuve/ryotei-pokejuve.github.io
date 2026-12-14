@@ -17,6 +17,16 @@
   const previous = byId("pack-prev");
   const next = byId("pack-next");
   const pageSize = 24;
+  const officialProducts = "https://www.pokemon-card.com/products/index.html";
+  const officialPackPages = {
+    M6: "/ex/m6/#anchor-product",
+    M4: "/ex/m4/#anchor-product",
+    M3: "/ex/m3/#anchor-product",
+    M2A: "/ex/m2a/#anchor-product",
+    M2: "/ex/m2/#anchor-product",
+    SV10: "/ex/sv10/#anchor-product",
+    SV2A: "/ex/sv2a/#anchor-product"
+  };
   const rarityOrder = ["C","U","R","RR","RRR","AR","CHR","SR","SAR","UR","HR","MUR"];
   let search;
   let makeTile;
@@ -120,6 +130,33 @@
     document.title = pack.name + "（" + pack.code + "）収録カード一覧｜りょていのサイト";
   }
 
+  function showOfficialProductLink(pack, source){
+    const container = byId("pack-official");
+    if(!container) return;
+    const path = officialPackPages[setCode];
+    const url = new URL(path || officialProducts, officialProducts);
+    const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pack.release_date || "");
+
+    let text = "公式の商品一覧";
+    if(path){
+      text = "公式のパッケージ画像";
+    }else if(date){
+      const [, year, month, day] = date;
+      const params = url.searchParams;
+      if(["expansion","special_expansion"].includes(source?.type)) params.set("productType","expansion");
+      for(const edge of ["Lower","Upper"]){
+        for(const [part, value] of [["Y",year],["M",month],["D",day]]){
+          params.set("date" + edge + part, String(Number(value)));
+        }
+      }
+      text = "公式の商品一覧を発売日で探す";
+    }
+    const link = el("a",text);
+    link.href = url.href;
+    container.replaceChildren(link);
+    container.hidden = false;
+  }
+
   async function openPack(sets){
     const pack = sets.find(item => (item.code || "").toUpperCase() === setCode);
     if(!pack){
@@ -134,6 +171,7 @@
     const [cards, source] = await Promise.all([
       loadCards(pack.id), corpus.getJapaneseSet(pack.code).catch(() => null)
     ]);
+    showOfficialProductLink(pack, source);
     for(const row of source?.cards || []){
       if(!row.number?.short || !row.number.printed) continue;
       printed.set(key(row.number.short, row.name), row.number.printed);
