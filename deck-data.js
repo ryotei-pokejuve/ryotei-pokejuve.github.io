@@ -115,6 +115,10 @@
     return {pile,hand:pile.splice(0,7),field:[],discard:[],reserve:[]};
   }
 
+  function copyTable(table){
+    return Object.fromEntries(Object.entries(table).map(([zone,cards]) => [zone,cards.slice()]));
+  }
+
   function move(table, from, index, target){
     if(!Object.hasOwn(table,from) || !Number.isInteger(index) || index < 0 || index >= table[from].length){
       fail("移動するカードを選んでください。");
@@ -128,5 +132,5 @@
     else table[target].push(card);
   }
 
-  root.RYOTEI_DECK = {idPattern,limit,normalize,serialize,deserialize,shuffle,createTable,move};
+  root.RYOTEI_DECK = {idPattern,limit,normalize,serialize,deserialize,shuffle,createTable,copyTable,move};
 })(typeof window === "undefined" ? globalThis : window);

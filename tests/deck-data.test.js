@@ -42,3 +42,16 @@ test("Opening hands, movement and shuffle preserve the number of individual copi
   assert.equal(table.pile[0],wanted);
   assert.deepEqual(example.cards.map(row=>row.count),[4,12]);
 });
+
+test("Table snapshots preserve zone membership and exact order across moves and shuffles", () => {
+  const table = deck.createTable(example,() => .3);
+  const original = JSON.stringify(table);
+  const before = deck.copyTable(table);
+  deck.move(table,"hand",0,"field");
+  deck.move(table,"pile",0,"hand");
+  deck.shuffle(table.pile,() => .71);
+  assert.notEqual(JSON.stringify(table),original);
+  assert.equal(JSON.stringify(before),original);
+  assert.notEqual(before.hand,table.hand);
+  assert.notEqual(before.pile,table.pile);
+});

@@ -8,6 +8,9 @@
   const list = byId("deck-list");
   const status = byId("deck-status");
   const tableStatus = byId("table-status");
+  const undo = byId("undo");
+  const historyLimit = 100;
+  const tableHistory = [];
   const buttons = [...document.querySelectorAll("[data-move]")];
   const zones = {hand:"手札", field:"場", discard:"トラッシュ", reserve:"サイド・取り置き", pile:"山札を見る"};
   const limit = 20;
@@ -193,16 +196,28 @@
     byId("shuffle").disabled = table.pile.length < 2;
     byId("place-prizes").disabled = table.pile.length < 6 || prizesDealt || table.reserve.length > 0;
     byId("take-prize").disabled = !table.reserve.length;
+    undo.disabled = tableHistory.length === 0;
+  }
+
+  function updateTable(change, message){
+    const previous = table && {table:data.copyTable(table), prizesDealt};
+    change();
+    if(previous){
+      tableHistory.push(previous);
+      if(tableHistory.length > historyLimit) tableHistory.shift();
+    }
+    selection = null;
+    tableStatus.textContent = message;
+    paintTable();
   }
 
   function start(){
-    table = data.createTable(deck);
-    prizesDealt = false;
-    selection = null;
+    updateTable(() => {
+      table = data.createTable(deck);
+      prizesDealt = false;
+    }, "初手を7枚引きました。");
     byId("table").hidden = false;
     byId("start").textContent = "初手からやり直す";
-    tableStatus.textContent = "初手を7枚引きました。";
-    paintTable();
   }
 
   byId("card-search").addEventListener("submit",event => {
@@ -250,40 +265,36 @@
   });
   byId("cancel-import").addEventListener("click",clearImport);
   byId("start").addEventListener("click",start);
-  byId("draw").addEventListener("click",() => {
-    table.hand.push(table.pile.shift());
+  undo.addEventListener("click",() => {
+    const previous = tableHistory.pop();
+    if(!previous) return;
+    table = previous.table;
+    prizesDealt = previous.prizesDealt;
     selection = null;
-    tableStatus.textContent = "山札から1枚引きました。";
+    tableStatus.textContent = "1手前に戻しました。";
     paintTable();
+  });
+  byId("draw").addEventListener("click",() => {
+    updateTable(() => table.hand.push(table.pile.shift()), "山札から1枚引きました。");
   });
   byId("shuffle").addEventListener("click",() => {
-    data.shuffle(table.pile);
-    selection = null;
-    tableStatus.textContent = "山札をシャッフルしました。";
-    paintTable();
+    updateTable(() => data.shuffle(table.pile), "山札をシャッフルしました。");
   });
   byId("place-prizes").addEventListener("click",() => {
-    table.reserve.push(...table.pile.splice(0,6));
-    prizesDealt = true;
-    selection = null;
-    tableStatus.textContent = "山札の上から6枚をサイドに置きました。";
-    paintTable();
+    updateTable(() => {
+      table.reserve.push(...table.pile.splice(0,6));
+      prizesDealt = true;
+    }, "山札の上から6枚をサイドに置きました。");
   });
   byId("take-prize").addEventListener("click",() => {
-    table.hand.push(table.reserve.shift());
-    selection = null;
-    tableStatus.textContent = "サイドを1枚手札に加えました。";
-    paintTable();
+    updateTable(() => table.hand.push(table.reserve.shift()), "サイドを1枚手札に加えました。");
   });
   for(const action of buttons){
     action.addEventListener("click",() => {
       if(!selection) return;
       const target = action.dataset.move;
       const card = table[selection.zone][selection.index];
-      data.move(table,selection.zone,selection.index,target);
-      selection = null;
-      tableStatus.textContent = card.name + "を移動しました。";
-      paintTable();
+      updateTable(() => data.move(table,selection.zone,selection.index,target), card.name + "を移動しました。");
     });
   }
 
