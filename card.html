@@ -185,11 +185,19 @@
       <div class="price-box" id="price-box"></div>
       <div class="updated" id="latest-updated"></div>
     </section>
+    <section id="catalog-market-price" class="detail-section" hidden>
+      <h2>欧州の参考相場</h2>
+      <div class="detail-panel">
+        <strong id="catalog-market-value"></strong>
+        <span id="catalog-market-date"></span>
+        <a href="https://www.cardmarket.com/en/Pokemon">Cardmarket</a>
+      </div>
+    </section>
     <p class="catalog-credit">一部のカードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</p>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
-<script src="market.js"></script>
+<script src="market.js?v=catalog-price-1"></script>
 <script>
 (function(){
   "use strict";
@@ -538,6 +546,13 @@
       document.getElementById("card-illustrator-row").style.display = "";
     }
     renderCardDetails(card);
+    if(MARKET.getCardCatalogMarketPrice) MARKET.getCardCatalogMarketPrice(id).then(function(quote){
+      if(!quote) return;
+      document.getElementById("catalog-market-value").textContent =
+        new Intl.NumberFormat("ja-JP", {style:"currency", currency:"EUR"}).format(quote.price_eur);
+      document.getElementById("catalog-market-date").textContent = quote.observed_date;
+      document.getElementById("catalog-market-price").hidden = false;
+    }).catch(function(){ /* The primary card details remain available. */ });
     setupMercariLink(card);
     addImage(card); renderPrices(prices);
     loading.style.display="none"; content.style.display="block";

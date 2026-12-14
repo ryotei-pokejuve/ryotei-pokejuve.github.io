@@ -171,6 +171,13 @@
   }
 
   // カードごとの最新価格（カードラッシュ/晴れる屋2/メルカリ）
+  function getCardCatalogMarketPrice(cardId){
+    return client().schema("api").rpc("get_card_catalog_market_price", {p_card_id: cardId}).then(function(res){
+      if(res.error) throw res.error;
+      return (res.data || [])[0] || null;
+    });
+  }
+
   function getCardMarketPrices(cardId){
     return client().schema("api").rpc("get_card_market_prices", {
       p_card_id: cardId
@@ -277,6 +284,7 @@
     getCard: getCard,
     getPriceHistory: getPriceHistory,
     getCardMarketPrices: getCardMarketPrices,
+    getCardCatalogMarketPrice: getCardCatalogMarketPrice,
     listShortPriceCards: listShortPriceCards,
     getSiteSetting: getSiteSetting,
     listCardSets: listCardSets,

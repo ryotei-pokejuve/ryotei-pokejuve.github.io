@@ -65,6 +65,36 @@ class CatalogSyncTest(unittest.TestCase):
         malformed = sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None)[0]["cards"][0]
         self.assertNotIn("image_url", malformed)
 
+    def test_enriches_exact_variant_with_facts_and_eur(self):
+        self.card.update(id="001", defaultVariant="base")
+        card = sync.parse_card(self.card)
+        slug = self.entry["id"]
+        printed = {"set": {"id": slug}, "cards": [{
+            "id": "001", "name": self.card["name"],
+            "text": {"hp": 60, "stage": "Stage 1", "retreat": 0, "types": ["Lightning"],
+                     "attacks": [{"name": "ワザ", "cost": ["Lightning"], "damage": "20",
+                                  "text": "印刷された効果文"}]},
+        }]}
+        prices = {"set": slug, "cardmarket": {"currency": "EUR", "day": "2026-12-13"},
+                  "cards": {"001": {"base": {"cardmarket": {"price": 1.25}},
+                                    "holo": {"cardmarket": {"price": 99.0}}}}}
+        sync.enrich_cards(lambda url: printed if url.startswith(sync.TEXT_ROOT) else prices,
+                          slug, [self.card], [card])
+        self.assertEqual((card["hp"], card["stage"], card["retreat"]), (60, "Stage1", 0))
+        self.assertEqual(card["attacks"], [{"nameJa": "ワザ", "cost": ["Lightning"], "damage": "20"}])
+        self.assertEqual(card["cardmarket"], {"price": 1.25, "day": "2026-12-13"})
+
+    def test_recent_promo_cards_in_older_group_and_new_deck_candidate(self):
+        self.entry.update(type="promo", released={"date": "2025-08-01"})
+        self.detail.update(type="promo", released=self.entry["released"])
+        self.card["released"] = {"date": "2026-12"}
+        self.detail["cards"][1].update(number={"short": "002"}, released={"date": "2025-08-01"})
+        rolls = sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None,
+                                  product_since=sync.PRODUCT_SINCE)
+        self.assertEqual(rolls[0]["kind"], "promo")
+        self.assertEqual([card["card_number"] for card in rolls[0]["cards"]], ["001"])
+        self.assertEqual(sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None), [])
+
     def test_metadata_only_preview(self):
         self.entry["cardCount"] = self.detail["cardCount"] = 0
         self.detail["cards"] = []

@@ -19,6 +19,10 @@ SEED_PATH = ROOT / "data" / "card_catalog_seed.json"
 SOURCE_ROOT = "https://pokemon.cardcorpus.com/v1/sets/"
 USER_AGENT = "RyoteiCardCatalog/1.0 (+https://ryotei.blog/contact.html)"
 DEFAULT_SINCE = dt.date(2026, 11, 27)
+PRODUCT_SINCE = dt.date(2026, 7, 31)
+TEXT_ROOT = "https://pokemon.cardcorpus.com/v1/text/"
+PRICE_ROOT = "https://prices.cardcorpus.com/"
+SUPPORTED_PRODUCTS = {"expansion", "special_expansion", "deck", "promo"}
 EXPANSION_TYPES = {"expansion", "special_expansion"}
 SET_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,23}")
 SET_SLUG = re.compile(r"japanese/[a-z0-9][a-z0-9-]*")
@@ -33,6 +37,10 @@ MAX_JSON_BYTES = 8 * 1024 * 1024
 
 
 class SyncError(RuntimeError):
+    pass
+
+
+class MissingSourceFile(SyncError):
     pass
 
 
@@ -62,6 +70,8 @@ def request_json(url, *, payload=None, headers=None):
             except (ValueError, UnicodeError) as error:
                 raise SyncError("Invalid JSON response") from error
         except HTTPError as error:
+            if error.code == 404:
+                raise MissingSourceFile(f"HTTP 404 from {urlsplit(url).hostname}") from error
             retryable = error.code == 429 or error.code >= 500
             if not retryable or attempt + 1 == attempts:
                 raise SyncError(f"HTTP {error.code} from {urlsplit(url).hostname}") from error
@@ -94,7 +104,12 @@ def iso_date(value):
 def data_date(entry):
     release = entry.get("released")
     require(release is None or isinstance(release, dict), "Invalid release information")
-    return iso_date(release.get("date")) if release else None
+    if not release:
+        return None
+    value = release.get("date")
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}(-[0-9]{2})?", value):
+        value += "-01" if len(value) == 7 else "-01-01"
+    return iso_date(value)
 
 
 def normalize_number(value):
@@ -154,7 +169,66 @@ def parse_card(raw):
     return card
 
 
-def parse_set(entry, detail):
+def battle_fields(record):
+    moves = record.get("attacks") or []
+    abilities = record.get("abilities") or []
+    stage = text(record.get("stage")).replace(" ", "")
+    facts = {
+        "hp": record.get("hp"),
+        "stage": stage,
+        "types": record.get("types"),
+        "retreat": record.get("retreat"),
+        "weaknesses": record.get("weakness"),
+        "resistances": record.get("resistance"),
+        "trainer_type": text(record.get("subtype")) if record.get("kind") == "trainer" else None,
+        "attacks": [
+            {"nameJa": move.get("name"), "cost": move.get("cost") or [], "damage": move.get("damage")}
+            for move in moves
+        ],
+        "abilities": [{"nameJa": ability.get("name")} for ability in abilities if ability.get("name")],
+    }
+    return {key: value for key, value in facts.items() if value not in (None, "", [])}
+
+
+def optional_source(fetch, url):
+    try:
+        return fetch(url)
+    except MissingSourceFile:
+        return None
+
+
+def enrich_cards(fetch, slug, raw_cards, parsed_cards):
+    printed = optional_source(fetch, TEXT_ROOT + slug + ".json")
+    prices = optional_source(fetch, PRICE_ROOT + slug + ".json")
+    if printed is not None:
+        require((printed.get("set") or {}).get("id") == slug and isinstance(printed.get("cards"), list),
+                f"{slug}: invalid printed details")
+    if prices is not None:
+        require(prices.get("set") == slug and isinstance(prices.get("cards"), dict),
+                f"{slug}: invalid market prices")
+    by_id = {item["id"]: item for item in printed["cards"]} if printed else {}
+    by_number = {card["card_number"]: card for card in parsed_cards}
+    for raw in raw_cards:
+        raw_number = (raw.get("number") or {}).get("short")
+        if not raw_number:
+            continue
+        card = by_number.get(normalize_number(raw_number))
+        if card is None:
+            continue
+        item = by_id.get(raw["id"])
+        if item and text(item.get("name")) == card["name"]:
+            card.update(battle_fields(item["text"]))
+        if not prices or not raw.get("defaultVariant"):
+            continue
+        provider = prices.get("cardmarket") or {}
+        variant = prices["cards"].get(raw["id"], {}).get(raw["defaultVariant"], {})
+        value = (variant.get("cardmarket") or {}).get("price")
+        if (provider.get("currency") == "EUR" and type(value) in (float, int)
+                and 0.01 <= value < 1000000 and iso_date(provider.get("day"))):
+            card["cardmarket"] = {"price": value, "day": provider["day"]}
+
+
+def parse_set(entry, detail, promo_floor=None, fetch_details=None):
     slug = entry["id"]
     code = text(entry.get("code"))
     require(isinstance(detail, dict) and detail.get("id") == slug, f"{slug}: mismatched set detail")
@@ -168,7 +242,11 @@ def parse_set(entry, detail):
     count = detail.get("cardCount")
     require(isinstance(rows, list) and type(count) is int and count == len(rows)
             and count == entry.get("cardCount"), f"{slug}: inconsistent published card count")
+    if entry.get("type") == "promo" and promo_floor:
+        rows = [raw for raw in rows if (data_date(raw) or dt.date.min) >= promo_floor]
     cards = [parsed for raw in rows if (parsed := parse_card(raw)) is not None]
+    if fetch_details and cards:
+        enrich_cards(fetch_details, slug, rows, cards)
     require(len({card["card_number"] for card in cards}) == len(cards),
             f"{slug}: duplicate collector number")
     era = detail.get("era")
@@ -180,35 +258,50 @@ def parse_set(entry, detail):
     if era_name:
         data["series_name"] = era_name
     if series:
-        data["series_id"] = series.group().upper()
+        data["series_id"] = "M" if era_name == "MEGA" else series.group().upper()
+    if entry.get("type") in {"deck", "promo"}:
+        data["kind"] = entry["type"]
     return data
 
 
-def get_releases(fetch, since, set_code):
+def get_releases(fetch, since, set_code, *, product_since=None, enrich=False):
     index = fetch(SOURCE_ROOT + "japanese.json")
     require(isinstance(index, dict) and index.get("catalog") == "japanese",
             "Invalid Japanese release index")
     entries = index.get("sets")
     require(isinstance(entries, list) and entries and index.get("setCount") == len(entries),
             "Incomplete Japanese release index")
+    allowed = SUPPORTED_PRODUCTS if product_since else EXPANSION_TYPES
+    promo_dates = [data_date(entry) for entry in entries if isinstance(entry, dict)
+                   and entry.get("type") == "promo" and entry.get("code")]
+    latest_promo = max((day for day in promo_dates if day), default=dt.date.min)
     selected = {}
     for entry in entries:
         require(isinstance(entry, dict), "Invalid Japanese release entry")
-        if entry.get("type") not in EXPANSION_TYPES:
+        kind = entry.get("type")
+        if kind not in allowed:
             continue
         code = text(entry.get("code"))
         slug = entry.get("id")
         date = data_date(entry)
         if set_code and code.upper() != set_code.upper():
             continue
-        if not set_code and (not date or date < since):
-            continue
+        if kind == "deck":
+            if not date or date < product_since:
+                continue
+        elif not set_code:
+            cutoff = min(product_since, latest_promo) if kind == "promo" else since
+            if not date or date < cutoff:
+                continue
         require(bool(SET_CODE.fullmatch(code)) and isinstance(slug, str) and SET_SLUG.fullmatch(slug),
                 "Invalid Japanese release identity")
         require(code.upper() not in selected, f"Duplicate release code: {code}")
         selected[code.upper()] = entry
-    return [parse_set(entry, fetch(SOURCE_ROOT + entry["id"] + ".json"))
-            for entry in selected.values()]
+    return [
+        parse_set(entry, fetch(SOURCE_ROOT + entry["id"] + ".json"), product_since,
+                  fetch if enrich else None)
+        for entry in selected.values()
+    ]
 
 
 def approved_url(value):
@@ -300,23 +393,24 @@ def report(args, result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     rolling_since = max(DEFAULT_SINCE, dt.date.today() - dt.timedelta(days=365))
-    parser.add_argument("--since", default=rolling_since.isoformat(),
+    parser.add_argument("--since",
                         help="Earliest eligible release date (inclusive)")
-    parser.add_argument("--set", dest="set_code", help="Sync one expansion code, regardless of date")
+    parser.add_argument("--set", dest="set_code", help="Sync one set code")
     parser.add_argument("--dry-run", action="store_true", help="Validate input without writing")
     parser.add_argument("--seed-only", action="store_true", help="Use the checked-in snapshot only")
     parser.add_argument("--summary", type=Path, default=os.getenv("GITHUB_STEP_SUMMARY"))
     args = parser.parse_args(argv)
     try:
-        since = iso_date(args.since)
-        require(since is not None, "Missing --since date")
+        since = iso_date(args.since) or rolling_since
+        product_since = iso_date(args.since) or max(PRODUCT_SINCE, dt.date.today() - dt.timedelta(days=365))
         require(not args.set_code or SET_CODE.fullmatch(args.set_code), "Invalid --set code")
         seeds = load_seed(SEED_PATH, since, args.set_code)
-        published = [] if args.seed_only else get_releases(request_json, since, args.set_code)
+        published = [] if args.seed_only else get_releases(
+            request_json, since, args.set_code, product_since=product_since, enrich=True)
         releases = merge_releases(seeds, published)
         require(not args.set_code or releases, f"No data for requested set {args.set_code}")
         if not releases:
-            report(args, "No eligible Japanese expansion found.")
+            report(args, "No eligible Japanese product found.")
             return 0
         summary = ", ".join(f"{row['code']} ({len(row['cards'])} cards)" for row in releases)
         if args.dry_run:

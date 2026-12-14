@@ -196,4 +196,41 @@ end;
 $test$;
 reset role;
 
+do $test$
+declare
+  v_card_id uuid;
+  v_result jsonb;
+begin
+  v_result := api.sync_card_catalog('pg-catalog-test', $json$[
+    {"code":"ZSYNC-P","name":"Sync test","kind":"promo","cards":[
+      {"card_number":"001/M-P","name":"Test card","hp":60,"stage":"Basic","types":["Grass"],
+       "attacks":[{"nameJa":"Test attack","cost":["Grass"],"damage":"20"}],"retreat":0,
+       "cardmarket":{"price":1.25,"day":"2026-12-13"}}
+    ]}
+  ]$json$);
+  if (v_result->>'cards_added')::integer <> 1 then
+    raise exception 'Initial metadata insert failed: %', v_result;
+  end if;
+
+  select c.id into strict v_card_id from public.cards c
+  join public.card_sets s on s.id = c.set_id where s.code = 'ZSYNC-P' and c.card_number = '001';
+
+  if not exists (select 1 from public.cards where id = v_card_id
+                 and hp = 60 and retreat = 0 and attacks->0->>'damage' = '20')
+     or not exists (select 1 from api.get_card_catalog_market_price(v_card_id)
+                    where observed_date = '2026-12-13' and price_eur = 1.25) then
+    raise exception 'Mapped gameplay facts or public quote are missing';
+  end if;
+
+  v_result := api.sync_card_catalog('pg-catalog-test', $json$[
+    {"code":"ZSYNC-P","name":"Sync test","kind":"promo","cards":[
+      {"card_number":"1","name":"Test card","hp":70,"cardmarket":{"price":5,"day":"2026-12-12"}}
+    ]}
+  ]$json$);
+  if (v_result->>'cards_added')::integer <> 0 or (v_result->>'cards_updated')::integer <> 0 then
+    raise exception 'Existing facts or newer quote would have changed: %', v_result;
+  end if;
+end;
+$test$;
+
 rollback;

@@ -16,6 +16,26 @@ create table if not exists public.card_catalog_sync_runs (
 alter table public.card_catalog_sync_runs enable row level security;
 revoke all on public.card_catalog_sync_runs from public, anon, authenticated;
 
+create table if not exists public.card_catalog_market_prices (
+  card_id uuid primary key references public.cards(id) on delete cascade,
+  observed_date date not null,
+  price_eur numeric(12,2) not null check (price_eur > 0)
+);
+alter table public.card_catalog_market_prices enable row level security;
+revoke all on public.card_catalog_market_prices from public, anon, authenticated;
+
+create or replace function api.get_card_catalog_market_price(p_card_id uuid)
+returns table (observed_date date, price_eur numeric)
+language sql stable security definer set search_path = ''
+as $$
+  select p.observed_date, p.price_eur
+    from public.card_catalog_market_prices p
+    join public.cards c on c.id = p.card_id and c.is_active
+    where p.card_id = p_card_id;
+$$;
+revoke execute on function api.get_card_catalog_market_price(uuid) from public;
+grant execute on function api.get_card_catalog_market_price(uuid) to anon, authenticated;
+
 -- A numbered expansion card can be listed as 1, 001, or 001/100.
 create or replace function public.card_catalog_number(p_value text)
 returns text
@@ -28,7 +48,7 @@ as $$
     select upper(regexp_replace(normalize(p_value, nfkc), '[[:space:]]+', '', 'g')) as value
   ), numbered as (
     select value,
-      case when value ~ '^[0-9]{1,8}(/[0-9]{1,8})?$'
+      case when value ~ '^[0-9]{1,8}(/([0-9]{1,8}|[A-Z0-9]{1,8}-P))?$'
         then split_part(value, '/', 1)::integer::text
       end as numerator
     from cleaned
@@ -79,6 +99,10 @@ declare
   v_set_id uuid;
   v_card_id uuid;
   v_old_name text;
+  v_details public.cards;
+  v_card_inserted boolean;
+  v_card_changed boolean;
+  v_market jsonb;
   v_refresh_catalog_image boolean;
   v_sets_seen integer;
   v_cards_seen integer := 0;
@@ -148,6 +172,13 @@ begin
       returning id into v_set_id;
       v_sets_added := v_sets_added + 1;
     else
+      if v_pack ->> 'kind' = 'deck' and exists (
+        select 1 from public.card_sets s where s.id = v_set_id
+          and s.release_date is not null and v_release_date is not null and s.release_date <> v_release_date
+      ) then
+        raise exception 'Deck code refers to an existing product with a different release date: %', v_code
+          using errcode = '22023';
+      end if;
       update public.card_sets as s
       set release_date = coalesce(s.release_date, v_release_date),
           tcgdex_series_id = case when nullif(btrim(s.tcgdex_series_id), '') is null and v_series_id is not null
@@ -176,6 +207,8 @@ begin
       v_category := nullif(btrim(v_card ->> 'category'), '');
       v_illustrator := nullif(btrim(v_card ->> 'illustrator'), '');
       v_regulation_mark := nullif(btrim(v_card ->> 'regulation_mark'), '');
+      v_card_inserted := false;
+      v_card_changed := false;
       v_set_order := null;
       v_pokedex_number := null;
 
@@ -247,7 +280,9 @@ begin
           v_set_id, v_card_name, v_card_number, v_rarity, v_variant, v_card_image,
           case when v_card_image is not null then v_image_note end,
           v_set_order, v_tcgdex_id, v_category, v_illustrator, v_regulation_mark, v_pokedex_number
-        );
+        )
+        returning id into v_card_id;
+        v_card_inserted := true;
         v_cards_added := v_cards_added + 1;
       else
         -- Only change a nonempty image when both references record the same CDN provenance.
@@ -260,6 +295,9 @@ begin
         ) into v_old_name, v_refresh_catalog_image
         from public.cards c where c.id = v_card_id;
         if public.normalize_card_name(v_old_name) is distinct from public.normalize_card_name(v_card_name) then
+          if v_pack ->> 'kind' = 'promo' then
+            continue; -- Ambiguous legacy promo print; do not attach any source data to it.
+          end if;
           raise exception 'Catalog card name conflicts with existing card: %/%', v_code, v_card_number
             using errcode = '22023';
         end if;
@@ -301,8 +339,48 @@ begin
           or (nullif(btrim(c.regulation_mark), '') is null and v_regulation_mark is not null)
           or (c.pokedex_number is null and v_pokedex_number is not null)
         );
-        if found then v_cards_updated := v_cards_updated + 1; end if;
+        v_card_changed := found;
       end if;
+
+      v_details := jsonb_populate_record(null::public.cards, v_card);
+      update public.cards c
+      set hp = coalesce(c.hp, v_details.hp),
+          stage = coalesce(nullif(c.stage, ''), v_details.stage),
+          types = coalesce(nullif(c.types, '[]'), v_details.types, c.types),
+          attacks = coalesce(nullif(c.attacks, '[]'), v_details.attacks, c.attacks),
+          abilities = coalesce(nullif(c.abilities, '[]'), v_details.abilities, c.abilities),
+          weaknesses = coalesce(nullif(c.weaknesses, '[]'), v_details.weaknesses, c.weaknesses),
+          resistances = coalesce(nullif(c.resistances, '[]'), v_details.resistances, c.resistances),
+          retreat = coalesce(c.retreat, v_details.retreat),
+          trainer_type = coalesce(nullif(c.trainer_type, ''), v_details.trainer_type)
+      where c.id = v_card_id and (
+        (c.hp is null and v_details.hp is not null)
+        or (nullif(c.stage, '') is null and v_details.stage is not null)
+        or (nullif(c.types, '[]') is null and v_details.types is not null)
+        or (nullif(c.attacks, '[]') is null and v_details.attacks is not null)
+        or (nullif(c.abilities, '[]') is null and v_details.abilities is not null)
+        or (nullif(c.weaknesses, '[]') is null and v_details.weaknesses is not null)
+        or (nullif(c.resistances, '[]') is null and v_details.resistances is not null)
+        or (c.retreat is null and v_details.retreat is not null)
+        or (nullif(c.trainer_type, '') is null and v_details.trainer_type is not null)
+      );
+      v_card_changed := v_card_changed or found;
+
+      v_market := v_card -> 'cardmarket';
+      if v_market is not null then
+        if jsonb_typeof(v_market -> 'price') is distinct from 'number'
+          or (v_market ->> 'day') is null or (v_market ->> 'day') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
+          raise exception 'Invalid Cardmarket quote: %/%', v_code, v_card_number using errcode = '22023';
+        end if;
+        insert into public.card_catalog_market_prices as p (card_id, observed_date, price_eur)
+        values (v_card_id, (v_market ->> 'day')::date, (v_market ->> 'price')::numeric)
+        on conflict (card_id) do update
+          set observed_date = excluded.observed_date, price_eur = excluded.price_eur
+          where p.observed_date <= excluded.observed_date
+            and (p.observed_date, p.price_eur) is distinct from (excluded.observed_date, excluded.price_eur);
+        v_card_changed := v_card_changed or found;
+      end if;
+      if v_card_changed and not v_card_inserted then v_cards_updated := v_cards_updated + 1; end if;
     end loop;
   end loop;
 
