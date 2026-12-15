@@ -465,7 +465,7 @@
     soundOn = false;
     soundReady = false;
     audioContext = null;
-    isProductionTop = /(?:\/index\.html|\/)$/.test(window.location.pathname || '');
+    isProductionTop = /(?:\/(?:index|classic)\.html|\/)$/.test(window.location.pathname || '');
     var warpEntryRequested = getSessionValue(WARP_ENTRY_KEY) === '1';
     var pushStartConsumed = getSessionValue(PUSH_START_KEY) === '1';
     var shouldPlayWarpEntry = isProductionTop && warpEntryRequested;

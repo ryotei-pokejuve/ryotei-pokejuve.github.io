@@ -1,7 +1,8 @@
-<!DOCTYPE html>
-<html lang="ja" data-theme="dark">
+<!doctype html>
+<html lang="ja" data-theme="digital">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>りょていのサイト｜ポケカ開封・引退品のYouTube動画</title>
   <meta name="description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
   <link rel="canonical" href="https://ryotei.blog/">
@@ -10,157 +11,269 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ryotei.blog/">
   <meta name="google-adsense-account" content="ca-pub-3405662051867998">
-  <link rel="icon" type="image/jpg" href="ryotei.jpg">
-  <link rel="stylesheet" href="assets/css/2d-tokens.css"><link rel="stylesheet" href="assets/css/preview-2d.css">
-  <style>
-    #warp-entry-overlay { position: fixed; inset: 0; z-index: 2000; pointer-events: none; background: var(--deep); opacity: 0; }
-    #warp-entry-overlay.is-active { animation: warp-entry-in .6s cubic-bezier(.7, 0, .3, 1) both; }
-    @keyframes warp-entry-in {
-      from { clip-path: circle(150% at 50% 50%); opacity: 1; }
-      to { clip-path: circle(0 at 50% 50%); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) { #warp-entry-overlay.is-active { animation: none; } }
-
-    .mode-link-coming-soon{
-      cursor:not-allowed;
-      opacity:.58;
-      pointer-events:none;
-      text-decoration:none;
-      white-space:nowrap;
-    }
-    .coming-soon-label{
-      display:inline-block;
-      margin-left:6px;
-      font-size:.72em;
-      letter-spacing:.04em;
-    }
-    .terminal-shell{grid-template-rows:auto auto minmax(420px,1fr) auto auto}
-    .home-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-    .home-links .mode-link{justify-content:center;text-align:center;line-height:1.4;min-width:0}
-    .home-links .mode-link:hover{background:var(--bar-bg);color:var(--bar-ink)}
-    @media(max-width:550px){
-      .home-links{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
-    .history-list{
-      margin:12px 0 0;
-      padding-left:1.25rem;
-    }
-    .history-list li{ margin:7px 0; }
-  </style>
-  <script>(function(){try{var saved=localStorage.getItem('ryotei-2d-theme');if(saved==='light'||saved==='dark'){document.documentElement.dataset.theme=saved;return;}var legacy=localStorage.getItem('ryotei-theme');if(legacy==='dark'||legacy==='gba'){document.documentElement.dataset.theme=legacy==='gba'?'light':'dark';return;}}catch(error){}var light=typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=light?'light':'dark';}());</script>
+<link rel="icon" href="navi/assets/ryotei.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<link rel="stylesheet" href="navi/css/themes.css?v=15">
+<link rel="stylesheet" href="navi/css/app.css?v=17">
+<script>
+  (() => {
+    const oldSection = /^#(?:videos|shorts|pokeca|live|achievements|profile|history|blog|sns|market)$/;
+    const openOldSection = () => {
+      if (oldSection.test(location.hash)) location.replace("classic.html" + location.search + location.hash);
+    };
+    window.addEventListener("hashchange", openOldSection);
+    openOldSection();
+  })();
+</script>
 </head>
 <body>
-  <div id="warp-entry-overlay" hidden aria-hidden="true"></div>
-  <a class="skip-link" href="#main-content">本文へ移動</a>
-  <main class="terminal-shell" aria-labelledby="terminal-title">
-    <header class="status-bar win2">
-      <div class="status-identity"><p class="eyebrow">RYOTEI INFORMATION TERMINAL</p><h1 id="terminal-title">りょてい / 2D MODE</h1></div>
-      <span class="hud-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <dl class="hud-readouts" aria-label="端末ステータス">
-        <div class="hud-readout"><dt>SCREEN</dt><dd id="screen-name">MENU</dd></div>
-        <div class="hud-readout"><dt>CURSOR</dt><dd id="status-position">01/00</dd></div>
-        <div class="hud-readout hud-theme"><dt>THEME</dt><dd id="status-theme">DARK</dd></div>
-      </dl>
-      <div class="status-actions"><span class="mode-chip" aria-label="現在の表示モード">2D</span><button id="sound-toggle" type="button" aria-label="サウンドを切り替える" aria-pressed="false">SOUND: <span>OFF</span></button><button id="theme-toggle" type="button" aria-label="配色テーマを切り替える" aria-pressed="false">THEME: <span>DARK</span></button><a class="mode-link mode-link-coming-soon" id="lain-toggle" aria-disabled="true" tabindex="-1">3D MODE <span class="coming-soon-label">COMING SOON</span></a></div>
+<div class="device">
+  <div class="device-shell">
+    <header class="topbar">
+      <button class="logo" id="logo-home" type="button" title="メニューへ もどる">
+        <img src="navi/assets/ryotei.png" alt="">
+        <span><b>RYOTEI NAVI</b><br><small>ポケカ図鑑</small></span>
+      </button>
+      <span class="screen-name" id="screen-name">MENU</span>
+      <span class="status"><span id="clock">--:--</span><span class="battery" aria-hidden="true"><i></i><i></i><i></i></span></span>
     </header>
-    <nav class="home-links" aria-label="りょていナビ・カード図鑑・ガイド">
-      <a class="mode-link" href="navi/">りょていナビ</a>
-      <a class="mode-link" href="search.html">日本語版カード図鑑</a>
-      <a class="mode-link" href="overseas.html">海外版カード図鑑</a>
-      <a class="mode-link" href="pikachu-151-guide.html">日本語版と海外版の違い</a>
-      <a class="mode-link" href="deck.html">デッキ作成</a>
-      <a class="mode-link" href="blog.html#featured-guide">カードガイド一覧</a>
+
+    <main id="screen" aria-labelledby="navi-title" aria-live="polite">
+      <h1 class="sr-only" id="navi-title">りょていナビ</h1>
+      <!-- menu / sub menus / settings -->
+      <section class="scr" id="scr-list" hidden>
+        <div class="menu-wrap">
+          <div class="win menu-win">
+            <div class="win-title"><span id="menu-title">MENU</span><span class="win-page" id="menu-page"></span></div>
+            <ul class="navi-list" id="navi-list" role="listbox" tabindex="0" aria-label="メニュー"></ul>
+          </div>
+          <div class="menu-side">
+            <div class="win trainer">
+              <div class="stage" aria-hidden="true">
+                <img class="sprite" src="navi/assets/ryotei.png" alt="">
+                <i class="stage-floor"></i>
+              </div>
+              <div class="trainer-info">
+                <div class="name-plate"><b>りょてい</b><small>RYOTEI.BLOG</small></div>
+                <dl class="records">
+                  <dt>カード図鑑</dt><dd id="rec-cards">-----</dd>
+                  <dt>パック</dt><dd id="rec-packs">---</dd>
+                  <dt>もっている</dt><dd id="rec-owned">0</dd>
+                  <dt>お気に入り</dt><dd id="rec-fav">0</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="win preview" aria-hidden="true">
+              <span class="preview-icon" id="preview-icon"></span>
+              <span class="preview-text"><b id="preview-label"></b><small id="preview-tag"></small></span>
+            </div>
+            <div class="win msg-win" id="msg-win"><p class="msg" id="msg"></p><i class="more" aria-hidden="true">▼</i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- bookshelf -->
+      <section class="scr" id="scr-shelf" hidden>
+        <div class="bar shelf-bar">
+          <span class="bar-title" id="shelf-title">コレクションファイル</span>
+          <span class="shelf-tabs" role="tablist" aria-label="ファイルの しゅるい">
+            <i class="shelf-lr" aria-hidden="true">L</i>
+            <button type="button" role="tab" data-shelf="pack" aria-selected="true">パック</button>
+            <button type="button" role="tab" data-shelf="artist" aria-selected="false">イラストレーター</button>
+            <i class="shelf-lr" aria-hidden="true">R</i>
+          </span>
+          <span class="shelf-find">
+            <input id="shelf-q" type="search" maxlength="40" autocomplete="off" placeholder="パック名・型番で検索" aria-label="パックを検索">
+          </span>
+        </div>
+        <div class="shelf" id="shelf"></div>
+        <div class="shelf-info" id="shelf-info"></div>
+      </section>
+
+      <!-- binder -->
+      <section class="scr" id="scr-binder" hidden>
+        <div class="bar">
+          <button class="back-chip" id="binder-back" type="button">◀ ファイル一覧</button>
+          <span class="bar-title" id="binder-title"></span>
+          <span class="bar-count" id="binder-count"></span>
+          <button class="chip-btn" id="search-toggle" type="button" aria-expanded="false" aria-controls="search-drawer">検索</button>
+          <label class="check" id="missing-wrap"><input type="checkbox" id="show-missing">未所持も表示</label>
+          <span class="seg" role="group" aria-label="ポケット数">
+            <button type="button" data-pockets="4" aria-pressed="false">4</button>
+            <button type="button" data-pockets="9" aria-pressed="false">9</button>
+            <button type="button" data-pockets="12" aria-pressed="false">12</button>
+          </span>
+          <span class="seg" role="group" aria-label="テーマ">
+            <button type="button" data-theme-set="binder" aria-pressed="false" title="A バインダー">A</button>
+            <button type="button" data-theme-set="gba" aria-pressed="false" title="B GBA">B</button>
+            <button type="button" data-theme-set="digital" aria-pressed="false" title="C デジタル">C</button>
+          </span>
+        </div>
+        <form class="search-drawer" id="search-drawer" hidden>
+          <label>さがしかた
+            <select id="q-mode">
+              <option value="card">カード名</option>
+              <option value="series">シリーズ</option>
+              <option value="pack">パック</option>
+              <option value="illustrator">イラストレーター</option>
+            </select>
+          </label>
+          <label id="q-text-wrap">キーワード<input id="q-text" type="search" maxlength="60" autocomplete="off"></label>
+          <label id="q-series-wrap">シリーズ<select id="q-series"><option value="">すべて</option></select></label>
+          <label id="q-pack-wrap">パック<select id="q-pack"><option value="">えらんでください</option></select></label>
+          <label>レアリティ<select id="q-rarity"><option value="">すべて</option><option value="__NULL__">未設定</option></select></label>
+          <label>ならびかえ
+            <select id="q-sort">
+              <option value="default">収録順</option>
+              <option value="name_asc">名前 あ→ん</option>
+              <option value="name_desc">名前 ん→あ</option>
+              <option value="number_asc">番号 小さい順</option>
+              <option value="number_desc">番号 大きい順</option>
+              <option value="oldest">発売が古い順</option>
+              <option value="newest">発売が新しい順</option>
+            </select>
+          </label>
+          <div class="search-actions">
+            <button class="chip-btn primary" type="submit">この条件で さがす</button>
+            <button class="chip-btn" type="button" id="q-cancel">やめる</button>
+            <span class="q-status" id="q-status" role="status"></span>
+          </div>
+        </form>
+        <div class="binder-host" id="binder-host" tabindex="0" aria-label="カードファイル">
+          <p class="binder-empty" id="binder-empty" hidden></p>
+        </div>
+        <nav class="pager" aria-label="ページ">
+          <button class="chip-btn" id="prev-page" type="button">◀ まえ</button>
+          <label><span class="sr-only">ページ番号</span><input id="page-input" type="number" min="1" inputmode="numeric"></label>
+          <span>/ <span id="page-total">1</span></span>
+          <button class="chip-btn" id="next-page" type="button">つぎ ▶</button>
+        </nav>
+      </section>
+
+      <section class="scr" id="scr-video" aria-labelledby="video-title" hidden>
+        <div class="video-screen">
+          <button class="chip-btn" id="video-back" type="button">◀ もどる</button>
+          <h2 id="video-title" tabindex="-1"></h2>
+          <p id="video-description"></p>
+          <div class="video-player" id="video-player" hidden></div>
+          <div class="video-actions">
+            <button class="chip-btn primary" id="video-load" type="button">再生リストを表示</button>
+            <a class="chip-btn" id="video-link" target="_blank" rel="noopener">YouTubeで一覧を開く ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="scr" id="scr-page" aria-labelledby="page-title" hidden>
+        <div class="page-toolbar">
+          <button class="chip-btn" id="page-back" type="button">◀ もどる</button>
+          <h2 id="page-title" tabindex="-1"></h2>
+          <a class="chip-btn" id="page-open" target="_blank" rel="noopener">別タブで開く ↗</a>
+        </div>
+        <div id="page-host"></div>
+      </section>
+
+      <!-- my collection -->
+      <section class="scr" id="scr-collection" hidden>
+        <div class="coll">
+          <div class="coll-summary"><div id="coll-summary"></div><p class="coll-note">ログイン不要のおためし版です。データは このブラウザ（LocalStorage）だけに 保存されます。</p></div>
+          <div id="coll-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <p class="coll-empty" id="coll-empty">カードの詳細で「もっている」を 登録すると、パックごとの コンプ率が ここに ならびます。</p>
+        </div>
+      </section>
+
+      <!-- theme comparison -->
+      <section class="scr" id="scr-compare" hidden>
+        <div class="compare-grid" id="compare-grid"></div>
+      </section>
+
+      <!-- card detail -->
+      <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-name">
+        <div class="detail-slot" id="detail-slot"></div>
+        <div class="detail-info">
+          <div class="d-tabs" role="tablist" aria-label="カード情報の ページ">
+            <button class="d-shoulder" type="button" data-dstep="-1" aria-label="前の ページ（L）">L</button>
+            <button class="d-tab is-active" type="button" role="tab" data-dtab="info" aria-selected="true">データ</button>
+            <button class="d-tab" type="button" role="tab" data-dtab="same" aria-selected="false">同名カード</button>
+            <button class="d-tab" type="button" role="tab" data-dtab="own" aria-selected="false">所持</button>
+            <button class="d-shoulder" type="button" data-dstep="1" aria-label="次の ページ（R）">R</button>
+          </div>
+          <span class="d-pack" id="d-pack"></span>
+          <h2 class="d-name" id="d-name"></h2>
+          <div class="d-pages">
+            <section class="d-page" data-dpage="info">
+              <dl class="d-list" id="d-list"></dl>
+            </section>
+            <section class="d-page" data-dpage="same" hidden>
+              <p class="d-same-sum" id="d-same-sum"></p>
+              <div class="d-same" id="d-same"></div>
+            </section>
+            <section class="d-page" data-dpage="own" hidden>
+              <div class="d-own">
+                <button class="chip-btn d-fav" id="d-fav" type="button" aria-pressed="false">☆ お気に入り</button>
+                <span class="d-count">もっている
+                  <button type="button" id="d-minus" aria-label="1まい へらす">－</button>
+                  <output id="d-owned">0</output>
+                  <button type="button" id="d-plus" aria-label="1まい ふやす">＋</button>
+                </span>
+              </div>
+              <dl class="d-list d-ownstats" id="d-ownstats"></dl>
+              <p class="d-note">お気に入り・所持の登録は サンプルです（このブラウザだけに 保存）。</p>
+            </section>
+          </div>
+          <div class="d-actions">
+            <button class="chip-btn" id="d-prev" type="button">◀</button>
+            <button class="chip-btn" id="d-next" type="button">▶</button>
+            <a id="d-link">価格・カード情報</a>
+            <button class="chip-btn d-close" id="d-close" type="button">ポケットに もどす</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading" id="loading" hidden>カードデータを よみこみ中…</div>
+      <div id="wipe" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </main>
+
+    <div class="pad" id="pad" hidden aria-label="バーチャルパッド">
+      <div class="dpad">
+        <button type="button" data-key="ArrowUp" aria-label="上">▲</button>
+        <button type="button" data-key="ArrowLeft" aria-label="左">◀</button>
+        <i></i>
+        <button type="button" data-key="ArrowRight" aria-label="右">▶</button>
+        <button type="button" data-key="ArrowDown" aria-label="下">▼</button>
+      </div>
+      <div class="lr">
+        <button type="button" class="btn-l" data-key="PageUp" aria-label="まえのページ">L</button>
+        <button type="button" class="btn-r" data-key="PageDown" aria-label="つぎのページ">R</button>
+      </div>
+      <div class="ss">
+        <button type="button" data-key="Select" aria-label="検索"><i></i>SELECT</button>
+        <button type="button" data-key="Home" aria-label="メニューへ"><i></i>START</button>
+      </div>
+      <div class="ab">
+        <button type="button" data-key="Escape" aria-label="もどる">B</button>
+        <button type="button" data-key="Enter" aria-label="けってい">A</button>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <footer class="home-shortcuts" id="home-shortcuts">
+    <p>ポケカの収録カードを探して、作ったデッキで一人回しを試せます。</p>
+    <nav aria-label="カード図鑑とガイド">
+      <a href="search.html">日本語版カード図鑑</a>
+      <a href="overseas.html">海外版カード図鑑</a>
+      <a href="pikachu-151-guide.html">日本語版と海外版の違い</a>
+      <a href="deck.html">デッキ作成</a>
+      <a href="blog.html#featured-guide">カードガイド一覧</a>
     </nav>
-    <section id="main-content" class="main-window win2" aria-label="メニューとコンテンツ">
-      <nav class="menu-pane" aria-labelledby="menu-heading"><div class="pane-heading"><h2 id="menu-heading">MENU</h2><span id="item-count" aria-hidden="true"></span></div><div id="menu-list" class="menu-list" role="listbox" aria-label="サイトメニュー" tabindex="0"></div></nav>
-      <article class="detail-pane" aria-labelledby="detail-title"><div class="pane-heading detail-heading"><div><p class="eyebrow">CONTENT</p><h2 id="detail-title">読み込み中</h2></div><span id="detail-code" class="detail-code" aria-hidden="true">DATA / --</span></div><div id="detail-content" class="detail-content"></div></article>
-    </section>
-    <section class="message-window win2" aria-labelledby="message-heading" aria-live="polite"><span id="message-heading" class="message-label">MESSAGE</span><p id="message-text">メニューを読み込んでいます。</p><p class="key-hint" aria-hidden="true"><kbd>矢印 SELECT</kbd><kbd>ENTER OPEN</kbd><kbd>ESC MENU</kbd></p><span class="message-caret" aria-hidden="true"></span></section>
-    <footer class="site-footer"><a href="about.html">このサイトについて</a><a href="privacy.html">プライバシー</a><a href="terms.html">免責事項</a><a href="contact.html">お問い合わせ</a><span>©2026 りょてい</span></footer>
-  </main>
-  <script src="site-content.js"></script><script src="content.js"></script><script src="assets/js/preview-2d-state.js"></script><script src="assets/js/preview-2d.js"></script>
-<script>
-(function(){
-  "use strict";
-
-  function makeLink(href, text){
-    var a = document.createElement("a");
-    a.className = "open-link";
-    a.href = href;
-    a.textContent = text;
-    return a;
-  }
-
-  function renderCustomPanels(){
-    renderCardMarketLinks();
-  }
-
-  function renderCardMarketLinks(){
-    var title = document.getElementById("detail-title");
-    var content = document.getElementById("detail-content");
-    var message = document.getElementById("message-text");
-    if(!title || !content || title.textContent.trim() !== "CARD MARKET") return;
-    if(content.dataset.cardMarketLinks === "1" && content.querySelector('[data-card-market-panel="1"]')) return;
-
-    content.dataset.cardMarketLinks = "1";
-    content.innerHTML = "";
-
-    var box = document.createElement("div");
-    box.className = "external-card";
-    box.setAttribute("data-card-market-panel", "1");
-
-    var cardText = document.createElement("p");
-    cardText.textContent = "ポケモンカードを一覧で見れます。";
-    box.appendChild(cardText);
-    box.appendChild(makeLink("search.html", "日本語版カード一覧"));
-    box.appendChild(makeLink("overseas.html", "海外版カード一覧"));
-    box.appendChild(makeLink("pack.html", "パック図鑑"));
-
-    var shortsText = document.createElement("p");
-    shortsText.style.marginTop = "18px";
-    shortsText.textContent = "ショート動画で載せたカードの価格を載せています。";
-    box.appendChild(shortsText);
-    box.appendChild(makeLink("price.html", "ショート価格を見る"));
-
-    content.appendChild(box);
-
-    if(message){
-      message.textContent = "CARD MARKET：ポケモンカードを一覧で見れます。ショート動画で載せたカードの価格を載せています。";
-    }
-  }
-
-  var title = document.getElementById("detail-title");
-  var content = document.getElementById("detail-content");
-  if(!title || !content) return;
-
-  var observer = new MutationObserver(function(){
-    setTimeout(renderCustomPanels, 0);
-  });
-  observer.observe(title, {childList:true, characterData:true, subtree:true});
-  observer.observe(content, {childList:true, subtree:true});
-
-  document.addEventListener("focusin", function(){
-    setTimeout(renderCustomPanels, 0);
-  });
-  document.addEventListener("click", function(){
-    setTimeout(renderCustomPanels, 0);
-  });
-
-  setTimeout(renderCustomPanels, 0);
-}());
-</script>
-
-
-<script>
-(function(){
-  var mode3d = document.getElementById("lain-toggle");
-  if(!mode3d) return;
-  mode3d.removeAttribute("href");
-  mode3d.setAttribute("aria-disabled","true");
-  mode3d.setAttribute("tabindex","-1");
-  mode3d.addEventListener("click", function(e){ e.preventDefault(); e.stopImmediatePropagation(); }, true);
-}());
-</script>
-
+  </footer>
+</div>
+<div class="float-layer" id="float-layer"></div>
+<script src="navi/js/icons.js?v=13"></script>
+<script src="navi/js/store.js?v=13"></script>
+<script src="navi/js/data.js?v=14"></script>
+<script src="navi/js/binder.js?v=15"></script>
+<script src="navi/js/app.js?v=17"></script>
 </body>
 </html>

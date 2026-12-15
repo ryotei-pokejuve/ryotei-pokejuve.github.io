@@ -2,6 +2,7 @@
   "use strict";
   let loading = null;
   const DATA_VERSION = "20261215";  // bump when data/*.json is rebuilt
+  const DATA_BASE = new URL("../data/", document.currentScript.src);
   const db = {series:[], sets:[], cards:[], byId:new Map()};
 
   const TYPE_JA = {Grass:"草",Fire:"炎",Water:"水",Lightning:"雷",Psychic:"超",Fighting:"闘",Darkness:"悪",
@@ -22,8 +23,8 @@
   function load(){
     if(loading) return loading;
     loading = Promise.all([
-      fetch("data/sets.json?v=" + DATA_VERSION).then(r => { if(!r.ok) throw new Error("sets"); return r.json(); }),
-      fetch("data/cards.json?v=" + DATA_VERSION).then(r => { if(!r.ok) throw new Error("cards"); return r.json(); }),
+      fetch(new URL("sets.json?v=" + DATA_VERSION, DATA_BASE)).then(r => { if(!r.ok) throw new Error("sets"); return r.json(); }),
+      fetch(new URL("cards.json?v=" + DATA_VERSION, DATA_BASE)).then(r => { if(!r.ok) throw new Error("cards"); return r.json(); }),
     ]).then(([setData,cardData]) => {
       db.series = setData.series;
       db.sets = setData.sets.map((set,index) => Object.assign({index},set));

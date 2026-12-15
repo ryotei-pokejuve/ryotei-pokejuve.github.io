@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>りょていのサイト｜ポケカ開封・引退品のYouTube動画</title>
+  <meta name="description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
+  <link rel="canonical" href="https://ryotei.blog/classic.html">
+  <meta name="robots" content="noindex,follow">
+  <meta property="og:title" content="りょていのサイト｜ポケカ開封・引退品のYouTube動画">
+  <meta property="og:description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ryotei.blog/classic.html">
+  <link rel="icon" type="image/jpg" href="ryotei.jpg">
+  <link rel="stylesheet" href="assets/css/2d-tokens.css"><link rel="stylesheet" href="assets/css/preview-2d.css">
+  <style>
+    #warp-entry-overlay { position: fixed; inset: 0; z-index: 2000; pointer-events: none; background: var(--deep); opacity: 0; }
+    #warp-entry-overlay.is-active { animation: warp-entry-in .6s cubic-bezier(.7, 0, .3, 1) both; }
+    @keyframes warp-entry-in {
+      from { clip-path: circle(150% at 50% 50%); opacity: 1; }
+      to { clip-path: circle(0 at 50% 50%); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { #warp-entry-overlay.is-active { animation: none; } }
+
+    .mode-link-coming-soon{
+      cursor:not-allowed;
+      opacity:.58;
+      pointer-events:none;
+      text-decoration:none;
+      white-space:nowrap;
+    }
+    .coming-soon-label{
+      display:inline-block;
+      margin-left:6px;
+      font-size:.72em;
+      letter-spacing:.04em;
+    }
+    .terminal-shell{grid-template-rows:auto auto minmax(420px,1fr) auto auto}
+    .home-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+    .home-links .mode-link{justify-content:center;text-align:center;line-height:1.4;min-width:0}
+    .home-links .mode-link:hover{background:var(--bar-bg);color:var(--bar-ink)}
+    @media(max-width:550px){
+      .home-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    .history-list{
+      margin:12px 0 0;
+      padding-left:1.25rem;
+    }
+    .history-list li{ margin:7px 0; }
+  </style>
+  <script>(function(){try{var saved=localStorage.getItem('ryotei-2d-theme');if(saved==='light'||saved==='dark'){document.documentElement.dataset.theme=saved;return;}var legacy=localStorage.getItem('ryotei-theme');if(legacy==='dark'||legacy==='gba'){document.documentElement.dataset.theme=legacy==='gba'?'light':'dark';return;}}catch(error){}var light=typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=light?'light':'dark';}());</script>
+</head>
+<body>
+  <div id="warp-entry-overlay" hidden aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">本文へ移動</a>
+  <main class="terminal-shell" aria-labelledby="terminal-title">
+    <header class="status-bar win2">
+      <div class="status-identity"><p class="eyebrow">RYOTEI INFORMATION TERMINAL</p><h1 id="terminal-title">りょてい / 2D MODE</h1></div>
+      <span class="hud-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <dl class="hud-readouts" aria-label="端末ステータス">
+        <div class="hud-readout"><dt>SCREEN</dt><dd id="screen-name">MENU</dd></div>
+        <div class="hud-readout"><dt>CURSOR</dt><dd id="status-position">01/00</dd></div>
+        <div class="hud-readout hud-theme"><dt>THEME</dt><dd id="status-theme">DARK</dd></div>
+      </dl>
+      <div class="status-actions"><span class="mode-chip" aria-label="現在の表示モード">2D</span><button id="sound-toggle" type="button" aria-label="サウンドを切り替える" aria-pressed="false">SOUND: <span>OFF</span></button><button id="theme-toggle" type="button" aria-label="配色テーマを切り替える" aria-pressed="false">THEME: <span>DARK</span></button><a class="mode-link mode-link-coming-soon" id="lain-toggle" aria-disabled="true" tabindex="-1">3D MODE <span class="coming-soon-label">COMING SOON</span></a></div>
+    </header>
+    <nav class="home-links" aria-label="りょていナビ・カード図鑑・ガイド">
+      <a class="mode-link" href="./">りょていナビ</a>
+      <a class="mode-link" href="search.html">日本語版カード図鑑</a>
+      <a class="mode-link" href="overseas.html">海外版カード図鑑</a>
+      <a class="mode-link" href="pikachu-151-guide.html">日本語版と海外版の違い</a>
+      <a class="mode-link" href="deck.html">デッキ作成</a>
+      <a class="mode-link" href="blog.html#featured-guide">カードガイド一覧</a>
+    </nav>
+    <section id="main-content" class="main-window win2" aria-label="メニューとコンテンツ">
+      <nav class="menu-pane" aria-labelledby="menu-heading"><div class="pane-heading"><h2 id="menu-heading">MENU</h2><span id="item-count" aria-hidden="true"></span></div><div id="menu-list" class="menu-list" role="listbox" aria-label="サイトメニュー" tabindex="0"></div></nav>
+      <article class="detail-pane" aria-labelledby="detail-title"><div class="pane-heading detail-heading"><div><p class="eyebrow">CONTENT</p><h2 id="detail-title">読み込み中</h2></div><span id="detail-code" class="detail-code" aria-hidden="true">DATA / --</span></div><div id="detail-content" class="detail-content"></div></article>
+    </section>
+    <section class="message-window win2" aria-labelledby="message-heading" aria-live="polite"><span id="message-heading" class="message-label">MESSAGE</span><p id="message-text">メニューを読み込んでいます。</p><p class="key-hint" aria-hidden="true"><kbd>矢印 SELECT</kbd><kbd>ENTER OPEN</kbd><kbd>ESC MENU</kbd></p><span class="message-caret" aria-hidden="true"></span></section>
+    <footer class="site-footer"><a href="about.html">このサイトについて</a><a href="privacy.html">プライバシー</a><a href="terms.html">免責事項</a><a href="contact.html">お問い合わせ</a><span>©2026 りょてい</span></footer>
+  </main>
+  <script src="site-content.js"></script><script src="content.js"></script><script src="assets/js/preview-2d-state.js"></script><script src="assets/js/preview-2d.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  function makeLink(href, text){
+    var a = document.createElement("a");
+    a.className = "open-link";
+    a.href = href;
+    a.textContent = text;
+    return a;
+  }
+
+  function renderCustomPanels(){
+    renderCardMarketLinks();
+  }
+
+  function renderCardMarketLinks(){
+    var title = document.getElementById("detail-title");
+    var content = document.getElementById("detail-content");
+    var message = document.getElementById("message-text");
+    if(!title || !content || title.textContent.trim() !== "CARD MARKET") return;
+    if(content.dataset.cardMarketLinks === "1" && content.querySelector('[data-card-market-panel="1"]')) return;
+
+    content.dataset.cardMarketLinks = "1";
+    content.innerHTML = "";
+
+    var box = document.createElement("div");
+    box.className = "external-card";
+    box.setAttribute("data-card-market-panel", "1");
+
+    var cardText = document.createElement("p");
+    cardText.textContent = "ポケモンカードを一覧で見れます。";
+    box.appendChild(cardText);
+    box.appendChild(makeLink("search.html", "日本語版カード一覧"));
+    box.appendChild(makeLink("overseas.html", "海外版カード一覧"));
+    box.appendChild(makeLink("pack.html", "パック図鑑"));
+
+    var shortsText = document.createElement("p");
+    shortsText.style.marginTop = "18px";
+    shortsText.textContent = "ショート動画で載せたカードの価格を載せています。";
+    box.appendChild(shortsText);
+    box.appendChild(makeLink("price.html", "ショート価格を見る"));
+
+    content.appendChild(box);
+
+    if(message){
+      message.textContent = "CARD MARKET：ポケモンカードを一覧で見れます。ショート動画で載せたカードの価格を載せています。";
+    }
+  }
+
+  var title = document.getElementById("detail-title");
+  var content = document.getElementById("detail-content");
+  if(!title || !content) return;
+
+  var observer = new MutationObserver(function(){
+    setTimeout(renderCustomPanels, 0);
+  });
+  observer.observe(title, {childList:true, characterData:true, subtree:true});
+  observer.observe(content, {childList:true, subtree:true});
+
+  document.addEventListener("focusin", function(){
+    setTimeout(renderCustomPanels, 0);
+  });
+  document.addEventListener("click", function(){
+    setTimeout(renderCustomPanels, 0);
+  });
+
+  setTimeout(renderCustomPanels, 0);
+}());
+</script>
+
+
+<script>
+(function(){
+  var mode3d = document.getElementById("lain-toggle");
+  if(!mode3d) return;
+  mode3d.removeAttribute("href");
+  mode3d.setAttribute("aria-disabled","true");
+  mode3d.setAttribute("tabindex","-1");
+  mode3d.addEventListener("click", function(e){ e.preventDefault(); e.stopImmediatePropagation(); }, true);
+}());
+</script>
+
+</body>
+</html>

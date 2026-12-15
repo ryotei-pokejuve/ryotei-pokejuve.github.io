@@ -17,6 +17,11 @@ assert.match(html, new RegExp(`<meta property="og:title" content="${title}">`));
 assert.match(html, new RegExp(`<meta property="og:description" content="${description}">`));
 assert.match(html, /<meta property="og:type" content="website">/);
 assert.match(html, new RegExp(`<meta property="og:url" content="${canonicalUrl}">`));
+assert.match(html, /<h1[^>]+id="navi-title">りょていナビ<\/h1>/, 'NAVI is the public homepage');
+assert.doesNotMatch(html, /<meta[^>]+name="robots"[^>]+noindex/i);
+assert.match(fs.readFileSync('navi/index.html', 'utf8'), /http-equiv="refresh" content="0; url=\.\.\/"/);
+assert.match(fs.readFileSync('classic.html', 'utf8'), /href="https:\/\/ryotei\.blog\/classic\.html"/);
+assert.match(fs.readFileSync('navi/pages/about.html', 'utf8'), /href="\.\.\/\.\.\/classic\.html"/);
 
 const guide = 'pikachu-151-guide.html';
 const guideHtml = fs.readFileSync(guide, 'utf8');

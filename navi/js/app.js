@@ -2,7 +2,7 @@
   "use strict";
   const S = window.RN_STORE, D = window.RN_DATA, icon = window.RN_ICON;
   const $ = id => document.getElementById(id);
-  const PAGE_BASE = new URL("pages/", location.href);
+  const PAGE_BASE = new URL("../pages/", document.currentScript.src);
   const CHANNEL = "https://www.youtube.com/@ryotei_pokemoncard";
   const VIDEO_SECTIONS = {
     uploads: {label:"投稿動画", desc:"チャンネルに投稿した動画を新しい順に見られます。", playlist:"UUv8-wt6gkGbKf0DditFsL_g", link:CHANNEL + "/videos"},
@@ -164,6 +164,7 @@
     }
     document.querySelectorAll(".scr").forEach(node => { node.hidden = true; });
     current = desc;
+    if($("home-shortcuts")) $("home-shortcuts").hidden = desc.type !== "list" || Boolean(desc.items);
     $("screen-name").textContent = desc.name || "MENU";
     screen.dataset.screen = desc.type;
     ({list:renderList, shelf:renderShelf, binder:renderBinder, collection:renderCollection,
