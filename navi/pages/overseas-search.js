@@ -104,6 +104,7 @@
       const era = eras[set.era?.id?.split("/").at(-1)] || "";
       return {
         name: names[0] || "",
+        era,
         label: (names.length ? names[0] + " / " : (type ? type + " · " : "")) +
           set.name + (set.code ? " (" + set.code + ")" : ""),
         search: compactKey([set.name, set.code, type, era, ...names, ...(packAliases[set.id] || []), ...related.map(item => item.code)].filter(Boolean).join(" "))

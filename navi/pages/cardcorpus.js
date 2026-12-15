@@ -2,6 +2,7 @@
   "use strict";
 
   var base = "https://pokemon.cardcorpus.com/v1/";
+  var setLinksUrl = new URL("data/overseas-set-links.json", document.currentScript.src);
   var slug = /^[a-z0-9][a-z0-9-]*$/;
   var setIdPattern = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
   var cardIdPattern = /^[a-z0-9][a-z0-9._-]*$/i;
@@ -155,7 +156,7 @@
   async function getJapaneseSearchData(){
     var loaded = await Promise.allSettled([
       get("cards/japanese", 25000), get("pokemon", 15000), get("sets/japanese"),
-      fetch("data/overseas-set-links.json").then(function(response){
+      fetch(setLinksUrl).then(function(response){
         if(!response.ok) throw new Error("Overseas set links unavailable");
         return response.json();
       }), get("sets/english")

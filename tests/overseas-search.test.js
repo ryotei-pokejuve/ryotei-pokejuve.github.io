@@ -58,3 +58,29 @@ test("distinguishes English rarity IDs, Japanese labels and cards without a know
   assert.equal(rarityId({rarity:null}),"unmarked");
   assert.equal(rarityId({}),"unknown");
 });
+
+test("NAVI keeps repeated print numbers distinct and combines English file filters", async () => {
+  const first = "english/test-one", second = "english/test-two";
+  const app = {CARD_CORPUS:{
+    getEnglishCatalog: async () => ({
+      sets: [{id:first,name:"First",released:{date:"2025-01-01"}},{id:second,name:"Second",released:{date:"2025-02-01"}}],
+      cards: [first,second].map((set,i) => ({id:"001",set,name:"Pikachu",number:{printed:"001/02"+i,short:"001"},
+        rarity:i ? "Illustration Rare" : "Common"})),
+    }),
+    getJapaneseSearchData: async () => ({
+      cards:[{name:"ピカチュウ",englishName:"Pikachu"}],species:[],sets:[],setLinks:{},
+    }),
+    numberKey: number => (number || "").replace(/(^|\/)0+(?=\d)/g,"$1"),
+    imageUrl: () => "",
+  }};
+  for(const file of ["../navi/pages/overseas-search.js","../navi/js/english.js"]){
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),"utf8"),{window:app});
+  }
+  const catalog = app.RN_ENGLISH;
+  const db = await catalog.load();
+  assert.equal(db.byId.size,2);
+  assert.equal(catalog.search({name:"Pikachu",number:"1"}).length,2);
+  const [matched] = catalog.search({name:"ピカチュウ",number:"1/21",set:second,rarity:"Illustration Rare"});
+  assert.equal(matched?.id,"en:english/test-two:001");
+  assert.equal(catalog.search({name:"ピカチュウ",number:"1/21",set:first}).length,0);
+});

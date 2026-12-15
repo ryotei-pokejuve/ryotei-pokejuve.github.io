@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <link rel="stylesheet" href="navi/css/themes.css?v=15">
-<link rel="stylesheet" href="navi/css/app.css?v=18">
+<link rel="stylesheet" href="navi/css/app.css?v=19">
 <script>
   (() => {
     const oldSection = /^#(?:videos|shorts|pokeca|live|achievements|profile|history|blog|sns|market)$/;
@@ -87,6 +87,7 @@
           <span class="shelf-find">
             <input id="shelf-q" type="search" maxlength="40" autocomplete="off" placeholder="パック名・型番で検索" aria-label="パックを検索">
           </span>
+          <button class="chip-btn" id="english-search" type="button" hidden>カード検索</button>
         </div>
         <div class="shelf" id="shelf"></div>
         <div class="shelf-info" id="shelf-info"></div>
@@ -112,7 +113,7 @@
           </span>
         </div>
         <form class="search-drawer" id="search-drawer" hidden>
-          <label>さがしかた
+          <label data-japanese-search>さがしかた
             <select id="q-mode">
               <option value="card">カード名</option>
               <option value="series">シリーズ</option>
@@ -123,8 +124,8 @@
           <label id="q-text-wrap">キーワード<input id="q-text" type="search" maxlength="60" autocomplete="off"></label>
           <label id="q-series-wrap">シリーズ<select id="q-series"><option value="">すべて</option></select></label>
           <label id="q-pack-wrap">パック<select id="q-pack"><option value="">えらんでください</option></select></label>
-          <label>レアリティ<select id="q-rarity"><option value="">すべて</option><option value="__NULL__">未設定</option></select></label>
-          <label>ならびかえ
+          <label data-japanese-search>レアリティ<select id="q-rarity"><option value="">すべて</option><option value="__NULL__">未設定</option></select></label>
+          <label data-japanese-search>ならびかえ
             <select id="q-sort">
               <option value="default">収録順</option>
               <option value="name_asc">名前 あ→ん</option>
@@ -135,6 +136,11 @@
               <option value="newest">発売が新しい順</option>
             </select>
           </label>
+          <label data-english-search hidden>カード名（日本語・英語）<input id="q-en-name" type="search" maxlength="100" placeholder="例：ピカチュウ / Pikachu"></label>
+          <label data-english-search hidden>型番<input id="q-en-number" type="search" maxlength="40" placeholder="例：173/165"></label>
+          <label data-english-search hidden>パック<select id="q-en-set"></select></label>
+          <label data-english-search hidden>レアリティ<select id="q-en-rarity"></select></label>
+          <p class="english-search-note" id="q-en-note" hidden>日本語の検索データを一部取得できませんでした。英語名や型番で検索できます。</p>
           <div class="search-actions">
             <button class="chip-btn primary" type="submit">この条件で さがす</button>
             <button class="chip-btn" type="button" id="q-cancel">やめる</button>
@@ -204,6 +210,8 @@
           <div class="d-pages">
             <section class="d-page" data-dpage="info">
               <dl class="d-list" id="d-list"></dl>
+              <p class="d-note" id="d-japanese-status" role="status" hidden></p>
+              <a class="chip-btn" id="d-japanese" hidden>日本語版を見る</a>
             </section>
             <section class="d-page" data-dpage="same" hidden>
               <p class="d-same-sum" id="d-same-sum"></p>
@@ -262,18 +270,22 @@
     <p>ポケカの収録カードを探して、作ったデッキで一人回しを試せます。</p>
     <nav aria-label="カード図鑑とガイド">
       <a href="search.html">日本語版カード図鑑</a>
-      <a href="overseas.html">海外版カード図鑑</a>
+      <a href="overseas.html" id="english-home-link">海外版カード図鑑</a>
       <a href="pikachu-151-guide.html">日本語版と海外版の違い</a>
       <a href="deck.html">デッキ作成</a>
       <a href="blog.html#featured-guide">カードガイド一覧</a>
     </nav>
   </footer>
+  <p class="home-shortcuts" id="english-credit" hidden>英語版カードデータ：<a href="https://www.cardcorpus.com/docs/download" target="_blank" rel="noopener">CardCorpus（CC BY 4.0）</a></p>
 </div>
 <div class="float-layer" id="float-layer"></div>
 <script src="navi/js/icons.js?v=13"></script>
 <script src="navi/js/store.js?v=13"></script>
-<script src="navi/js/data.js?v=14"></script>
+<script src="navi/js/data.js?v=15"></script>
 <script src="navi/js/binder.js?v=15"></script>
-<script src="navi/js/app.js?v=17"></script>
+<script src="navi/pages/cardcorpus.js?v=navi-en-1"></script>
+<script src="navi/pages/overseas-search.js?v=navi-en-1"></script>
+<script src="navi/js/english.js?v=1"></script>
+<script src="navi/js/app.js?v=18"></script>
 </body>
 </html>

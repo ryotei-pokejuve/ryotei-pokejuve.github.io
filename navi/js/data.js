@@ -71,8 +71,9 @@
   // Pockets use the lighter scrydex sizes; the detail view keeps the large one.
   function thumb(card, cssWidth){
     const url = card.image;
-    if(!/^https:\/\/images\.scrydex\.com\/.+\/(small|medium|large)$/.test(url)) return url;
     const need = cssWidth * (window.devicePixelRatio || 1);
+    if(card.thumbnail && need <= 240) return card.thumbnail;
+    if(!/^https:\/\/images\.scrydex\.com\/.+\/(small|medium|large)$/.test(url)) return url;
     return url.replace(/(small|medium|large)$/, need <= 245 ? "small" : need <= 365 ? "medium" : "large");
   }
 

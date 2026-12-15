@@ -1,6 +1,8 @@
 (function(){
   "use strict";
   const S = window.RN_STORE, D = window.RN_DATA, icon = window.RN_ICON;
+  const E = window.RN_ENGLISH;
+  const catalogFor = desc => desc.edition === "en" ? E.db : D.db;
   const $ = id => document.getElementById(id);
   const PAGE_BASE = new URL("../pages/", document.currentScript.src);
   const CHANNEL = "https://www.youtube.com/@ryotei_pokemoncard";
@@ -41,6 +43,7 @@
   let detail = null;
   let audio = null;
   let lastQuery = {mode:"pack", text:"", series:"", pack:"", rarity:"", sort:"default"};
+  let englishLoading = false;
 
   /* ---------- sound ---------- */
   function sound(kind){
@@ -126,8 +129,8 @@
       $("rec-cards").textContent = fmt(D.db.cards.length) + "枚";
       $("rec-packs").textContent = fmt(D.db.sets.length);
     }
-    $("rec-owned").textContent = fmt(S.ownedIds().length) + "種";
-    $("rec-fav").textContent = fmt(S.favIds().length) + "枚";
+    $("rec-owned").textContent = fmt(S.ownedIds().filter(id => !id.startsWith("en:")).length) + "種";
+    $("rec-fav").textContent = fmt(S.favIds().filter(id => !id.startsWith("en:")).length) + "枚";
   }
 
   // Animation.finished can stall in background tabs, so every wait also has a timer.
@@ -165,6 +168,7 @@
     document.querySelectorAll(".scr").forEach(node => { node.hidden = true; });
     current = desc;
     if($("home-shortcuts")) $("home-shortcuts").hidden = desc.type !== "list" || Boolean(desc.items);
+    if($("english-credit")) $("english-credit").hidden = desc.edition !== "en";
     $("screen-name").textContent = desc.name || "MENU";
     screen.dataset.screen = desc.type;
     ({list:renderList, shelf:renderShelf, binder:renderBinder, collection:renderCollection,
@@ -314,9 +318,27 @@
   function needData(next){
     if(D.db.cards.length) return next();
     $("loading").hidden = false;
+    $("loading").textContent = "カードデータを よみこみ中…";
     D.load().then(() => { $("loading").hidden = true; next(); }, () => {
       $("loading").textContent = "データを よみこめませんでした。サーバー経由で ひらいてください。";
     });
+  }
+
+  function needEnglish(next){
+    if(E.db.cards.length) return next();
+    if(englishLoading) return;
+    const from = current;
+    englishLoading = true;
+    $("loading").textContent = "英語版カードのデータを読み込み中…";
+    $("loading").hidden = false;
+    E.load().then(() => {
+      if(current === from) next();
+    }, () => {
+      if(current === from){
+        hint("英語版のデータを取得できませんでした。もう一度お試しください。");
+        sound("err");
+      }
+    }).finally(() => { englishLoading = false; $("loading").hidden = true; });
   }
 
   /* ---------- list screens ---------- */
@@ -361,7 +383,8 @@
     return [
       {label:"日本語版カード図鑑", icon:"dex", desc:"コレクションファイルの 本棚から ファイルを えらびます。パック名・型番で 検索 でき、ファイルの 中では カード名・イラストレーターでも 検索 できます。",
         action:() => needData(() => push({type:"shelf", name:"ZUKAN", mode:"dex", startLatest:true}))},
-      pageItem("海外版カード図鑑","overseas.html","英語版などの 海外カードを しらべます。","globe"),
+      {label:"海外版カード図鑑", icon:"globe", desc:"英語版のパックをファイルで開きます。カードは日本語名や型番でも探せます。",
+        action:openEnglishShelf},
       pageItem("日本語版と海外版の違い","pikachu-151-guide.html","同じ イラストの カードを くらべて ちがいを しらべる ガイドです。","compare"),
       pageItem("デッキ作成","deck.html","カードを えらんで デッキを つくり、一人回しで 初手を ためせます。","deck"),
       sub("MARKET","カード相場","market","カードの 相場と ショート動画で のせた 価格を みられます。",[
@@ -523,6 +546,10 @@
   }
 
   /* ---------- shelf ---------- */
+  function openEnglishShelf(){
+    needEnglish(() => push({type:"shelf",name:"ENGLISH",mode:"dex",edition:"en",startLatest:true}));
+  }
+
   function setCompletion(set){
     let owned = 0;
     set.cards.forEach(c => { if(S.owned(c.id)) owned++; });
@@ -565,7 +592,8 @@
       return [...groups].sort(([a],[b]) => (a === "#") - (b === "#") || a.localeCompare(b))
         .map(([g,list]) => ({series:g === "#" ? "その他" : g, sets:list}));
     }
-    return D.db.series.map(series => ({series, sets:D.db.sets.filter(s => s.series === series && match(s))})).filter(r => r.sets.length);
+    const db = catalogFor(desc);
+    return db.series.map(series => ({series, sets:db.sets.filter(s => s.series === series && match(s))})).filter(r => r.sets.length);
   }
 
   function renderShelf(desc){
@@ -578,7 +606,7 @@
     if(desc.startLatest){
       // start with the cursor on the newest pack
       desc.startLatest = false;
-      desc.pick = D.latestSet();
+      desc.pick = desc.edition === "en" ? E.db.sets[0] : D.latestSet();
     }
     if(desc.pick){
       // keep the cursor on a file (not a position) when the list changes
@@ -588,7 +616,10 @@
     }
     desc.row = desc.row || 0;
     desc.col = desc.col || 0;
-    $("shelf-title").textContent = desc.mode === "collection" ? "コレクションファイル（コンプ率）" : "コレクションファイル";
+    $("shelf-title").textContent = desc.edition === "en" ? "英語版コレクションファイル" :
+      desc.mode === "collection" ? "コレクションファイル（コンプ率）" : "コレクションファイル";
+    $("english-search").hidden = desc.edition !== "en";
+    $("scr-shelf").querySelector(".shelf-tabs").hidden = desc.edition === "en";
     document.querySelectorAll("[data-shelf]").forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.shelf === desc.kind)));
     $("shelf-q").placeholder = isArtist ? "イラストレーター名で検索" : "パック名・型番で検索";
     if($("shelf-q").value !== (desc.filter || "")) $("shelf-q").value = desc.filter || "";
@@ -602,7 +633,7 @@
       return;
     }
     // the newest three releases get a NEW ribbon
-    const newest = isArtist ? new Set() : new Set([...D.db.sets].filter(s => s.date).sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,3));
+    const newest = isArtist ? new Set() : new Set([...catalogFor(desc).sets].filter(s => s.date).sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,3));
     shelf.replaceChildren(...rows.map((row,r) => {
       const wrap = document.createElement("section");
       wrap.className = "shelf-row";
@@ -631,7 +662,7 @@
         }
         const name = document.createElement("span");
         name.className = "spine-name";
-        name.textContent = isArtist ? set.name : set.name.replace(/^ポケモンカードゲーム\s*/, "").replace(/^(拡張|強化拡張)パック\s*(?=\S)/, "") || set.name;
+        name.textContent = set.japaneseName || (isArtist ? set.name : set.name.replace(/^ポケモンカードゲーム\s*/, "").replace(/^(拡張|強化拡張)パック\s*(?=\S)/, "") || set.name);
         const code = document.createElement("span");
         code.className = "spine-code";
         code.textContent = isArtist ? set.count + "枚" : set.code || "";
@@ -643,7 +674,7 @@
           bar.style.setProperty("--rate", Math.round(done.rate * 100) + "%");
           spine.append(bar);
         }
-        spine.title = set.name + "（" + set.count + "枚）";
+        spine.title = (set.label || set.name) + "（" + set.count + "枚）";
         spine.addEventListener("click",() => {
           if(desc.row !== r || desc.col !== c){ setShelfCursor(r,c); if(coarse) return; }
           openSet(set, desc.mode);
@@ -661,7 +692,7 @@
   function shelfMatcher(kind, text){
     const words = String(text).normalize("NFKC").split(/\s+/).map(fold).filter(Boolean);
     return item => {
-      const hay = fold(kind === "artist" ? item.name : item.name + " " + (item.code || "") + " " + item.series);
+      const hay = fold(item.search || (kind === "artist" ? item.name : item.name + " " + (item.code || "") + " " + item.series));
       return words.every(w => hay.includes(w));
     };
   }
@@ -680,7 +711,7 @@
   // L/R or the tabs: switch between the pack shelf and the illustrator shelf
   function switchShelf(kind){
     const desc = current;
-    if(desc?.type !== "shelf" || desc.kind === kind) return;
+    if(desc?.type !== "shelf" || desc.edition === "en" || desc.kind === kind) return;
     desc.saved = desc.saved || {};
     desc.saved[desc.kind] = {filter:desc.filter, row:desc.row, col:desc.col};
     const next = desc.saved[kind] || {filter:"", row:0, col:0};
@@ -706,14 +737,14 @@
     const comp = "　コンプ " + Math.round(done.rate * 100) + "%（" + done.owned + "/" + done.total + "）";
     $("shelf-info").textContent = set.artist ?
       set.name + "　" + set.count + "枚" + (set.first ? "　" + set.first + (set.last !== set.first ? "〜" + set.last : "") : "") + "　" + set.packs + "パック" + comp :
-      set.name + "　" + (set.code ? "[" + set.code + "] " : "") + set.count + "枚" + (set.date ? "　" + set.date : "") + comp;
+      (set.label || (set.name + (set.code ? " [" + set.code + "]" : ""))) + "　" + set.count + "枚" + (set.date ? "　" + set.date : "") + comp;
   }
 
   function openSet(set, mode){
     const cover = mode !== "search";
     const spine = current?.type === "shelf" ? document.querySelector(".spine.is-cursor") : null;
     const source = set.artist ? {kind:"artist", artist:set} : {kind:"set", set};
-    push({type:"binder", name:mode === "collection" ? "COLLECTION" : set.artist ? "ARTIST" : "FILE", mode, source, cover, fromShelf:Boolean(spine)},
+    push({type:"binder", name:mode === "collection" ? "COLLECTION" : set.artist ? "ARTIST" : "FILE", edition:set.edition, mode, source, cover, fromShelf:Boolean(spine)},
       spine ? bookOut(spine) : null);
   }
 
@@ -726,21 +757,23 @@
   function sourceCards(desc){
     const src = desc.source;
     let cards;
-    if(src.kind === "search") cards = D.search(src.query);
+    const db = catalogFor(desc);
+    if(src.kind === "search") cards = desc.edition === "en" ? (desc.searched ? E.search(src.query) : []) : D.search(src.query);
     else if(src.kind === "set") cards = src.set.cards;
     else if(src.kind === "artist") cards = src.artist.cards;
-    else if(src.kind === "fav") cards = S.favIds().map(id => D.db.byId.get(id)).filter(Boolean).sort((a,b) => a.order - b.order);
-    else cards = S.ownedIds().map(id => D.db.byId.get(id)).filter(Boolean).sort((a,b) => a.order - b.order);
+    else if(src.kind === "fav") cards = S.favIds().map(id => db.byId.get(id)).filter(Boolean).sort((a,b) => a.order - b.order);
+    else cards = S.ownedIds().map(id => db.byId.get(id)).filter(Boolean).sort((a,b) => a.order - b.order);
     if(desc.mode === "collection" && !desc.showMissing) cards = cards.filter(c => S.owned(c.id));
     return cards;
   }
 
   function sourceTitle(desc){
     const src = desc.source;
-    if(src.kind === "set") return src.set.name;
+    if(src.kind === "set") return src.set.japaneseName ? src.set.name + " / " + src.set.japaneseName : src.set.name;
     if(src.kind === "artist") return "イラスト：" + src.artist.name;
     if(src.kind === "fav") return "お気に入りファイル";
     if(src.kind === "owned") return "所持カードファイル";
+    if(desc.edition === "en") return "英語版カード検索";
     const q = src.query;
     const label = {card:"カード名", series:"シリーズ", pack:"パック", illustrator:"イラスト"}[q.mode];
     const value = q.mode === "pack" ? (D.db.sets[Number(q.pack)]?.name || "") : q.mode === "series" ? (q.series || "すべて") : q.text;
@@ -750,7 +783,7 @@
   function sourceTabs(desc, cards){
     const src = desc.source;
     if(src.kind === "set"){
-      return D.db.sets.filter(s => s.series === src.set.series).map(set => ({
+      return catalogFor(desc).sets.filter(s => s.series === src.set.series).map(set => ({
         label: set.code || set.name.slice(0,3), title:set.name, active:set === src.set,
         color: SERIES_COLOR[set.series],
         onSelect: () => { if(set === src.set) return; sound("flip"); src.set = set; loadBinder(desc, true); },
@@ -775,7 +808,7 @@
     cover.className = "binder-cover" + (artist ? " cover-artist" : "");
     cover.style.setProperty("--spine", fileColor(desc));
     const done = setCompletion(set);
-    const fileNo = "No." + String(artist ? artist.no : D.db.sets.indexOf(set) + 1).padStart(4, "0");
+    const fileNo = "No." + String(artist ? artist.no : set.index + 1).padStart(4, "0");
     const code = artist ? artistInitials(artist) : set.code || fileNo;
     cover.style.setProperty("--codelen", String(Math.max(2, code.length)));
     const rows = artist ? [
@@ -785,7 +818,7 @@
       ["パック", artist.packs + "パック"],
       ["所持", done.owned + " / " + done.total + "（" + Math.round(done.rate * 100) + "%）"],
     ] : [
-      ["パック名", set.name],
+      ["パック名", set.label || set.name],
       ["型番", set.code || "—"],
       ["発売日", set.date ? set.date.replaceAll("-", ".") : "—"],
       ["シリーズ", set.series],
@@ -866,6 +899,21 @@
 
   /* ---------- search drawer ---------- */
   function fillSearchForm(){
+    const english = binderSource.edition === "en";
+    document.querySelectorAll("[data-japanese-search]").forEach(field => { field.hidden = english; });
+    document.querySelectorAll("[data-english-search]").forEach(field => { field.hidden = !english; });
+    $("q-status").textContent = "";
+    if(english){
+      const source = binderSource.source;
+      const query = source.query || {name:"",number:"",set:source.set?.key || "",rarity:""};
+      $("q-en-set").replaceChildren(new Option("すべて",""), ...E.db.sets.map(s => new Option(s.label,s.key)));
+      $("q-en-rarity").replaceChildren(new Option("すべて",""), ...E.db.rarities.map(r => new Option(E.rarityLabel(r),r)));
+      for(const key of ["name","number","set","rarity"]) $("q-en-"+key).value = query[key];
+      $("q-en-note").hidden = !E.db.partial;
+      syncSearchFields();
+      return;
+    }
+    $("q-en-note").hidden = true;
     const series = $("q-series"), pack = $("q-pack"), rarity = $("q-rarity");
     if(series.options.length <= 1){
       D.db.series.forEach(name => series.add(new Option(name, name)));
@@ -882,11 +930,12 @@
   }
 
   function syncSearchFields(){
+    const english = binderSource.edition === "en";
     const mode = $("q-mode").value;
-    $("q-text-wrap").hidden = !(mode === "card" || mode === "illustrator");
+    $("q-text-wrap").hidden = english || !(mode === "card" || mode === "illustrator");
     $("q-text").placeholder = mode === "illustrator" ? "例: Mitsuhiro Arita" : "例: ピカチュウ";
-    $("q-series-wrap").hidden = mode !== "series";
-    $("q-pack-wrap").hidden = mode !== "pack";
+    $("q-series-wrap").hidden = english || mode !== "series";
+    $("q-pack-wrap").hidden = english || mode !== "pack";
   }
 
   function toggleDrawer(open, quiet){
@@ -894,12 +943,27 @@
     if(open) fillSearchForm();
     drawer.hidden = !open;
     $("search-toggle").setAttribute("aria-expanded", String(open));
-    if(open && !quiet) ($("q-text-wrap").hidden ? $("q-mode") : $("q-text")).focus();
+    if(open && !quiet) (binderSource.edition === "en" ? $("q-en-name") : $("q-text-wrap").hidden ? $("q-mode") : $("q-text")).focus();
     if(!quiet) sound(open ? "ok" : "back");
   }
 
   function runSearch(event){
     event.preventDefault();
+    if(binderSource.edition === "en"){
+      const query = Object.fromEntries(["name","number","set","rarity"].map(key => [key,$("q-en-"+key).value.trim()]));
+      if(!Object.values(query).some(Boolean)){ $("q-status").textContent = "検索条件を1つ選んでください。"; sound("err"); return; }
+      if(binderSource.source.kind !== "search"){
+        toggleDrawer(false,true);
+        openEnglishSearch(query);
+      }else{
+        binderSource.source.query = query;
+        binderSource.searched = true;
+        toggleDrawer(false,true);
+        loadBinder(binderSource);
+        $("binder-host").focus({preventScroll:true});
+      }
+      return;
+    }
     const query = {mode:$("q-mode").value, text:$("q-text").value.trim().slice(0,60), series:$("q-series").value,
       pack:$("q-pack").value, rarity:$("q-rarity").value, sort:$("q-sort").value};
     if(query.mode === "card" && !query.text){ $("q-status").textContent = "カード名を いれてください。"; sound("err"); return; }
@@ -913,6 +977,11 @@
     sound("ok");
     loadBinder(binderSource);
     $("binder-host").focus({preventScroll:true});
+  }
+
+  function openEnglishSearch(query){
+    push({type:"binder", name:"EN SEARCH", edition:"en", searched:Boolean(query),
+      source:{kind:"search",query:query || {name:"",number:"",set:"",rarity:""}}});
   }
 
   /* ---------- card detail ---------- */
@@ -939,6 +1008,7 @@
   const DTABS = ["info","same","own"];
   let sameIndex = null;
   function sameNameCards(card){
+    if(card.edition === "en") return E.db.byName.get(card.name) || [];
     if(!sameIndex){
       sameIndex = new Map();
       D.db.cards.forEach(c => { const list = sameIndex.get(c.name); list ? list.push(c) : sameIndex.set(c.name, [c]); });
@@ -1025,22 +1095,54 @@
       box.textContent = card.name;
       slot.append(box);
     }
+    const english = card.edition === "en";
     $("d-pack").textContent = card.set.series + "　/　" + card.set.name;
-    $("d-name").textContent = card.name;
-    const rows = [["カード番号", card.number || "—"], ["レアリティ", card.rarity || "—"], ["パック", (card.set.code ? "[" + card.set.code + "] " : "") + card.set.name],
+    $("d-name").textContent = card.japaneseName && card.japaneseName !== card.name ? card.name + " / " + card.japaneseName : card.name;
+    const rows = [["カード番号", card.number || "—"], ["レアリティ", english ? E.rarityLabel(card.rarity) : card.rarity || "—"],
+      ["パック", card.set.label || (card.set.code ? "[" + card.set.code + "] " : "") + card.set.name],
       ["発売日", card.set.date || "—"], ["種類", card.category || "—"], ["タイプ", card.types || "—"], ["HP", card.hp || "—"], ["イラスト", card.illustrator || "—"]];
     $("d-list").replaceChildren(...rows.flatMap(([k,v]) => {
       const dt = document.createElement("dt"); dt.textContent = k;
       const dd = document.createElement("dd"); dd.textContent = v;
       return [dt,dd];
     }));
-    $("d-link").href = new URL("card.html?id=" + encodeURIComponent(card.id), PAGE_BASE);
+    $("d-link").href = new URL(english ? window.CARD_CORPUS.englishCardUrl(card.raw.set, card.raw.id) : "card.html?id=" + encodeURIComponent(card.id), PAGE_BASE);
+    $("d-link").textContent = english ? "英語版の詳細" : "価格・カード情報";
     detail.shown = card;
+    updateJapaneseLink(card);
     document.getElementById("detail").classList.toggle("is-browsing", Boolean(browsing) && card !== detail.card);
     fillSame(card);
     paintOwn(card);
     $("d-prev").disabled = detail.index <= 0;
     $("d-next").disabled = detail.index >= binder.state.cards.length - 1;
+  }
+
+  async function updateJapaneseLink(card){
+    const status = $("d-japanese-status"), link = $("d-japanese");
+    link.hidden = true;
+    status.hidden = card.edition !== "en";
+    if(status.hidden) return;
+    status.textContent = "対応する日本語版を確認中…";
+    const corpus = window.CARD_CORPUS;
+    try{
+      const info = await corpus.getEnglishCard(card.raw.set,card.raw.id);
+      const print = info && await corpus.getJapaneseCounterpart(info.set.id,info.card);
+      if(detail?.shown !== card) return;
+      if(!print){ status.textContent = "対応する日本語版の登録はありません。"; return; }
+      await D.load().catch(() => {});
+      if(detail?.shown !== card) return;
+      const number = corpus.numberKey(print.number), short = corpus.numberKey(print.shortNumber);
+      const matches = D.db.sets.filter(set => set.code && set.code.toUpperCase() === print.setCode.toUpperCase())
+        .flatMap(set => set.cards.filter(c => c.name === print.name && [number,short].includes(corpus.numberKey(c.number))));
+      link.href = matches.length === 1 ? new URL("card.html?id=" + encodeURIComponent(matches[0].id),PAGE_BASE) : print.url;
+      link.target = matches.length === 1 ? "_self" : "_blank";
+      link.rel = "noopener";
+      link.textContent = "日本語版を見る · " + print.name + " " + print.number;
+      status.hidden = true;
+      link.hidden = false;
+    }catch(error){
+      if(detail?.shown === card) status.textContent = "日本語版の対応情報を取得できませんでした。";
+    }
   }
 
   function paintOwn(card){
@@ -1129,19 +1231,22 @@
   /* ---------- collection ---------- */
   function renderCollection(desc){
     $("scr-collection").hidden = false;
-    const owned = S.ownedIds().map(id => D.db.byId.get(id)).filter(Boolean);
-    const favs = S.favIds().filter(id => D.db.byId.has(id));
+    const db = catalogFor(desc), edition = desc.edition;
+    const owned = S.ownedIds().map(id => db.byId.get(id)).filter(Boolean);
+    const favs = S.favIds().filter(id => db.byId.has(id));
     const copies = owned.reduce((sum,c) => sum + S.owned(c.id), 0);
-    $("coll-summary").textContent = "登録 " + owned.length + "種（" + copies + "枚）　お気に入り " + favs.length + "枚";
-    const sets = D.db.sets.map(set => Object.assign({set}, setCompletion(set)));
+    $("coll-summary").textContent = (edition === "en" ? "英語版" : "日本語版") + "　登録 " + owned.length + "種（" + copies + "枚）　お気に入り " + favs.length + "枚";
+    const sets = db.sets.map(set => Object.assign({set}, setCompletion(set)));
     const started = sets.filter(s => s.owned).sort((a,b) => b.rate - a.rate);
     const rows = [
-      {label:"お気に入りファイル", sub:favs.length + "枚", ic:"star", open:() => push({type:"binder", name:"FAVORITE", mode:"collection", showMissing:true, source:{kind:"fav"}})},
-      {label:"所持カードファイル", sub:owned.length + "種", ic:"dex", open:() => push({type:"binder", name:"OWNED", mode:"collection", showMissing:true, source:{kind:"owned"}})},
-      {label:"本棚から パックを えらぶ", sub:"コンプ率つき", ic:"shelf", open:() => push({type:"shelf", name:"SHELF", mode:"collection"})},
-      ...started.map(s => ({label:s.set.name, sub:s.owned + "/" + s.total, rate:s.rate, color:SERIES_COLOR[s.set.series],
+      {label:"お気に入りファイル", sub:favs.length + "枚", ic:"star", open:() => push({type:"binder", name:"FAVORITE", edition, mode:"collection", showMissing:true, source:{kind:"fav"}})},
+      {label:"所持カードファイル", sub:owned.length + "種", ic:"dex", open:() => push({type:"binder", name:"OWNED", edition, mode:"collection", showMissing:true, source:{kind:"owned"}})},
+      {label:"本棚から パックを えらぶ", sub:"コンプ率つき", ic:"shelf", open:() => push({type:"shelf", name:"SHELF", edition, mode:"collection"})},
+      ...started.map(s => ({label:s.set.label || s.set.name, sub:s.owned + "/" + s.total, rate:s.rate, color:SERIES_COLOR[s.set.series],
         open:() => openSet(s.set, "collection")})),
     ];
+    if(!edition) rows.splice(3,0,{label:"英語版のコレクション", sub:"", ic:"globe",
+      open:() => needEnglish(() => push({type:"collection",name:"EN COLLECTION",edition:"en"}))});
     desc.rows = rows;
     desc.cursor = Math.min(desc.cursor || 0, rows.length - 1);
     $("coll-list").replaceChildren(...rows.map((row,i) => {
@@ -1342,6 +1447,12 @@
   $("search-toggle").addEventListener("click",() => toggleDrawer($("search-drawer").hidden));
   $("binder-back").addEventListener("click",() => { if(!$("search-drawer").hidden) toggleDrawer(false, true); back(); });
   $("shelf-q").addEventListener("input", filterShelf);
+  $("english-search").addEventListener("click", () => openEnglishSearch());
+  $("english-home-link")?.addEventListener("click", event => {
+    if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openEnglishShelf();
+  });
   document.querySelectorAll("[data-shelf]").forEach(tab => tab.addEventListener("click",() => switchShelf(tab.dataset.shelf)));
   $("shelf-q").addEventListener("keydown",event => {
     if(event.key !== "Enter") return;
@@ -1371,7 +1482,14 @@
     if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const link = event.currentTarget.href;
-    closeDetail(() => openPage("価格・カード情報", link));
+    const label = event.currentTarget.textContent;
+    closeDetail(() => openPage(label, link));
+  });
+  $("d-japanese").addEventListener("click", event => {
+    if(event.currentTarget.target === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const link = event.currentTarget.href;
+    closeDetail(() => openPage("対応する日本語版",link));
   });
   $("d-prev").addEventListener("click",() => stepDetail(-1));
   $("d-next").addEventListener("click",() => stepDetail(1));
