@@ -215,7 +215,7 @@
 
     function strip(sheet, reuse){
       const copy = reuse ? sheet : eager(sheet.cloneNode(true));
-      copy.classList.remove("sheet-left","sheet-right","sheet-single","flip-hold");
+      copy.classList.remove("flip-hold");
       copy.classList.add("sheet-copy");
       return copy;
     }
@@ -251,34 +251,31 @@
       };
       const timing = {duration, easing:"cubic-bezier(.45,.05,.3,1)", fill:"forwards"};
       if(state.spread){
-        const [newLeft,newRight] = sheets;
-        if(dir > 0){
-          const under = overlay(old[0],newLeft);
-          const turning = leaf(newRight, strip(old[1], true), strip(newLeft), "left");
-          turning.style.left = newRight.offsetLeft + "px";
-          nodes.push(under,turning);
-          pages.append(under,turning);
-          turning.animate(frames(0,-180),timing);
-        }else{
-          const under = overlay(old[1],newRight);
-          const turning = leaf(newLeft, strip(old[0], true), strip(newRight), "right");
-          nodes.push(under,turning);
-          pages.append(under,turning);
-          turning.animate(frames(0,180),timing);
-        }
+        const from = dir > 0 ? 1 : 0, to = 1 - from;
+        const start = sheets[from], destination = sheets[to];
+        // Rotating around the middle of the rings makes the back land on the opposite page.
+        const hinge = rings.offsetLeft + rings.offsetWidth / 2 - start.offsetLeft;
+        const under = overlay(old[to],destination);
+        const turning = leaf(start, strip(old[from], true), strip(destination), hinge + "px");
+        nodes.push(under,turning);
+        pages.append(under,turning);
+        turning.animate(frames(0,-180 * dir),timing);
       }else{
         const target = sheets[0];
+        const flat = {transform:"rotateY(0deg)",opacity:1};
+        const lifted = {transform:"translateZ(24px) rotateY(-45deg) skewY(5deg) scaleX(.96)",opacity:1};
+        const folded = {transform:"translateZ(10px) rotateY(-88deg)",opacity:0};
         if(dir > 0){
           const turning = leaf(target, strip(old[0], true), null, "left");
           nodes.push(turning);
           pages.append(turning);
-          turning.animate([{transform:"rotateY(0deg)",opacity:1},{offset:.45,transform:"translateZ(24px) rotateY(-45deg) skewY(5deg) scaleX(.96)",opacity:1},{transform:"translateZ(10px) rotateY(-95deg)",opacity:.2}],timing);
+          turning.animate([flat,{...lifted,offset:.45},folded],timing);
         }else{
           const under = overlay(old[0],target);
           const turning = leaf(target, strip(target), null, "left");
           nodes.push(under,turning);
           pages.append(under,turning);
-          turning.animate([{transform:"translateZ(10px) rotateY(-95deg)",opacity:.2},{offset:.55,transform:"translateZ(24px) rotateY(-45deg) skewY(5deg) scaleX(.96)",opacity:1},{transform:"rotateY(0deg)",opacity:1}],timing);
+          turning.animate([folded,{...lifted,offset:.55},flat],timing);
         }
       }
       nodes.forEach(node => {
