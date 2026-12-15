@@ -1,6 +1,6 @@
 (function(root){
   "use strict";
-  const GRID = {4:[2,2], 9:[3,3], 12:[3,4]};
+  const GRID = {4:[2,2], 9:[3,3], 12:[4,3]};
 
   function el(tag,className,text){
     const node = document.createElement(tag);
@@ -386,10 +386,18 @@
       if(!cover) return;
       state.cover = null;
       if(!state.animate){ cover.remove(); return; }
+      cover.inert = true;
       cover.style.transformOrigin = "left center";
-      cover.animate([{transform:"rotateY(0deg)",opacity:1},{transform:"rotateY(-110deg)",opacity:0}],
-        {duration:560,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});
-      setTimeout(() => cover.remove(), 600);
+      const duration = 540;
+      const opening = cover.animate([
+        {transform:"rotateY(0deg)",opacity:1},
+        {offset:.55,transform:"rotateY(-58deg)",opacity:1},
+        {transform:"rotateY(-88deg)",opacity:0},
+      ], {duration,easing:"cubic-bezier(.4,0,.25,1)",fill:"forwards"});
+      for(const node of [...sheets,rings]){
+        if(node.isConnected) node.animate([{opacity:.45},{opacity:1}],{duration,easing:"ease-out"});
+      }
+      root.RN_DONE(opening).then(() => cover.remove());
     }
 
     const resize = new ResizeObserver(() => {

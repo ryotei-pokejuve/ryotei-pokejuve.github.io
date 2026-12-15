@@ -200,23 +200,35 @@
       // 1) slide the file up out of the shelf
       const lift = book.animate([{transform:"none"},{transform:"translateY(-26px) scale(1.12)"}], {duration:180, easing:"ease-out", fill:"forwards"});
       return done(lift).then(() => {
+        const lifted = book.getBoundingClientRect();
         swap();
         const cover = document.querySelector("#binder-host .binder-cover");
-        const to = (cover || $("binder-host")).getBoundingClientRect();
-        const toColor = cover ? getComputedStyle(cover).getPropertyValue("--spine").trim() : color;
         const host = $("binder-host");
+        const target = (cover || host).getBoundingClientRect();
+        const binderView = host.querySelector(".binder");
+        if(!binderView || !target.width || !target.height) return;
+        const dx = (lifted.left + lifted.width / 2) - (target.left + target.width / 2);
+        const dy = (lifted.top + lifted.height / 2) - (target.top + target.height / 2);
+        const sx = lifted.width / target.width, sy = lifted.height / target.height;
         host.classList.add("book-arriving");
+        lift.cancel();
+        Object.assign(book.style, box(target));
         book.replaceChildren();
-        // 2) turn it to face us while it grows into the opened cover
+        const duration = 520;
+        const timing = {duration, fill:"both"};
+        // Keep the target dimensions fixed and let the compositor move the file.
         const fly = book.animate([
-          {...box(from), transform:"translateY(-26px) scale(1.12) perspective(700px) rotateY(0deg)", backgroundColor:color},
-          {offset:.35, transform:"translateY(-40px) scale(1.2) perspective(700px) rotateY(-80deg)"},
-          {...box(to), transform:"none", backgroundColor:toColor},
-        ], {duration:520, easing:"cubic-bezier(.25,.8,.25,1)", fill:"forwards"});
-        return done(fly).then(() => {
+          {transform:`translate3d(${dx}px,${dy}px,0) perspective(1100px) rotateY(0deg) scale(${sx},${sy})`},
+          {offset:.42,transform:`translate3d(${dx * .48}px,${dy * .48 - 16}px,0) perspective(1100px) rotateY(-58deg) scale(${(1+sx)/2},${(1+sy)/2})`},
+          {transform:"translate3d(0,0,0) perspective(1100px) rotateY(0deg) scale(1,1)"},
+        ], {...timing,easing:"cubic-bezier(.25,.75,.3,1)"});
+        const fade = [{opacity:0},{opacity:0,offset:.68},{opacity:1}];
+        book.animate(fade.map(frame => ({...frame,opacity:1-frame.opacity})),timing);
+        const reveal = binderView.animate(fade,timing);
+        return done(fly).finally(() => {
+          reveal.cancel();
           host.classList.remove("book-arriving");
-          return done(book.animate([{opacity:1},{opacity:0}], {duration:140, fill:"forwards"}));
-        }).finally(() => host.classList.remove("book-arriving"));
+        });
       }).finally(() => { book.remove(); spine.style.visibility = ""; });
     };
   }
@@ -401,7 +413,7 @@
       {label:"リフィル", icon:"shelf", value:S.settings.refill === "black" ? "黒" : "テーマ色", desc:"ファイルの 台紙の 色です。黒は どのテーマでも 黒い リフィルに なります。", change:cycle("refill",["black","theme"])},
       {label:"ファイルの色", icon:"theme", value:FILE_COLORS[S.settings.fileColor][0], desc:"カードファイルの 表紙の 色です。シリーズ色は パックの シリーズごとに 色が かわります。",
         change:cycle("fileColor",Object.keys(FILE_COLORS))},
-      {label:"ポケット数", icon:"dex", value:S.settings.pockets + "ポケット", desc:"4は 鑑賞向き、9は ふつう、12は たくさん 見るとき 向きです。", change:cycle("pockets",[4,9,12])},
+      {label:"ポケット数", icon:"dex", value:S.settings.pockets + "ポケット", desc:"4は2列×2段、9は3列×3段、12は4列×3段です。", change:cycle("pockets",[4,9,12])},
       {label:"見開き表示", icon:"guide", value:onOff(S.settings.spread), desc:"広い 画面では 左右2ページを ならべます。スマホでは 片面です。", change:cycle("spread",[true,false])},
       {label:"アニメーション", icon:"video", value:onOff(S.settings.anim), desc:"ページめくりや 画面切りかえの 演出です。OFFで すぐ切りかわります。", change:cycle("anim",[true,false])},
       {label:"サウンド", icon:"live", value:onOff(S.settings.sound), desc:"カーソル音と ページを めくる音です。", change:cycle("sound",[true,false])},
