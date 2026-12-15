@@ -35,7 +35,7 @@
       letter-spacing:.04em;
     }
     .terminal-shell{grid-template-rows:auto auto minmax(420px,1fr) auto auto}
-    .home-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+    .home-links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
     .home-links .mode-link{justify-content:center;text-align:center;line-height:1.4;min-width:0}
     .home-links .mode-link:hover{background:var(--bar-bg);color:var(--bar-ink)}
     @media(max-width:550px){
@@ -63,7 +63,8 @@
       </dl>
       <div class="status-actions"><span class="mode-chip" aria-label="現在の表示モード">2D</span><button id="sound-toggle" type="button" aria-label="サウンドを切り替える" aria-pressed="false">SOUND: <span>OFF</span></button><button id="theme-toggle" type="button" aria-label="配色テーマを切り替える" aria-pressed="false">THEME: <span>DARK</span></button><a class="mode-link mode-link-coming-soon" id="lain-toggle" aria-disabled="true" tabindex="-1">3D MODE <span class="coming-soon-label">COMING SOON</span></a></div>
     </header>
-    <nav class="home-links" aria-label="カード図鑑とガイド">
+    <nav class="home-links" aria-label="りょていナビ・カード図鑑・ガイド">
+      <a class="mode-link" href="navi/">りょていナビ</a>
       <a class="mode-link" href="search.html">日本語版カード図鑑</a>
       <a class="mode-link" href="overseas.html">海外版カード図鑑</a>
       <a class="mode-link" href="pikachu-151-guide.html">日本語版と海外版の違い</a>
