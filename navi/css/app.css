@@ -78,6 +78,7 @@ button{cursor:pointer}
 .home-shortcuts p{margin:0 0 1px;color:var(--ink)}
 .home-shortcuts nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
 .home-shortcuts a{padding:3px 0;color:var(--accent)}
+[data-theme="gba"] .home-shortcuts :is(p,a){color:var(--panel)}
 
 /* ----- wipe ----- */
 #wipe{position:absolute; inset:0; z-index:60; display:flex; flex-direction:column; pointer-events:none}
