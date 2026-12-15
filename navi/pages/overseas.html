@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja" data-navi-page="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="英語版ポケモンカードを日本語のカード名・パック名・レアリティや型番で検索できる海外版カード図鑑。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://img.cardcorpus.com; connect-src 'self' https://pokemon.cardcorpus.com https://idnhamxtwxfcxflenxko.supabase.co;">
+<title>海外版カード図鑑｜りょていのサイト</title>
+<link rel="icon" type="image/jpg" href="ryotei.jpg">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#263466;--muted:#505574;--paper:#f8f3e2;--line:#2a2a4a;--link:#245591}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(160deg,#7b7bd6,#4a4a9c);font:16px 'DotGothic16',sans-serif}
+  main{width:min(900px,calc(100% - 24px));margin:16px auto 36px;padding:clamp(12px,4vw,28px);background:var(--paper);border:4px solid var(--line);box-shadow:4px 4px 0 #303051}
+  nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-bottom:8px}
+  nav a{display:inline-flex;align-items:center;min-height:44px}
+  a{color:var(--link)}
+  :focus-visible{outline:3px solid #356ebd;outline-offset:2px}
+  h1{font-size:clamp(23px,4vw,31px);line-height:1.3;margin:6px 0 16px}
+  h2{font-size:19px;margin:15px 0 8px}
+  form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:14px}
+  label{display:flex;min-width:0;flex-direction:column;gap:4px;font-size:14px}
+  input,select,button{min-height:44px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:6px 8px;font:inherit;width:100%;min-width:0;border-radius:0}
+  input{font-size:16px}
+  button{cursor:pointer}
+  .search-actions{display:flex;align-items:center;gap:10px}
+  .search-actions button{background:#315c9d;color:#fff;padding-inline:12px}
+  .search-actions a{display:flex;align-items:center;min-height:44px;white-space:nowrap;font-size:14px}
+  #search-note{margin:0 0 8px;color:var(--muted);font-size:13px}
+  button:disabled{opacity:.5;cursor:default}
+  #retry{width:auto}
+  #status{min-height:1.5em;margin:8px 0;color:var(--muted)}
+  ul{list-style:none;padding:0}
+  #results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(136px,100%),1fr));gap:12px}
+  .card-tile{display:flex;flex-direction:column;gap:4px;height:100%;border:2px solid var(--line);padding:8px;overflow-wrap:anywhere;text-decoration:none;color:var(--ink);background:#fff}
+  .card-tile:hover strong,.card-tile:focus-visible strong{text-decoration:underline}
+  .card-tile strong{font-size:15px}
+  .card-tile small{color:var(--muted)}
+  .card-image,.image-empty{display:block;aspect-ratio:63 / 88;width:100%;object-fit:contain}
+  .image-empty{background:#edf0e7;display:grid;place-items:center;color:var(--muted);font-size:13px}
+  .detail-layout{display:grid;grid-template-columns:minmax(110px,240px) minmax(0,1fr);gap:18px;align-items:start}
+  .detail-layout dl{margin:0;overflow-wrap:anywhere}
+  .detail-layout dl div{padding:8px 0;border-bottom:1px dotted var(--line)}
+  .detail-layout dt{font-size:13px;color:var(--muted)}
+  .detail-layout dd{margin-inline-start:0}
+  #japanese a{display:inline-flex;align-items:center;min-height:44px}
+  #pager{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:16px;text-align:center}
+  #pager button{width:auto}
+  footer{margin-top:16px;color:var(--muted);font-size:12px}
+  @media(max-width:650px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  @media(max-width:370px){.detail-layout{grid-template-columns:1fr}.detail-layout .card-image,.detail-layout .image-empty{width:min(100%,180px);margin:auto}}
+  [hidden]{display:none!important}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
+<script defer src="../../market.js?v=catalog-price-1"></script>
+<script defer src="cardcorpus.js?v=3"></script>
+<script defer src="overseas-search.js?v=1"></script>
+<script defer src="overseas.js?v=2"></script>
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<script src="../js/navi-page.js?v=15"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="カード図鑑">
+    <a href="../" data-navi-top>トップ</a>
+    <a href="search.html">日本語版カード図鑑</a>
+    <a href="overseas.html" id="back" hidden>海外版カード一覧</a>
+  </nav>
+  <h1 id="heading">海外版カード図鑑（英語）</h1>
+  <form role="search" method="get" action="overseas.html" id="filters" hidden>
+    <label>カード名（日本語・英語）<input name="name" type="search" placeholder="ピカチュウ" maxlength="100"></label>
+    <label>パック名（日本語・英語）<input name="pack" type="search" placeholder="ポケモンカード151" maxlength="100" aria-describedby="search-note"></label>
+    <label>レアリティ<select name="rarity"><option value="">すべて</option></select></label>
+    <label>型番<input name="number" type="search" placeholder="173/165" maxlength="40"></label>
+    <label>英語版の収録セット<select name="set"><option value="">すべて</option></select></label>
+    <div class="search-actions"><button type="submit">検索</button><a href="overseas.html">クリア</a></div>
+  </form>
+  <p id="search-note" hidden>パック名は、関連する日本語版の商品名でも検索できます。</p>
+  <p id="status" role="status">読み込み中…</p>
+  <button id="retry" type="button" hidden>もう一度試す</button>
+  <ul id="results" hidden></ul>
+  <div id="pager" hidden>
+    <button id="previous" type="button">前へ</button>
+    <span id="page-number"></span>
+    <button id="next" type="button">次へ</button>
+  </div>
+  <article id="detail" hidden>
+    <div class="detail-layout">
+      <div id="detail-image"></div>
+      <dl id="facts"></dl>
+    </div>
+    <section aria-labelledby="japanese-heading">
+      <h2 id="japanese-heading">対応する日本語版</h2>
+      <div id="japanese" aria-live="polite">読み込み中…</div>
+    </section>
+  </article>
+  <footer>カードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、表示用に項目を加工）</footer>
+</main>
+</body>
+</html>

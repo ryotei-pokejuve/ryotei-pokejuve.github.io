@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja" data-navi-page="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="りょていのYouTube Shortsで紹介したポケモンカードと参考価格のまとめ。">
+<title>SHORTS PRICE｜りょていのサイト</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co; frame-src 'none';">
+<link rel="icon" type="image/jpg" href="ryotei.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f0d8;--ink:#263466;--sub:#626581;--orange:#ee6540;--blue:#337de3;--line:#34457a;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#696ab4;font-family:'DotGothic16',sans-serif;color:var(--ink)}
+.page{width:min(820px,calc(100% - 16px));margin:0 auto;min-height:100vh;padding:14px 18px 40px;background:var(--bg);border-left:5px solid #252958;border-right:5px solid #252958}
+a{color:var(--blue)} .back{display:inline-block;margin-bottom:12px;text-decoration:none}
+h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4px 0 12px}
+.intro{margin:0 0 14px;color:var(--sub)}
+.filters{border:3px solid var(--line);background:#fffaf0;padding:12px;margin-bottom:16px}
+.filter-grid{display:grid;grid-template-columns:2fr 1.2fr 1.3fr 1fr 1.3fr;gap:8px}
+.filter-grid input,.filter-grid select{width:100%;min-height:42px;border:2px solid var(--line);background:#fff;padding:7px 9px;font:inherit;color:var(--ink)}
+.filter-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:9px}
+.btn{min-height:40px;border:2px solid #28305d;background:var(--blue);color:#fff;padding:7px 14px;font:inherit;cursor:pointer}
+.btn.sub{background:#fff;color:var(--ink)}
+.result-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0;color:var(--sub);font-size:13px}
+.error,.empty{padding:14px;border:2px solid var(--line);margin-top:12px}
+.short-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.short-card{border:3px solid #293363;background:#fbf6e6;padding:10px;min-width:0}
+.short-link{text-decoration:none;color:inherit}
+.short-card-top{display:grid;grid-template-columns:105px 1fr;gap:10px}
+.short-thumb{width:105px;height:147px;object-fit:contain;background:#fff;border:2px solid #303762}
+.short-noimg{width:105px;height:147px;display:grid;place-items:center;background:#eee;border:2px solid #303762;font-size:11px}
+.short-name{font-size:17px;font-weight:bold;overflow-wrap:anywhere}
+.short-meta{font-size:12px;color:var(--sub);margin-top:5px}
+.pack-box{margin-top:8px;padding:7px;border:1px dashed #70758e;background:#fff}
+.pack-title{font-weight:bold;color:var(--orange);font-size:12px}
+.pack-detail{font-size:12px;margin-top:2px}
+.short-prices{margin-top:8px;border-top:2px solid var(--blue);padding-top:6px}
+.short-source{font-weight:bold;margin-top:6px}
+.short-price-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+.youtube{display:inline-block;margin-top:10px;padding:8px 10px;border:2px solid var(--orange);text-decoration:none;color:var(--orange);font-weight:bold}
+.more-wrap{text-align:center;margin:18px 0}
+.more{min-height:46px;padding:9px 22px;border:3px solid #28305d;background:var(--blue);color:#fff;font-family:inherit;cursor:pointer}
+.count{text-align:center;color:var(--sub);font-size:12px;margin:8px}
+@media(max-width:760px){.filter-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){
+  .page{width:100%;border-width:0;padding:12px}.short-grid{grid-template-columns:1fr}
+  .filter-grid{grid-template-columns:1fr}.filter-actions{justify-content:stretch}.filter-actions .btn{flex:1}
+}
+
+.publisher-guide{margin:0 0 16px;padding:12px 14px;border:3px solid var(--line);background:#fffaf0;line-height:1.75}
+.publisher-guide h2{margin:0 0 8px;font-size:15px}
+.publisher-guide p{margin:5px 0;color:var(--sub);font-size:12px}
+.review-footer{margin:24px 0 4px;padding-top:12px;border-top:2px solid rgba(52,69,122,.45);display:flex;gap:12px;flex-wrap:wrap;font-size:11px}
+</style>
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<script src="../js/navi-page.js?v=15"></script>
+</head>
+<body>
+<main class="page">
+<a class="back" href="../" data-navi-top>← トップへもどる</a>
+<a class="back" href="search.html" style="margin-left:12px;">カード検索へもどる →</a>
+<h1>ショート動画で上げたカード</h1>
+<p class="intro">ショート動画で紹介したカードを中心に、管理者が確認して登録した参考価格をまとめています。</p>
+<section class="publisher-guide" aria-labelledby="price-guide-title">
+  <h2 id="price-guide-title">価格情報について</h2>
+  <p>カードラッシュ・晴れる屋2・メルカリなどで確認した情報を参考に、カードごとの価格を手動で登録しています。リアルタイム価格ではなく、カードの状態・店舗・時期によって実際の販売価格や買取価格は変わります。</p>
+  <p>シリーズ・収録パック・レアリティから絞り込めます。同名カードでも収録先やカード番号が異なる場合は、それぞれ別カードとして扱っています。</p>
+</section>
+
+<section class="filters" aria-label="検索と絞り込み">
+  <div class="filter-grid">
+    <input id="q" type="search" placeholder="カード名・番号・パック名">
+    <select id="series"><option value="">シリーズ：すべて</option></select>
+    <select id="set"><option value="">パック：すべて</option></select>
+    <select id="rarity">
+      <option value="">レアリティ：すべて</option>
+      <option>C</option><option>U</option><option>R</option><option>RR</option><option>RRR</option>
+      <option>AR</option><option>CHR</option><option>SR</option><option>SAR</option><option>HR</option><option>UR</option>
+      <option>SSR</option><option>CSR</option><option>ACE</option><option>PR</option>
+      <option value="__NULL__">レアリティ不明</option>
+    </select>
+    <select id="sort">
+      <option value="newest">Shorts新着順</option>
+      <option value="name_asc">五十音順 あ→ん</option>
+      <option value="name_desc">五十音順 ん→あ</option>
+      <option value="price_desc">メルカリ相場 高い順</option>
+      <option value="price_asc">メルカリ相場 安い順</option>
+      <option value="release_desc">パック発売日 新しい順</option>
+      <option value="release_asc">パック発売日 古い順</option>
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button id="clear" class="btn sub" type="button">条件クリア</button>
+    <button id="apply" class="btn" type="button">けんさく</button>
+  </div>
+</section>
+
+<div class="result-summary">
+  <div id="status">読み込み中…</div>
+  <div id="summary"></div>
+</div>
+<div id="grid" class="short-grid"></div>
+<div id="count" class="count"></div>
+<div id="more-wrap" class="more-wrap" style="display:none"><button id="more" class="more" type="button">もっと見る</button></div>
+
+<footer class="review-footer">
+  <a href="about.html">このサイトについて</a>
+  <a href="privacy.html">プライバシー</a>
+  <a href="terms.html">免責事項</a>
+  <a href="contact.html">お問い合わせ</a>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
+<script src="../../market.js"></script>
+<script>
+(function(){
+"use strict";
+var PAGE=20,offset=0,total=0,loading=false;
+var grid=document.getElementById("grid"),status=document.getElementById("status"),summary=document.getElementById("summary");
+var count=document.getElementById("count"),moreWrap=document.getElementById("more-wrap"),more=document.getElementById("more");
+var q=document.getElementById("q"),seriesSel=document.getElementById("series"),setSel=document.getElementById("set"),rarity=document.getElementById("rarity"),sort=document.getElementById("sort");
+var apply=document.getElementById("apply"),clear=document.getElementById("clear");
+var DEFAULT_SORT="newest";
+var SORT_VALUES=["newest","name_asc","name_desc","price_desc","price_asc","release_desc","release_asc"];
+
+function fmtDate(v){
+  if(!v)return "ー";
+  var d=new Date(v+"T00:00:00");
+  if(isNaN(d.getTime()))return v;
+  return d.toLocaleDateString("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"});
+}
+function priceLine(parent,label,value){
+  if(value===null||value===undefined)return;
+  var line=document.createElement("div");line.className="short-price-line";
+  var l=document.createElement("span");l.textContent=label;
+  var v=document.createElement("strong");v.textContent=MARKET.formatYen(value);
+  line.append(l,v);parent.appendChild(line);
+}
+function source(parent,name,pairs){
+  var has=pairs.some(function(x){return x[1]!==null&&x[1]!==undefined});
+  if(!has)return;
+  var title=document.createElement("div");title.className="short-source";title.textContent=name;parent.appendChild(title);
+  pairs.forEach(function(x){priceLine(parent,x[0],x[1])});
+}
+function cardEl(card){
+  var el=document.createElement("article");el.className="short-card";
+  var top=document.createElement("a");top.className="short-link short-card-top";top.href="card.html?id="+encodeURIComponent(card.card_id);
+  var safe=MARKET.sanitizeImageUrl(card.image_url);
+  if(safe){var img=document.createElement("img");img.className="short-thumb";img.src=safe;img.alt="";img.loading="lazy";top.appendChild(img)}
+  else{var ph=document.createElement("div");ph.className="short-noimg";ph.textContent="NO IMAGE";top.appendChild(ph)}
+  var info=document.createElement("div");
+  var name=document.createElement("div");name.className="short-name";name.textContent=card.name||"";info.appendChild(name);
+  var meta=document.createElement("div");meta.className="short-meta";meta.textContent=(card.card_number||"")+(card.rarity?" / "+card.rarity:"");info.appendChild(meta);
+
+  var pack=document.createElement("div");pack.className="pack-box";
+  var pt=document.createElement("div");pt.className="pack-title";pt.textContent="PACK";pack.appendChild(pt);
+  var pd=document.createElement("div");pd.className="pack-detail";
+  pd.textContent=(card.set_name||"不明")+(card.set_code?" ["+card.set_code+"]":"");pack.appendChild(pd);
+  var rd=document.createElement("div");rd.className="pack-detail";rd.textContent="発売日："+fmtDate(card.release_date);pack.appendChild(rd);
+  info.appendChild(pack);
+  top.appendChild(info);el.appendChild(top);
+
+  var prices=document.createElement("div");prices.className="short-prices";
+  source(prices,"カードラッシュ",[["販売",card.cardrush_sell],["買取",card.cardrush_buy]]);
+  source(prices,"晴れる屋2",[["販売",card.hareruya_sell],["買取",card.hareruya_buy]]);
+  source(prices,"メルカリ",[["相場",card.mercari_market]]);
+  if(prices.children.length)el.appendChild(prices);
+
+  if(card.youtube_url){
+    try{var u=new URL(card.youtube_url);if(u.protocol==="https:"){var y=document.createElement("a");y.className="youtube";y.href=u.href;y.target="_blank";y.rel="noopener noreferrer";y.textContent="ショート動画を見る";el.appendChild(y)}}catch(e){}
+  }
+  return el;
+}
+function opts(){
+  return {query:q.value.trim(),seriesName:seriesSel.value||null,setId:setSel.value||null,rarity:rarity.value||null,sort:sort.value||"newest",limit:PAGE,offset:offset};
+}
+function load(append){
+  if(loading)return;
+  loading=true;more.disabled=true;
+  if(!append){offset=0;total=0;grid.innerHTML="";status.textContent="読み込み中…";count.textContent="";summary.textContent=""}
+  MARKET.listShortPriceCards(opts()).then(function(rows){
+    rows=rows||[];rows.forEach(function(r){grid.appendChild(cardEl(r))});
+    if(rows.length&&rows[0].total_count!=null)total=Number(rows[0].total_count)||0;
+    offset+=rows.length;
+    status.textContent=total?"":"条件に合うカードはありません。";
+    summary.textContent=total?total+"件":"";
+    count.textContent=total?(offset+" / "+total+"件表示"):"";
+    moreWrap.style.display=offset<total?"block":"none";
+    more.disabled=false;loading=false;
+  }).catch(function(err){
+    console.error(err);status.textContent="読み込みに失敗しました。";more.disabled=false;loading=false;
+  });
+}
+function reload(){load(false)}
+
+MARKET.listCardSets().then(function(sets){
+  var groups={}, order={};
+  (sets||[]).forEach(function(s){
+    var series=String(s.series_name||"その他").trim()||"その他";
+    if(!groups[series]) groups[series]=[];
+    groups[series].push(s);
+    order[series]=Math.min(order[series] == null ? 9999 : order[series], Number(s.series_order||500));
+  });
+
+  Object.keys(groups).sort(function(a,b){
+    return (order[a]-order[b]) || a.localeCompare(b,"ja");
+  }).forEach(function(series){
+    var sopt=document.createElement("option");
+    sopt.value=series;
+    sopt.textContent=series;
+    seriesSel.appendChild(sopt);
+
+    var rows=groups[series];
+    rows.sort(function(a,b){
+      return String(a.code||"").localeCompare(String(b.code||""),"ja",{numeric:true}) ||
+             String(a.name||"").localeCompare(String(b.name||""),"ja");
+    });
+    var group=document.createElement("optgroup");
+    group.label=series;
+    rows.forEach(function(s){
+      var opt=document.createElement("option");
+      opt.value=s.id;
+      opt.textContent=(s.code?s.code+" ":"")+(s.name||"");
+      group.appendChild(opt);
+    });
+    setSel.appendChild(group);
+  });
+}).catch(function(err){console.error(err)});
+
+seriesSel.addEventListener("change",function(){if(seriesSel.value)setSel.value="";});
+setSel.addEventListener("change",function(){if(setSel.value)seriesSel.value="";});
+apply.addEventListener("click",reload);
+q.addEventListener("keydown",function(e){if(e.key==="Enter")reload()});
+clear.addEventListener("click",function(){q.value="";seriesSel.value="";setSel.value="";rarity.value="";sort.value=DEFAULT_SORT;});
+more.addEventListener("click",function(){load(true)});
+
+// 管理画面で保存した初期並び順を取得してから最初の一覧を表示する。
+// 設定取得に失敗した場合もページ自体は従来どおり新着順で表示する。
+MARKET.getSiteSetting("price_default_sort").then(function(value){
+  if(SORT_VALUES.indexOf(value) !== -1) DEFAULT_SORT=value;
+}).catch(function(err){
+  console.error("site setting load failed", err);
+}).then(function(){
+  sort.value=DEFAULT_SORT;
+  load(false);
+});
+})();
+</script>
+</body>
+</html>

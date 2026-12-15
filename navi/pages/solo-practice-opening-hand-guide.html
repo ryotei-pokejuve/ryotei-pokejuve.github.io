@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja" data-navi-page="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一人回しでデッキの初手をチェックする方法｜りょていのサイト</title>
+  <meta name="description" content="メガルカリオZexのお試しデッキを一人回しで引き、初手で見るカードと動けなかった手札を確認します。1万回引いた割合と、枚数を変える前後の比べ方も紹介します。">
+  <link rel="canonical" href="https://ryotei.blog/solo-practice-opening-hand-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="一人回しでデッキの初手をチェックする方法">
+  <meta property="og:description" content="メガルカリオZexのお試しデッキを一人回しで引き、初手で見るカードと動けなかった手札を確認します。1万回引いた割合と、枚数を変える前後の比べ方も紹介します。">
+  <meta property="og:url" content="https://ryotei.blog/solo-practice-opening-hand-guide.html">
+  <link rel="icon" type="image/jpg" href="ryotei.jpg">
+  <link rel="stylesheet" href="info.css">
+  <link rel="stylesheet" href="card-guide.css">
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<script src="../js/navi-page.js?v=15"></script>
+</head>
+<body>
+<main class="wrap">
+  <nav class="guide-nav" aria-label="サイト内の案内">
+    <a class="back" href="../" data-navi-top>トップ</a>
+    <a class="back" href="blog.html#featured-guide">カードガイド一覧</a>
+    <a class="back" href="deck.html">デッキ作成</a>
+    <a class="back" href="deck.html#practice-title">一人回し</a>
+  </nav>
+  <article class="window guide">
+    <p class="guide-date"><time datetime="2026-12-14">2026年12月14日</time></p>
+    <h1>一人回しでデッキの初手をチェックする方法</h1>
+    <p class="lead">このサイトの<a href="deck.html#practice-title">一人回し</a>では、デッキをシャッフルして初手7枚を引けます。カードの効果は自動で発動しません。カードは手で動かします。この記事ではメガルカリオZexのお試しデッキを使います。初手で見るカードと、最初の番に動けなかった手札を紹介します。枚数を変える前後の比べ方も説明します。</p>
+
+    <h2>サンプルデッキを読み込む</h2>
+    <p>サンプルは60枚のデッキです。まずCSVファイルを保存してください。</p>
+    <p><a href="samples/lucario-z-sample-deck.csv" download>メガルカリオZex お試しデッキ（CSV）を保存する</a></p>
+    <ol>
+      <li><a href="deck.html">デッキ作成</a>を開きます。</li>
+      <li>「CSV・テキストを読み込む」で保存したCSVを選びます。</li>
+      <li>「メガルカリオZex お試しデッキ · 60枚」と出たら「デッキ一覧に追加」を押します。</li>
+      <li>「一人回しへ」に進み「シャッフルして初手を引く」を押します。</li>
+    </ol>
+    <p>デッキはブラウザに保存されます。次からは「編集中のデッキ」で選ぶだけで使えます。</p>
+
+    <h2>デッキの中身</h2>
+    <table class="guide-table">
+      <caption>メガルカリオZex お試しデッキ（60枚）</caption>
+      <thead><tr><th scope="col">種類</th><th scope="col">カードと枚数</th><th scope="col">合計</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ポケモン</th><td>リオル4、メガルカリオZex3、ダンバル4、メタング4、メタグロス1</td><td>16</td></tr>
+        <tr><th scope="row">サポート</th><td>タケシのスカウト3、ミツルの思いやり2、リーリエの決心2、ボスの指令2、ジャッジマン2、コルニの本気1、ジプソ1</td><td>13</td></tr>
+        <tr><th scope="row">グッズ・ポケモンのどうぐ</th><td>なかよしポフィン4、ハイパーボール4、ポケパッド2、ふうせん2、ヒーローマント1、エネルギーリサイクル1</td><td>14</td></tr>
+        <tr><th scope="row">スタジアム</th><td>グラビティーマウンテン2</td><td>2</td></tr>
+        <tr><th scope="row">エネルギー</th><td>基本鋼エネルギー15</td><td>15</td></tr>
+      </tbody>
+    </table>
+    <p>たねポケモンはリオルとダンバルの8枚だけです。メガルカリオZexはリオルから進化します。メタングはダンバルから進化します。</p>
+
+    <h2>初手で見る4つのポイント</h2>
+    <ol>
+      <li><strong>たねポケモンがあるか。</strong>リオルもダンバルもなければ、バトル場に出せるポケモンがいません。ルールでは引き直しです。一人回しは自動で引き直さないので「初手からやり直す」を押します。</li>
+      <li><strong>リオルがあるか。</strong>メガルカリオZexに進化できるのはリオルだけです。</li>
+      <li><strong>サポートがあるか。</strong>サポートは自分の番に1枚だけ使えます。先攻の最初の番は使えません。</li>
+      <li><strong>基本鋼エネルギーの枚数。</strong>0枚だとワザの準備が進みません。多すぎると手札がエネルギーで埋まります。</li>
+    </ol>
+
+    <h2>1万回引いて数えた割合</h2>
+    <p>一人回しと同じシャッフル処理で、初手7枚を10,000回引きました。サイトの <code>deck-data.js</code> の初手作成をそのまま使っています。</p>
+    <table class="guide-table">
+      <caption>初手7枚の状態（10,000回）</caption>
+      <thead><tr><th scope="col">初手の状態</th><th scope="col">回数</th><th scope="col">割合</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">たねポケモンがない</th><td>3,444</td><td>34.4%</td></tr>
+        <tr><th scope="row">リオルがある</th><td>4,000</td><td>40.0%</td></tr>
+        <tr><th scope="row">サポートがある</th><td>8,394</td><td>83.9%</td></tr>
+        <tr><th scope="row">たねポケモンはあるがサポートがない</th><td>1,219</td><td>12.2%</td></tr>
+        <tr><th scope="row">基本鋼エネルギーがない</th><td>1,186</td><td>11.9%</td></tr>
+      </tbody>
+    </table>
+    <p>たねポケモンがない初手は約3回に1回です。8枚から計算した値も34.6%でほぼ同じです。このデッキは初手の引き直しが多いと分かります。</p>
+
+    <h2>手で20回引いた結果</h2>
+    <p>実際に一人回しの画面で「初手からやり直す」を20回押しました。</p>
+    <table class="guide-table">
+      <caption>一人回しで20回引いた初手</caption>
+      <thead><tr><th scope="col">初手の状態</th><th scope="col">20回中</th><th scope="col">1万回の割合</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">たねポケモンがない</th><td>6回（30%）</td><td>34.4%</td></tr>
+        <tr><th scope="row">リオルがある</th><td>10回（50%）</td><td>40.0%</td></tr>
+        <tr><th scope="row">サポートがある</th><td>13回（65%）</td><td>83.9%</td></tr>
+      </tbody>
+    </table>
+    <p>20回では1回の違いが5ポイントになります。サポートは1万回の割合より約19ポイント低く出ました。手で数えるときは、この程度のぶれが出ると考えてください。</p>
+
+    <h2>最初の番に動けなかった例</h2>
+    <h3>例1：たねポケモンがいない</h3>
+    <p>初手は「ジャッジマン、基本鋼エネルギー3枚、ふうせん、メタング、コルニの本気」でした。リオルもダンバルもないので、ポケモンを場に出せません。この初手は引き直しです。20回のうち6回がこの形でした。</p>
+    <h3>例2：たねポケモンはいるが、進化先しかない</h3>
+    <p>初手は「メタング3枚、メガルカリオZex、基本鋼エネルギー2枚、ダンバル」でした。最初の番に1枚引くと、リーリエの決心が来ました。</p>
+    <ol>
+      <li>ダンバルを選んで「場へ」を押しました。</li>
+      <li>基本鋼エネルギーを選んで「場へ」を押しました。</li>
+    </ol>
+    <p>一人回しの「場」には置き方の区別がありません。つけたエネルギーはポケモンの横に並べます。</p>
+    <p>この番にできたのはここまでです。メタングとダンバルは最初の番に進化できません。メガルカリオZexを出すにはリオルが必要です。先攻なら、引いたリーリエの決心も使えません。手札7枚のうち4枚が、場にいないポケモンの進化先でした。山札からポケモンを用意するなかよしポフィン、ハイパーボール、ポケパッドが1枚もなかったことも原因です。</p>
+
+    <h2>1手戻すで別の動きを試す</h2>
+    <p>カードを動かした後でも「1手戻す」で直前の状態に戻せます。例2でエネルギーを場へ出した後に押すと、エネルギーだけが手札に戻りました。どのカードを使うか迷ったら、両方を試して比べられます。「初手からやり直す」も1手として記録されます。</p>
+    <p>対戦に近い形で試すときは、初手の後に「サイドに6枚置く」を押します。</p>
+
+    <h2>枚数を変える前後を比べる</h2>
+    <ol>
+      <li>マイデッキの「複製」を押します。「〜 のコピー」ができて、それが編集中になります。元のデッキはそのまま残ります。</li>
+      <li>コピーの枚数を変えます。60枚のときは「＋」が押せません。先に減らすカードの「−」を押してから「＋」を押します。</li>
+      <li>「編集中のデッキ」を切り替えながら、両方で同じ回数だけ初手を引きます。</li>
+      <li>上の4つのポイントに当てはまった回数を数えます。</li>
+    </ol>
+    <p>例として、基本鋼エネルギーを1枚減らしてリーリエの決心を1枚増やしました。それぞれ10,000回引いた結果です。</p>
+    <table class="guide-table">
+      <caption>基本鋼エネルギー15→14、リーリエの決心2→3（各10,000回）</caption>
+      <thead><tr><th scope="col">初手の状態</th><th scope="col">変更前</th><th scope="col">変更後</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">サポートがある</th><td>83.9%</td><td>86.3%</td></tr>
+        <tr><th scope="row">たねポケモンはあるがサポートがない</th><td>12.2%</td><td>10.3%</td></tr>
+        <tr><th scope="row">基本鋼エネルギーがない</th><td>11.9%</td><td>14.0%</td></tr>
+        <tr><th scope="row">たねポケモンがない</th><td>34.4%</td><td>34.9%</td></tr>
+      </tbody>
+    </table>
+    <p>サポートが入る初手は増え、エネルギーがない初手も増えました。たねポケモンの枚数は変えていないので、34.4%と34.9%の差は偶然のぶれです。変化は2ポイント前後なので、手で20回引くだけでは見分けられません。比べたい項目に関係するカードだけを変えて、回数を多めに取りましょう。</p>
+
+    <p><a href="deck.html#practice-title">一人回しを開いて試す</a></p>
+    <p><a href="aura-seeker-lucario-guide.html">メガルカリオZexの4種類の違いも確認する</a></p>
+  </article>
+  <footer class="footer"><a href="about.html">運営者情報</a><a href="privacy.html">プライバシー</a><a href="contact.html">お問い合わせ</a></footer>
+</main>
+</body>
+</html>

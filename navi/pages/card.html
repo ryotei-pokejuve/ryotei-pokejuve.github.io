@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ja" data-navi-page="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="ポケモンカードの詳細・相場情報。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co https://pokemon.cardcorpus.com;">
+<title>カード詳細｜りょていのサイト</title>
+<link rel="icon" type="image/jpg" href="ryotei.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f0d8; --ink:#263466; --sub:#626581; --orange:#ee6540;
+    --blue:#337de3; --line:#34457a; --panel:#edf0e7; --white:#fff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; background:#696ab4;
+    font-family:'DotGothic16',sans-serif; color:var(--ink);
+  }
+  .page{
+    width:min(720px, calc(100% - 16px)); margin:0 auto; min-height:100vh;
+    padding:14px 18px 40px; background:var(--bg);
+    border-left:5px solid #252958; border-right:5px solid #252958;
+  }
+  a{color:var(--blue)}
+  .back{display:inline-block;margin-bottom:12px;text-decoration:none}
+  h1,h2{font-family:'Press Start 2P','DotGothic16',sans-serif}
+  h1{font-size:20px;margin:4px 0 18px}
+  h2{font-size:15px;margin:22px 0 12px;padding-bottom:5px;border-bottom:3px solid var(--blue)}
+  .error,.empty{padding:14px;border:2px solid var(--line);margin-top:12px}
+  .card-head{display:grid;grid-template-columns:160px 1fr;gap:18px;align-items:start}
+  .card-img{width:160px;max-height:224px;object-fit:contain;border:3px solid #2b315f;background:#fff}
+  .no-img{width:160px;height:220px;display:grid;place-items:center;border:3px solid #2b315f;background:#eee}
+  .card-name{font-size:20px;font-weight:bold;margin:0 0 16px}
+  .meta-row{display:grid;grid-template-columns:150px 1fr;gap:4px;padding:7px 2px;border-bottom:2px dotted #46517c}
+  .meta-label{color:var(--orange);font-weight:bold}
+  .price-box{border:2px solid var(--blue);background:rgba(224,232,226,.8);padding:12px 14px;margin-top:14px}
+  .source-block{padding:9px 2px;border-bottom:1px dotted #70758e}
+  .source-block:last-child{border-bottom:0}
+  .source-name{font-weight:bold;font-size:16px;margin-bottom:5px}
+  .price-line{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .price-label{color:var(--sub)}
+  .price-value{font-size:18px;color:var(--blue);font-weight:bold}
+  .updated{font-size:12px;color:var(--sub);text-align:right;margin-top:8px}
+  .external-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .card-counterparts{border:3px solid #293363;background:#fbf6e6}
+  .card-counterparts summary{cursor:pointer;font-weight:bold;padding:10px 14px;min-height:44px}
+  .card-counterparts summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .counterpart-status{margin:0 14px 12px;color:var(--sub)}
+  .counterpart-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:0 14px;margin:0 0 14px}
+  .counterpart-grid:empty{display:none}
+  .counterpart-card{display:flex;flex-direction:column;gap:4px;height:100%;padding:8px;border:1px solid var(--line);color:var(--ink);background:var(--white);text-decoration:none;overflow-wrap:anywhere}
+  .counterpart-card:is(:hover,:focus-visible) strong{text-decoration:underline}
+  .counterpart-card img,.counterpart-image-placeholder{width:min(100%, 144px);aspect-ratio:63 / 88;align-self:center;object-fit:contain}
+  .counterpart-image-placeholder{display:grid;place-items:center;background:var(--panel);font-size:12px}
+  .counterpart-card small{color:var(--sub)}
+  .catalog-credit{margin:14px 0 0;font-size:11px}
+  .store-search-link{
+    display:inline-block;
+    min-height:44px;
+    padding:10px 14px;
+    border:3px solid #28305d;
+    background:#fff;
+    color:var(--ink);
+    text-decoration:none;
+    font-weight:bold;
+  }
+  .store-search-link:focus{outline:3px solid var(--blue);outline-offset:2px}
+  .detail-section{margin-top:18px}
+  .detail-panel{
+    border:3px solid #293363;
+    background:#fbf6e6;
+    padding:12px 14px;
+  }
+  .detail-summary{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 16px;
+    margin-bottom:4px;
+  }
+  .detail-summary .meta-row{grid-template-columns:110px 1fr}
+  .detail-block{
+    border-top:2px dotted #46517c;
+    padding-top:12px;
+    margin-top:12px;
+  }
+  .detail-title{
+    color:var(--orange);
+    font-weight:bold;
+    font-size:16px;
+    margin-bottom:8px;
+  }
+  .ability-box,.attack-box{
+    border:2px solid #69729a;
+    background:#fff;
+    padding:10px 12px;
+    margin-top:8px;
+  }
+  .ability-name,.attack-name{font-weight:bold;font-size:16px}
+  .ability-effect,.attack-effect{margin-top:6px;white-space:pre-wrap;line-height:1.6}
+  .attack-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .attack-main{min-width:0}
+  .attack-cost{font-size:12px;color:var(--sub);margin-bottom:3px}
+  .attack-damage{font-size:19px;font-weight:bold;color:var(--blue);white-space:nowrap}
+  .detail-inline{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .detail-chip{
+    border:2px solid #69729a;
+    background:#fff;
+    padding:6px 9px;
+  }
+  .detail-empty{color:var(--sub)}
+  .short-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .short-card{border:3px solid #293363;background:#fbf6e6;padding:10px;min-width:0}
+  .short-link{text-decoration:none;color:inherit}
+  .short-card-top{display:grid;grid-template-columns:105px 1fr;gap:10px}
+  .short-thumb{width:105px;height:147px;object-fit:contain;background:#fff;border:2px solid #303762}
+  .short-noimg{width:105px;height:147px;display:grid;place-items:center;background:#eee;border:2px solid #303762;font-size:11px}
+  .short-name{font-size:17px;font-weight:bold;overflow-wrap:anywhere}
+  .short-meta{font-size:12px;color:var(--sub);margin-top:5px}
+  .short-prices{margin-top:8px;border-top:2px solid var(--blue);padding-top:6px}
+  .short-source{font-weight:bold;margin-top:6px}
+  .short-price-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+  .youtube{display:inline-block;margin-top:10px;padding:8px 10px;border:2px solid var(--orange);text-decoration:none;color:var(--orange);font-weight:bold}
+  .more-wrap{text-align:center;margin:18px 0}
+  .more{min-height:46px;padding:9px 22px;border:3px solid #28305d;background:var(--blue);color:#fff;font-family:inherit;cursor:pointer}
+  .count{text-align:center;color:var(--sub);font-size:12px;margin:8px}
+  @media(max-width:600px){
+    .page{width:100%;border-width:0;padding:12px}
+    .card-head{grid-template-columns:118px 1fr;gap:10px}
+    .card-img,.no-img{width:118px;height:auto;max-height:170px}
+    .no-img{height:165px}
+    .meta-row{grid-template-columns:90px 1fr}
+    .short-grid{grid-template-columns:1fr}
+    .detail-summary{grid-template-columns:1fr}
+  }
+</style>
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<script src="../js/navi-page.js?v=15"></script>
+</head>
+<body>
+<main class="page">
+  <a class="back" id="back-link" href="search.html">← 検索結果へもどる</a>
+  <div id="loading">読み込み中…</div>
+  <div id="error" class="error" style="display:none">カード情報を読み込めませんでした。</div>
+  <section id="content" style="display:none">
+    <div class="card-head">
+      <div id="image-wrap"></div>
+      <div>
+        <div class="card-name" id="card-name"></div>
+        <div class="meta-row"><span class="meta-label">番号</span><span id="card-number"></span></div>
+        <div class="meta-row"><span class="meta-label">レアリティ</span><span id="card-rarity"></span></div>
+        <div class="meta-row"><span class="meta-label">収録パック</span><span id="card-set"></span></div>
+        <div class="meta-row" id="card-expansion-row" style="display:none"><span class="meta-label">エキスパンションマーク</span><span id="card-expansion-mark"></span></div>
+        <div class="meta-row" id="card-illustrator-row" style="display:none"><span class="meta-label">イラストレーター</span><span id="card-illustrator"></span></div>
+      </div>
+    </div>
+    <div class="external-actions">
+      <a id="cardrush-link" class="store-search-link" target="_blank" rel="noopener noreferrer" style="display:none">カードラッシュの販売</a>
+      <a id="hareruya2-link" class="store-search-link" target="_blank" rel="noopener noreferrer" style="display:none">晴れる屋2の販売</a>
+      <a id="cardrush-buy-link" class="store-search-link" href="https://cardrush.media/pokemon/buying_prices" target="_blank" rel="noopener noreferrer">カードラッシュの買取表</a>
+      <a id="hareruya2-buy-link" class="store-search-link" target="_blank" rel="noopener noreferrer" style="display:none">晴れる屋2の買取</a>
+      <a id="mercari-link" class="store-search-link" href="https://jp.mercari.com/" target="_blank" rel="noopener noreferrer" style="display:none">メルカリで探す</a>
+      <a id="deck-add-link" class="store-search-link" href="deck.html">デッキに追加</a>
+      <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
+    </div>
+    <section id="card-detail-section" class="detail-section" style="display:none">
+      <h2>CARD DATA</h2>
+      <div class="detail-panel">
+        <div id="card-detail-summary" class="detail-summary"></div>
+        <div id="card-effect-block" class="detail-block" style="display:none">
+          <div class="detail-title">効果</div>
+          <div id="card-effect" class="ability-effect"></div>
+        </div>
+        <div id="card-description-block" class="detail-block" style="display:none">
+          <div class="detail-title">カード説明</div>
+          <div id="card-description" class="ability-effect"></div>
+        </div>
+        <div id="card-abilities-block" class="detail-block" style="display:none">
+          <div class="detail-title">特性</div>
+          <div id="card-abilities"></div>
+        </div>
+        <div id="card-attacks-block" class="detail-block" style="display:none">
+          <div class="detail-title">ワザ</div>
+          <div id="card-attacks"></div>
+        </div>
+        <div id="card-battle-block" class="detail-block" style="display:none">
+          <div class="detail-title">バトル情報</div>
+          <div id="card-battle" class="detail-inline"></div>
+        </div>
+      </div>
+    </section>
+    <details id="card-variants" class="card-counterparts detail-section" hidden>
+      <summary>加工・仕様違い</summary>
+      <p class="counterpart-status" role="status" hidden></p>
+      <ul class="counterpart-grid"></ul>
+    </details>
+    <details id="card-counterparts" class="card-counterparts detail-section" hidden>
+      <summary>他言語版</summary>
+      <p id="counterpart-status" class="counterpart-status" role="status" hidden></p>
+      <ul id="counterpart-grid" class="counterpart-grid"></ul>
+    </details>
+    <section id="price-section" style="display:none">
+      <h2>PRICE</h2>
+      <div class="price-box" id="price-box"></div>
+      <div class="updated" id="latest-updated"></div>
+    </section>
+    <section id="catalog-market-price" class="detail-section" hidden>
+      <h2>欧州の参考相場</h2>
+      <div class="detail-panel">
+        <strong id="catalog-market-value"></strong>
+        <span id="catalog-market-date"></span>
+        <a href="https://www.cardmarket.com/en/Pokemon">Cardmarket</a>
+      </div>
+    </section>
+    <p class="catalog-credit">一部のカードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
+<script src="../../market.js?v=catalog-price-1"></script>
+<script src="cardcorpus.js?v=4"></script>
+<script>
+(function(){
+  "use strict";
+  var id = new URLSearchParams(location.search).get("id");
+  var loading = document.getElementById("loading");
+  var error = document.getElementById("error");
+  var content = document.getElementById("content");
+  var priceSection = document.getElementById("price-section");
+  var priceBox = document.getElementById("price-box");
+  var latestUpdated = document.getElementById("latest-updated");
+
+  document.getElementById("back-link").addEventListener("click", function(e){
+    if(history.length > 1){ e.preventDefault(); history.back(); }
+  });
+
+  function addImage(card){
+    var wrap = document.getElementById("image-wrap");
+    var safe = MARKET.sanitizeImageUrl(card.image_url);
+    var placeholder = document.createElement("div");
+    placeholder.className = "no-img";
+    placeholder.textContent = "NO IMAGE";
+    if(!safe){ wrap.appendChild(placeholder); return; }
+    var img = document.createElement("img");
+    img.className = "card-img";
+    img.alt = card.name || "";
+    img.addEventListener("error", function(){ img.replaceWith(placeholder); }, { once: true });
+    img.src = safe;
+    wrap.appendChild(img);
+  }
+
+  function renderPrices(rows){
+    priceBox.innerHTML = "";
+    if(!rows || !rows.length){ priceSection.style.display = "none"; return; }
+
+    var groups = {};
+    var latest = null;
+    rows.forEach(function(r){
+      (groups[r.source_name] ||= []).push(r);
+      var d = new Date(r.observed_at);
+      if(!latest || d > latest) latest = d;
+    });
+
+    ["カードラッシュ","晴れる屋2","メルカリ"].forEach(function(source){
+      var rs = groups[source];
+      if(!rs || !rs.length) return;
+      var block = document.createElement("div"); block.className = "source-block";
+      var title = document.createElement("div"); title.className = "source-name"; title.textContent = source; block.appendChild(title);
+      ["sell","buy","market"].forEach(function(type){
+        var r = rs.find(function(x){ return x.price_type === type; });
+        if(!r) return;
+        var line = document.createElement("div"); line.className = "price-line";
+        var label = document.createElement("span"); label.className = "price-label";
+        label.textContent = type === "sell" ? "販売価格" : (type === "buy" ? "買取価格" : "相場");
+        var value = document.createElement("span"); value.className = "price-value"; value.textContent = MARKET.formatYen(r.price);
+        line.append(label,value); block.appendChild(line);
+      });
+      priceBox.appendChild(block);
+    });
+
+    priceSection.style.display = priceBox.children.length ? "block" : "none";
+    latestUpdated.textContent = latest ? "最終更新: " + MARKET.formatDateTime(latest.toISOString()) : "";
+  }
+
+  function mercariSearchTerm(card){
+    var name = String((card && card.name) || "").trim();
+    var code = String((card && card.set_code) || "").trim();
+    var setName = String((card && card.set_name) || "").trim();
+    return [name, code || setName].filter(Boolean).join(" ");
+  }
+
+  function setupMercariLink(card){
+    var link = document.getElementById("mercari-link");
+    var term = mercariSearchTerm(card);
+    if(!term) return;
+    link.href = "https://jp.mercari.com/search?keyword=" + encodeURIComponent(term);
+    link.title = term + " でメルカリ検索";
+    link.style.display = "inline-block";
+  }
+
+  function setupShopSearchLinks(card){
+    var name = String(card.name || "").trim();
+    if(!name) return;
+
+    var setCode = String(card.set_code || "").normalize("NFKC").trim();
+    var rawNumber = String(card.card_number || "").normalize("NFKC").trim();
+    // Store titles commonly have a collector number followed by a printed total.
+    var number = rawNumber.match(/^([0-9]{1,5}[A-Za-z]?)(?:\s*\/.*)?$/);
+    var term = [name, setCode, number ? number[1] : ""].filter(Boolean).join(" ");
+    var shopSearches = [
+      ["cardrush-link", "https://www.cardrush-pokemon.jp/product-list?keyword="],
+      ["hareruya2-link", "https://www.hareruya2.com/search?q="],
+      ["hareruya2-buy-link", "https://www.hare2buy.com/product-list?keyword="]
+    ];
+    shopSearches.forEach(function(shop){
+      var link = document.getElementById(shop[0]);
+      link.href = shop[1] + encodeURIComponent(term);
+      link.style.display = "";
+    });
+    setupRushBuyLink(name, setCode, rawNumber);
+  }
+
+  function setupPrintSection(sectionId, label, load, render, emptyMessage){
+    var section = document.getElementById(sectionId);
+    var status = section.querySelector("[role=status]");
+    var grid = section.querySelector("ul");
+    var requested = false;
+
+    function showStatus(message){
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    section.hidden = false;
+    section.addEventListener("toggle", function(){
+      if(!section.open || requested) return;
+      requested = true;
+      showStatus(label + "を読み込み中…");
+      load().then(function(items){
+        grid.replaceChildren(...items.map(render));
+        showStatus(items.length ? "" : emptyMessage);
+      }).catch(function(){
+        requested = false;
+        showStatus(label + "を取得できませんでした。閉じて開き直すと再試行できます。");
+      });
+    });
+  }
+
+  function printImage(url){
+    var placeholder = document.createElement("span");
+    placeholder.className = "counterpart-image-placeholder";
+    placeholder.textContent = "画像なし";
+    if(!url) return placeholder;
+    var image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", function(){ image.replaceWith(placeholder); }, {once:true});
+    image.src = url;
+    return image;
+  }
+
+  function setupPrintSections(card){
+    if(!card.name || !card.set_code || !card.card_number) return;
+    var identity = [card.name, card.set_code, card.card_number];
+    var languages = new Intl.DisplayNames(["ja"], {type:"language"});
+
+    function renderVariant(variant){
+      var item = document.createElement("li");
+      var link = document.createElement("a");
+      link.className = "counterpart-card";
+      link.href = variant.catalog === "english" && variant.language === "en"
+        ? CARD_CORPUS.englishCardUrl(variant.setId, variant.id)
+        : variant.url;
+
+      var language = document.createElement("span");
+      language.textContent = languages.of(variant.language);
+      link.append(language);
+      link.append(printImage(variant.image));
+      var name = document.createElement("strong");
+      name.lang = variant.language;
+      name.textContent = variant.name;
+      var number = document.createElement("small");
+      number.textContent = variant.number;
+      var setName = document.createElement("small");
+      setName.lang = variant.language;
+      setName.textContent = variant.setName;
+      link.append(name, number, setName);
+      item.append(link);
+      return item;
+    }
+
+    function renderFinish(variant){
+      var item = document.createElement("li");
+      var frame = document.createElement(variant.image ? "a" : "div");
+      frame.className = "counterpart-card";
+      if(variant.image){
+        frame.href = variant.image;
+        frame.target = "_blank";
+        frame.rel = "noopener noreferrer";
+      }
+      var name = document.createElement("strong");
+      name.textContent = variant.name;
+      frame.append(printImage(variant.image), name);
+      item.append(frame);
+      return item;
+    }
+
+    setupPrintSection("card-counterparts", "他言語版", function(){
+      return CARD_CORPUS.getCounterparts(...identity);
+    }, renderVariant, "対応する他言語版の情報はまだありません。");
+    setupPrintSection("card-variants", "加工・仕様違い", function(){
+      return CARD_CORPUS.getJapaneseVariants(...identity);
+    }, renderFinish, "この型番で比較できる加工・仕様違いの情報はまだありません。");
+  }
+
+  function setupRushBuyLink(name, setCode, rawNumber){
+    var buyLink = document.getElementById("cardrush-buy-link");
+    var buyURL = new URL(buyLink.href);
+    buyURL.searchParams.set("name", name);
+    function setBuyNumber(number){
+      if(number) buyURL.searchParams.set("model_number", number);
+      buyLink.href = buyURL.href;
+    }
+    setBuyNumber(rawNumber);
+
+    if(!setCode || !/^[0-9]{1,5}[A-Za-z]?$/.test(rawNumber)) return;
+    var lookup;
+    var numberReady = false;
+    function resolveNumber(){
+      if(!lookup){
+        lookup = CARD_CORPUS.findJapanesePrint(name, setCode, rawNumber).then(function(match){
+          var printed = match?.card.number?.printed;
+          if(printed) setBuyNumber(printed);
+        }).catch(function(){ /* The buyback link can still use the catalog number. */ })
+          .finally(function(){ numberReady = true; });
+      }
+      return lookup;
+    }
+    buyLink.addEventListener("pointerenter", resolveNumber, {once:true});
+    buyLink.addEventListener("focus", resolveNumber, {once:true});
+    buyLink.addEventListener("click", function(event){
+      if(numberReady || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Create the tab during the click so the print lookup cannot block the popup.
+      var target = window.open("", "_blank");
+      if(target) target.opener = null;
+      resolveNumber().then(function(){
+        if(target && !target.closed) target.location.replace(buyLink.href);
+        else if(!target) location.assign(buyLink.href);
+      });
+    });
+  }
+
+  function asArray(value){
+    if(Array.isArray(value)) return value;
+    if(value == null || value === "") return [];
+    if(typeof value === "string"){
+      try{
+        var parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      }catch(_e){
+        return [];
+      }
+    }
+    return [];
+  }
+
+  function typeJa(value){
+    var map = {
+      Grass:"草", Fire:"炎", Water:"水", Lightning:"雷",
+      Psychic:"超", Fighting:"闘", Darkness:"悪",
+      Dark:"悪", Metal:"鋼", Steel:"鋼",
+      Colorless:"無色", Dragon:"ドラゴン", Fairy:"フェアリー"
+    };
+    return map[String(value || "")] || String(value || "");
+  }
+
+  function typeListJa(value){
+    if(Array.isArray(value)) return value.map(typeJa).filter(Boolean).join("・");
+    return typeJa(value);
+  }
+
+  function damageText(value){
+    if(value == null || value === "") return "";
+    if(typeof value === "object"){
+      var amount = value.amount == null ? "" : String(value.amount);
+      var suffix = value.suffix == null ? "" : String(value.suffix);
+      return amount + suffix;
+    }
+    return String(value);
+  }
+
+  function appendSummaryRow(label, value){
+    if(value == null || String(value).trim() === "") return false;
+    var row = document.createElement("div");
+    row.className = "meta-row";
+    var l = document.createElement("span");
+    l.className = "meta-label";
+    l.textContent = label;
+    var v = document.createElement("span");
+    v.textContent = String(value);
+    row.append(l, v);
+    document.getElementById("card-detail-summary").appendChild(row);
+    return true;
+  }
+
+  function hasValue(value){
+    if(value == null) return false;
+    if(Array.isArray(value)) return value.length > 0;
+    if(typeof value === "string") return value.trim() !== "";
+    return true;
+  }
+
+  function showTextBlock(blockId, valueId, value){
+    var block = document.getElementById(blockId);
+    var target = document.getElementById(valueId);
+    if(!hasValue(value)){ block.style.display = "none"; target.textContent = ""; return false; }
+    target.textContent = String(value);
+    block.style.display = "block";
+    return true;
+  }
+
+  function categoryJa(value){
+    var map = {
+      Pokemon:"ポケモン",
+      Pokémon:"ポケモン",
+      Trainer:"トレーナー",
+      Energy:"エネルギー"
+    };
+    return map[String(value || "")] || String(value || "");
+  }
+
+  function stageJa(value){
+    var map = {
+      Basic:"たね",
+      Stage1:"1進化",
+      Stage2:"2進化"
+    };
+    return map[String(value || "")] || String(value || "");
+  }
+
+  function renderCardDetails(card){
+    var section = document.getElementById("card-detail-section");
+    var summary = document.getElementById("card-detail-summary");
+    var abilitiesWrap = document.getElementById("card-abilities");
+    var attacksWrap = document.getElementById("card-attacks");
+    var battleWrap = document.getElementById("card-battle");
+
+    summary.innerHTML = "";
+    abilitiesWrap.innerHTML = "";
+    attacksWrap.innerHTML = "";
+    battleWrap.innerHTML = "";
+
+    var hasAny = false;
+
+    // RPCから返るカード情報は、値があるものだけ表示する。
+    hasAny = appendSummaryRow("カテゴリ", categoryJa(card.category)) || hasAny;
+    hasAny = appendSummaryRow("種類", card.trainer_type) || hasAny;
+    hasAny = appendSummaryRow("進化段階", stageJa(card.stage)) || hasAny;
+    hasAny = appendSummaryRow("HP", card.hp) || hasAny;
+
+    var types = asArray(card.types);
+    if(types.length) hasAny = appendSummaryRow("タイプ", types.map(typeJa).join("・")) || hasAny;
+
+    hasAny = appendSummaryRow("レギュレーション", card.regulation_mark) || hasAny;
+    hasAny = appendSummaryRow("図鑑番号", card.pokedex_number) || hasAny;
+
+    var dex = asArray(card.dex_ids);
+    if(dex.length) hasAny = appendSummaryRow("図鑑ID", dex.join(", ")) || hasAny;
+
+
+    hasAny = showTextBlock("card-effect-block", "card-effect", card.effect_ja) || hasAny;
+    hasAny = showTextBlock("card-description-block", "card-description", card.description_ja) || hasAny;
+
+    // 特性: {name,effect} / {nameJa,effectJa} の両形式に対応
+    var abilities = asArray(card.abilities);
+    abilities.forEach(function(a){
+      if(!a || typeof a !== "object") return;
+      var name = String(a.nameJa || a.name || "").trim();
+      var effect = String(a.effectJa || a.effect || "").trim();
+      if(!name && !effect) return;
+
+      var box = document.createElement("div");
+      box.className = "ability-box";
+      if(name){
+        var n = document.createElement("div");
+        n.className = "ability-name";
+        n.textContent = name;
+        box.appendChild(n);
+      }
+      if(effect){
+        var e = document.createElement("div");
+        e.className = "ability-effect";
+        e.textContent = effect;
+        box.appendChild(e);
+      }
+      abilitiesWrap.appendChild(box);
+    });
+    if(abilitiesWrap.children.length){
+      document.getElementById("card-abilities-block").style.display = "block";
+      hasAny = true;
+    }else{
+      document.getElementById("card-abilities-block").style.display = "none";
+    }
+
+    // ワザ: name/nameJa, effect/effectJa, damage number/object の混在に対応
+    var attacks = asArray(card.attacks);
+    attacks.forEach(function(a){
+      if(!a || typeof a !== "object") return;
+      var name = String(a.nameJa || a.name || "").trim();
+      var effect = String(a.effectJa || a.effect || "").trim();
+      var damage = damageText(a.damage);
+      var cost = asArray(a.cost).map(typeJa).join("・");
+      if(!name && !effect && !damage && !cost) return;
+
+      var box = document.createElement("div");
+      box.className = "attack-box";
+      var head = document.createElement("div");
+      head.className = "attack-head";
+      var main = document.createElement("div");
+      main.className = "attack-main";
+
+      if(cost){
+        var c = document.createElement("div");
+        c.className = "attack-cost";
+        c.textContent = "必要エネルギー：" + cost;
+        main.appendChild(c);
+      }
+      if(name){
+        var n = document.createElement("div");
+        n.className = "attack-name";
+        n.textContent = name;
+        main.appendChild(n);
+      }
+      head.appendChild(main);
+
+      if(damage){
+        var d = document.createElement("div");
+        d.className = "attack-damage";
+        d.textContent = damage;
+        head.appendChild(d);
+      }
+      box.appendChild(head);
+
+      if(effect){
+        var e = document.createElement("div");
+        e.className = "attack-effect";
+        e.textContent = effect;
+        box.appendChild(e);
+      }
+      attacksWrap.appendChild(box);
+    });
+    if(attacksWrap.children.length){
+      document.getElementById("card-attacks-block").style.display = "block";
+      hasAny = true;
+    }else{
+      document.getElementById("card-attacks-block").style.display = "none";
+    }
+
+    function addBattleChip(label, text){
+      if(!text) return;
+      var chip = document.createElement("div");
+      chip.className = "detail-chip";
+      chip.textContent = label + "：" + text;
+      battleWrap.appendChild(chip);
+    }
+
+    asArray(card.weaknesses).forEach(function(w){
+      if(!w || typeof w !== "object") return;
+      var t = typeListJa(w.type);
+      var v = w.value == null ? "" : String(w.value);
+      if(t || v) addBattleChip("弱点", [t, v].filter(Boolean).join(" "));
+    });
+
+    asArray(card.resistances).forEach(function(r){
+      if(!r || typeof r !== "object") return;
+      var t = typeListJa(r.type);
+      var v = r.value == null ? "" : String(r.value);
+      if(t || v) addBattleChip("抵抗力", [t, v].filter(Boolean).join(" "));
+    });
+
+    // DB/RPCに存在する場合だけ自動表示。命名差も吸収する。
+    var retreat = card.retreat_cost != null ? card.retreat_cost :
+                  (card.retreatCost != null ? card.retreatCost :
+                  (card.retreat != null ? card.retreat : null));
+    if(Array.isArray(retreat)) retreat = retreat.map(typeJa).join("・");
+    if(retreat != null && String(retreat).trim() !== ""){
+      addBattleChip("にげる", String(retreat));
+    }
+
+    if(battleWrap.children.length){
+      document.getElementById("card-battle-block").style.display = "block";
+      hasAny = true;
+    }else{
+      document.getElementById("card-battle-block").style.display = "none";
+    }
+
+    section.style.display = hasAny ? "block" : "none";
+  }
+
+  if(!id){ loading.style.display="none"; error.style.display="block"; return; }
+
+  Promise.all([MARKET.getCard(id), MARKET.getCardMarketPrices(id)]).then(function(result){
+    var card = result[0], prices = result[1];
+    if(!card) throw new Error("card not found");
+    document.title = (card.name || "カード詳細") + "｜りょていのサイト";
+    document.getElementById("card-name").textContent = card.name || "";
+    document.getElementById("card-number").textContent = card.card_number || "";
+    document.getElementById("card-rarity").textContent = card.rarity || "ー";
+    var setName = document.getElementById("card-set");
+    setName.textContent = card.set_name || "";
+    var expansionMark = String((card && card.set_code) || "").trim();
+    document.getElementById("m7-official-link").hidden = expansionMark.toUpperCase() !== "M7";
+    if(expansionMark && card.set_name){
+      var setLink = document.createElement("a");
+      setLink.href = expansionMark.toUpperCase() === "M7" ? "pack-m7.html"
+        : "pack.html?" + new URLSearchParams({set: expansionMark});
+      setLink.textContent = card.set_name;
+      setName.replaceChildren(setLink);
+    }
+    if(expansionMark){
+      document.getElementById("card-expansion-mark").textContent = expansionMark;
+      document.getElementById("card-expansion-row").style.display = "";
+    }
+    var illustrator = card.illustrator ? String(card.illustrator).trim() : "";
+    if(illustrator){
+      document.getElementById("card-illustrator").textContent = illustrator;
+      document.getElementById("card-illustrator-row").style.display = "";
+    }
+    renderCardDetails(card);
+    if(MARKET.getCardCatalogMarketPrice) MARKET.getCardCatalogMarketPrice(id).then(function(quote){
+      if(!quote) return;
+      document.getElementById("catalog-market-value").textContent =
+        new Intl.NumberFormat("ja-JP", {style:"currency", currency:"EUR"}).format(quote.price_eur);
+      document.getElementById("catalog-market-date").textContent = quote.observed_date;
+      document.getElementById("catalog-market-price").hidden = false;
+    }).catch(function(){ /* The primary card details remain available. */ });
+    document.getElementById("deck-add-link").href = "deck.html?" + new URLSearchParams({add:id});
+    setupMercariLink(card);
+    setupShopSearchLinks(card);
+    setupPrintSections(card);
+    addImage(card); renderPrices(prices);
+    loading.style.display="none"; content.style.display="block";
+  }).catch(function(err){
+    console.error(err); loading.style.display="none"; error.style.display="block";
+  });
+})();
+</script>
+</body>
+</html>

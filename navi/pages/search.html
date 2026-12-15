@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ja" data-navi-page="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カード図鑑 - りょていのサイト</title>
+<meta name="description" content="ポケモンカードをカード名やパックから一覧で探せます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co; frame-src 'none';">
+
+<link rel="icon" type="image/jpg" href="ryotei.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --font-pixel-en: 'Press Start 2P', monospace;
+    --font-pixel-jp: 'DotGothic16', sans-serif;
+    --bg-outer-1: #7b7bd6;
+    --bg-outer-2: #4a4a9c;
+    --window-bg: #f8f3e2;
+    --window-border-outer: #2a2a4a;
+    --window-border-inner: #ffffff;
+    --text-color: #24243c;
+    --text-sub: #55557a;
+    --accent: #3d7fd4;
+    --accent-2: #e0663f;
+    --menu-hover: #d8ecff;
+    --shadow-color: rgba(0,0,0,.35);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: var(--font-pixel-jp);
+    color: var(--text-color);
+    background: linear-gradient(160deg, var(--bg-outer-1), var(--bg-outer-2));
+    min-height: 100vh;
+  }
+  a{ color: var(--accent); }
+  button{ font-family: inherit; cursor:pointer; }
+
+  .pixel-window{
+    background: var(--window-bg);
+    border: 4px solid var(--window-border-outer);
+    box-shadow: inset 0 0 0 3px var(--window-border-inner), 6px 6px 0 var(--shadow-color);
+    padding: 16px 18px;
+  }
+
+  #page-wrap{ max-width: 720px; margin: 0 auto; padding: 12px 12px 40px; }
+
+  #top-bar{
+    position: sticky; top: 0; z-index: 50;
+    padding: 10px 0 8px;
+    background: linear-gradient(160deg, var(--bg-outer-1), var(--bg-outer-2));
+  }
+  #top-bar .back-link{
+    display:inline-block; margin-bottom:8px;
+    font-size: 12px; color:#fff; text-decoration:none;
+    text-shadow: 2px 2px 0 var(--window-border-outer);
+  }
+  .top-nav-links{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    margin-bottom:8px;
+  }
+  .top-nav-links .back-link{ margin-bottom:0; }
+  .price-link{
+    display:inline-block; font-size:12px; color:#fff; text-decoration:none;
+    text-shadow:2px 2px 0 var(--window-border-outer);
+  }
+  .top-nav-links{flex-wrap:wrap;gap:4px 12px}
+  .top-nav-links a:hover{ text-decoration:underline; }
+  #brand{
+    font-family: var(--font-pixel-en);
+    font-size: 13px; color:#fff;
+    text-shadow: 2px 2px 0 var(--window-border-outer);
+    margin: 0 0 10px;
+  }
+
+  #search-form{ display:flex; gap:6px; flex-wrap:wrap; align-items:flex-end; }
+  .search-control{ display:flex; flex-direction:column; gap:4px; min-width:150px; }
+  .search-control > span{ font-size:11px; color:var(--text-sub); }
+  #search-mode, #series-select, #pack-select{
+    padding:10px; font-family:inherit; font-size:13px;
+    border:3px solid var(--window-border-outer);
+    box-shadow:inset 0 0 0 2px var(--window-border-inner);
+    background:var(--window-bg); color:var(--text-color);
+  }
+  #series-select, #pack-select{ min-width:220px; }
+  #name-search-wrap{ flex:0 1 300px; }
+  #pack-search-wrap{ display:none; gap:6px; flex-wrap:wrap; flex:1 1 420px; }
+  #pack-search-wrap.open{ display:flex; }
+  #name-search-wrap.hidden{ display:none; }
+  @media(max-width:680px){
+    .search-control, #series-select, #pack-select{ width:100%; min-width:0; }
+    #pack-search-wrap{ width:100%; }
+  }
+  #search-input{
+    width: 300px;
+    max-width: 100%;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    flex: 0 0 44px;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 3px solid var(--window-border-outer);
+    box-shadow: inset 0 0 0 2px var(--window-border-inner);
+    background: var(--window-bg);
+    color: var(--text-color);
+  }
+  #search-btn{
+    padding: 10px 16px;
+    font-size: 13px;
+    background: var(--accent);
+    color:#fff;
+    border: 3px solid var(--window-border-outer);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    min-height: 44px;
+  }
+  #search-btn:active{ transform: translate(2px,2px); box-shadow:none; }
+
+  #filter-toggle{
+    margin-top: 8px;
+    font-size: 12px;
+    background: transparent;
+    color: #fff;
+    border: none;
+    text-decoration: underline;
+    padding: 6px 2px;
+    min-height: 44px;
+  }
+  #filter-panel{
+    display:none;
+    margin-top: 6px;
+    padding: 10px;
+    background: rgba(255,255,255,.12);
+    border: 2px dashed rgba(255,255,255,.5);
+  }
+  #filter-panel.open{ display:flex; gap:8px; flex-wrap:wrap; }
+  #filter-panel select{
+    flex: 1 1 140px;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    border: 2px solid var(--window-border-outer);
+  }
+
+  #status-line{
+    margin: 10px 0 4px;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 1px 1px 0 var(--window-border-outer);
+    min-height: 18px;
+  }
+
+  #results{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (min-width: 560px){
+    #results{ grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .card-tile{
+    display:block;
+    text-decoration:none;
+    color: var(--text-color);
+    background: var(--window-bg);
+    border: 3px solid var(--window-border-outer);
+    box-shadow: inset 0 0 0 2px var(--window-border-inner), 3px 3px 0 var(--shadow-color);
+    padding: 8px;
+    min-height: 44px;
+  }
+  .card-tile:active{ transform: translate(1px,1px); }
+  .card-thumb{
+    width: 100%; aspect-ratio: 3 / 4; object-fit: cover;
+    background: #ddd;
+    border: 2px solid var(--window-border-outer);
+    display:block;
+    margin-bottom: 6px;
+  }
+  .card-thumb.cardcorpus-thumb{object-fit:contain}
+  .card-thumb.placeholder{
+    display:flex; align-items:center; justify-content:center;
+    font-size: 10px; color: var(--text-sub);
+  }
+  .card-name{ font-size: 12.5px; line-height:1.4; margin-bottom:4px; word-break: break-word; }
+  .card-meta{ font-size: 10.5px; color: var(--text-sub); margin-bottom: 2px; }
+  .card-rarity{ font-size: 13px; color: var(--accent-2); font-weight:bold; }
+
+  #pager{
+    display:flex; justify-content: space-between; align-items:center;
+    gap: 8px; margin-top: 16px;
+  }
+  #pager button{
+    padding: 10px 14px; font-size: 12px; min-height:44px;
+    background: var(--window-bg); border: 3px solid var(--window-border-outer);
+    box-shadow: inset 0 0 0 2px var(--window-border-inner);
+  }
+  #pager button:disabled{ opacity:.45; }
+  #pager span{ font-size: 12px; color:#fff; text-shadow: 1px 1px 0 var(--window-border-outer); }
+
+  #empty-state, #error-state{
+    margin-top: 20px; padding: 20px; text-align:center;
+    background: var(--window-bg); border: 3px solid var(--window-border-outer);
+    box-shadow: inset 0 0 0 2px var(--window-border-inner);
+    font-size: 13px; display:none;
+  }
+  #retry-btn{
+    margin-top: 10px; padding: 10px 16px; font-size: 12px; min-height: 44px;
+    background: var(--accent); color:#fff;
+    border: 3px solid var(--window-border-outer);
+    box-shadow: 3px 3px 0 var(--shadow-color);
+  }
+  #retry-btn:active{ transform: translate(2px,2px); box-shadow:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+
+  .publisher-guide{margin:14px 0;padding:12px 14px;border:3px solid var(--window-border-outer);box-shadow:inset 0 0 0 2px var(--window-border-inner);background:var(--window-bg);line-height:1.75}
+  .publisher-guide h2{margin:0 0 8px;font-size:15px}
+  .publisher-guide p{margin:5px 0;font-size:12px}
+  .review-footer{margin:22px 0 4px;padding-top:12px;border-top:2px solid rgba(42,42,74,.45);display:flex;gap:12px;flex-wrap:wrap;font-size:11px}
+
+  #search-panel{display:block;}
+  #search-panel.closed{display:none;}
+  #search-panel-toggle{
+    margin:0 0 8px;
+    padding:7px 12px;
+    font-family:inherit;
+    font-size:11px;
+    color:#fff;
+    background:rgba(255,255,255,.10);
+    border:2px solid rgba(255,255,255,.65);
+    box-shadow:2px 2px 0 var(--shadow-color);
+    min-height:36px;
+  }
+  #search-panel-toggle:active{transform:translate(1px,1px);box-shadow:none;}
+
+  #illustrator-search-wrap{display:none;gap:8px;flex-wrap:wrap;width:100%}
+  #illustrator-search-wrap.open{display:flex}
+  #illustrator-search-wrap .search-control{flex:1 1 210px}
+  #illustrator-filter,#illustrator-select{
+    width:100%;min-height:44px;padding:8px 10px;font-size:13px;font-family:inherit;
+    border:3px solid var(--window-border-outer);
+    box-shadow:inset 0 0 0 2px var(--window-border-inner);
+    background:var(--window-bg);color:var(--text-color)
+  }
+  .illustrator-control{flex-basis:100%!important}
+  .illustrator-letters{display:flex;gap:4px;flex-wrap:wrap}
+  .illustrator-letter{
+    min-width:34px;min-height:34px;padding:5px 7px;font-family:inherit;font-size:11px;
+    border:2px solid var(--window-border-outer);background:var(--window-bg);color:var(--text-color)
+  }
+  .illustrator-letter.active{background:var(--accent);color:#fff}
+
+
+  /* ===== 複数タグ検索 ===== */
+  .tag-filter-block{flex:1 1 100%;padding:8px;border:2px dashed rgba(255,255,255,.55)}
+  .tag-filter-title{display:block;font-size:11px;color:#fff;margin-bottom:6px}
+  .tag-filter-list{display:flex;gap:6px;flex-wrap:wrap}
+  .tag-filter-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:var(--window-bg);border:2px solid var(--window-border-outer);font-size:11px;color:var(--text-color);cursor:pointer}
+  .tag-filter-chip input{width:auto;margin:0}
+  .tag-filter-mode{margin-top:7px;display:flex;gap:7px;align-items:center;color:#fff;font-size:11px}
+  .tag-filter-mode select{flex:0 1 260px!important}
+  .result-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+  .result-tag{display:inline-block;padding:2px 5px;border:1px solid var(--accent);font-size:9.5px;color:var(--accent);background:#fff}
+
+</style>
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<script src="../js/navi-page.js?v=15"></script>
+</head>
+<body>
+
+<div id="page-wrap">
+  <div id="top-bar">
+    <div class="top-nav-links">
+      <a class="back-link" href="../" data-navi-top>← トップへもどる</a>
+      <a class="price-link" href="pack.html">パック図鑑</a>
+      <a class="price-link" href="deck.html">デッキ作成</a>
+      <a class="price-link" href="overseas.html">海外版カード一覧</a>
+      <a class="price-link" href="price.html">PRICE →</a>
+    </div>
+    <h1 id="brand">🎴 CARD SEARCH</h1>
+    <button id="search-panel-toggle" type="button" aria-expanded="true" aria-controls="search-panel">検索を閉じる ▲</button>
+    <div id="search-panel">
+
+    <form id="search-form">
+      <label class="search-control">
+        <span>検索方法</span>
+        <select id="search-mode">
+          <option value="card">カード名で検索</option>
+          <option value="series">シリーズから検索</option>
+          <option value="pack">パックから検索</option>
+          <option value="illustrator">イラストレーターから検索</option>
+          <option value="tag">タグから検索</option>
+        </select>
+      </label>
+
+      <label class="search-control" id="name-search-wrap">
+        <span>カード名</span>
+        <input id="search-input" type="search" placeholder="例: ピカチュウ" autocomplete="off">
+      </label>
+
+
+      <div id="illustrator-search-wrap">
+        <div class="search-control illustrator-control">
+          <span>頭文字 A-Z</span>
+          <div id="illustrator-letters" class="illustrator-letters" aria-label="イラストレーター頭文字"></div>
+        </div>
+        <label class="search-control">
+          <span>イラストレーター名を絞り込み</span>
+          <input id="illustrator-filter" type="search" placeholder="例: Komiya" autocomplete="off">
+        </label>
+        <label class="search-control">
+          <span>イラストレーター</span>
+          <select id="illustrator-select"><option value="">選択してください</option></select>
+        </label>
+      </div>
+
+      <div id="tag-search-wrap" style="display:none;flex:1 1 420px;">
+        <div class="search-control" style="flex:1 1 100%;">
+          <span>カードタグ（複数選択可）</span>
+          <div id="search-card-tags" class="tag-filter-list"></div>
+          <div class="tag-filter-mode">
+            <span>複数選択：</span>
+            <select id="search-tag-mode">
+              <option value="all">選んだタグをすべて含む</option>
+              <option value="any">選んだタグのどれかを含む</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="series-search-wrap">
+        <label class="search-control">
+          <span>シリーズ</span>
+          <select id="series-select"><option value="">全シリーズ</option></select>
+        </label>
+      </div>
+
+      <div id="pack-search-wrap">
+        <label class="search-control">
+          <span>パック名</span>
+          <select id="pack-select"><option value="">パックを選択</option></select>
+        </label>
+      </div>
+
+      <label class="filter-block">
+        <span>表示件数</span>
+        <select id="page-size">
+          <option value="20">20件</option>
+          <option value="50">50件</option>
+          <option value="100">100件</option>
+        </select>
+      </label>
+      <label class="filter-block">
+        <span>並び順</span>
+        <select id="sort-order">
+          <option value="default">標準</option>
+          <option value="name_asc">五十音順 あ→ん</option>
+          <option value="name_desc">五十音順 ん→あ</option>
+          <option value="number_asc">カード番号 小→大</option>
+          <option value="number_desc">カード番号 大→小</option>
+          <option value="oldest">古い順</option>
+          <option value="newest">新しい順</option>
+        </select>
+      </label>
+<button id="search-btn" type="submit">けんさく</button>
+    </form>
+    <button id="filter-toggle" type="button" aria-expanded="false">絞り込み ▾</button>
+    <div id="filter-panel">
+      <select id="filter-set">
+        <option value="">パック（すべて）</option>
+      </select>
+      <select id="filter-rarity">
+        <option value="">レアリティ（すべて）</option>
+        <option value="__NULL__">未設定</option>
+        <option value="ー">ー</option>
+        <option value="C">C</option>
+        <option value="U">U</option>
+        <option value="R">R</option>
+        <option value="RR">RR</option>
+        <option value="RRR">RRR</option>
+        <option value="AR">AR</option>
+        <option value="SR">SR</option>
+        <option value="SAR">SAR</option>
+        <option value="UR">UR</option>
+        <option value="HR">HR</option>
+        <option value="PROMO">PROMO</option>
+        <option value="CHR">CHR</option>
+        <option value="CSR">CSR</option>
+        <option value="S">S</option>
+        <option value="SSR">SSR</option>
+        <option value="ACE">ACE</option>
+        <option value="K">K</option>
+        <option value="MUR">MUR</option>
+        <option value="BWR">BWR</option>
+        <option value="旧裏R">旧裏R</option>
+      </select>
+      <div class="tag-filter-block">
+        <span class="tag-filter-title">カードタグ（複数選択可）</span>
+        <div id="filter-card-tags" class="tag-filter-list"></div>
+        <div class="tag-filter-mode">
+          <span>複数選択：</span>
+          <select id="filter-tag-mode">
+            <option value="all">選んだタグをすべて含む</option>
+            <option value="any">選んだタグのどれかを含む</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="status-line"></div>
+    </div>
+  </div>
+
+
+<section id="publisher-guide" class="publisher-guide" aria-labelledby="publisher-guide-title">
+  <h2 id="publisher-guide-title">カード図鑑について</h2>
+  <p>当サイトで整理・確認したポケモンカードのデータを、カード名・シリーズ・収録パック・レアリティから探せるカード図鑑です。ページを開いた時点ではカード一覧を表示し、条件を指定すると該当カードへ絞り込めます。</p>
+  <p>同じカード名でも、収録パックやカード番号が異なる再録カードは別カードとして掲載しています。画像・カード番号・レアリティ・収録情報は、確認しながらデータベースを更新しています。</p>
+</section>
+
+<div id="results" aria-live="polite"></div>
+
+  <div id="empty-state">該当するカードが見つかりませんでした。検索語を変えてお試しください。</div>
+  <div id="error-state">
+    通信エラーが発生しました。時間をおいてもう一度お試しください。<br>
+    <button id="retry-btn" type="button">もう一度試す</button>
+  </div>
+
+  <div id="pager">
+    <button id="prev-btn" type="button">◀ まえ</button>
+    <span id="page-info"></span>
+    <button id="next-btn" type="button">つぎ ▶</button>
+  </div>
+</div>
+
+
+<footer class="review-footer">
+  <a href="about.html">このサイトについて</a>
+  <a href="privacy.html">プライバシー</a>
+  <a href="terms.html">免責事項</a>
+  <a href="contact.html">お問い合わせ</a>
+  <span>一部のカードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、項目・表記を調整）</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
+<script src="../../market.js"></script>
+<script>
+(function(){
+  "use strict";
+
+    var state = MARKET.loadSearchState() || { query: "", rarity: "", setId: "", offset: 0, limit: 20, sort: "default", mode: "card", seriesName: "" };
+  state.limit = Number(state.limit) || 20;
+  state.sort = state.sort || "default";
+  state.mode = ["card","series","pack","illustrator","tag"].indexOf(state.mode) !== -1 ? state.mode : "card";
+  state.illustrator = state.illustrator || "";
+  state.illustratorLetter = state.illustratorLetter || "";
+  state.seriesName = state.seriesName || "";
+  state.tagNames = Array.isArray(state.tagNames) ? state.tagNames : (state.cardSeriesTag ? [state.cardSeriesTag] : []);
+  state.tagMode = state.tagMode === "any" ? "any" : "all";
+  delete state.cardSeriesTag;
+  var allCardSets = [];
+  var allIllustrators = [];
+  var isInitialLoad = true;
+  var searchSeq = 0; // 古いレスポンスが後から届いても画面を上書きしないための連番
+
+  var els = {
+    form: document.getElementById("search-form"),
+    input: document.getElementById("search-input"),
+    mode: document.getElementById("search-mode"),
+    nameSearchWrap: document.getElementById("name-search-wrap"),
+    seriesSearchWrap: document.getElementById("series-search-wrap"),
+    series: document.getElementById("series-select"),
+    packSearchWrap: document.getElementById("pack-search-wrap"),
+    pack: document.getElementById("pack-select"),
+    illustratorWrap: document.getElementById("illustrator-search-wrap"),
+    illustratorLetters: document.getElementById("illustrator-letters"),
+    illustratorFilter: document.getElementById("illustrator-filter"),
+    illustrator: document.getElementById("illustrator-select"),
+    tagSearchWrap: document.getElementById("tag-search-wrap"),
+    searchCardTags: document.getElementById("search-card-tags"),
+    searchTagMode: document.getElementById("search-tag-mode"),
+    filterToggle: document.getElementById("filter-toggle"),
+    filterPanel: document.getElementById("filter-panel"),
+    rarity: document.getElementById("filter-rarity"),
+    cardTags: document.getElementById("filter-card-tags"),
+    tagMode: document.getElementById("filter-tag-mode"),
+    set: document.getElementById("filter-set"),
+    status: document.getElementById("status-line"),
+    results: document.getElementById("results"),
+    empty: document.getElementById("empty-state"),
+    error: document.getElementById("error-state"),
+    retry: document.getElementById("retry-btn"),
+    searchBtn: document.getElementById("search-btn"),
+    prev: document.getElementById("prev-btn"),
+    next: document.getElementById("next-btn"),
+    pageInfo: document.getElementById("page-info"),
+    pageSize: document.getElementById("page-size"),
+    sortOrder: document.getElementById("sort-order"),
+    searchPanel: document.getElementById("search-panel"),
+    searchPanelToggle: document.getElementById("search-panel-toggle")
+  };
+
+
+  // パックをシリーズ別にまとめてプルダウン表示する。
+  // APIがcodeを返す場合はcodeを優先し、返さない場合はnameから判定する。
+  function getSetGroup(s){
+    var explicit = String((s && s.series_name) || "").trim();
+    if(explicit) return explicit;
+    var code = String((s && s.code) || "").trim().toUpperCase();
+    var name = String((s && s.name) || "").trim();
+    var key = code || name.toUpperCase();
+
+    if(/プロモ/.test(name) || /^(SV-P|S-P|SMP|XYP|BWP|DPP|SM-P|XY-P|BW-P|ADV-P)$/.test(code)) return "プロモ";
+    if(/^SV/.test(key)) return "SVシリーズ";
+    if(/^SM/.test(key)) return "SMシリーズ";
+    if(/^XY/.test(key)) return "XYシリーズ";
+    if(/^BW/.test(key)) return "BWシリーズ";
+    if(/^(L1|L2|L3|LL$|LP$|BK$|BR$|EL$|EM$)/.test(key)) return "LEGEND";
+    if(/^(DPT|DP)/.test(key)) return "DP・DPtシリーズ";
+    if(/^(ADV|PCG)/.test(key)) return "ADV・PCGシリーズ";
+    if(/^(PMCG|NEO|E\b|WEB\b|VS\b)/.test(key)) return "旧裏・e・VS";
+    if(/^S(?:\d|[A-Z-])/.test(key)) return "ソード・シールド";
+    return "その他";
+  }
+
+  function setOptionLabel(s){
+    var code = String((s && s.code) || "").trim();
+    var name = String((s && s.name) || "").trim();
+    return code && name && name.indexOf(code) !== 0 ? code + "  " + name : (name || code);
+  }
+
+  function appendGroupedSetOptions(select, sets){
+    var groups={};
+    var order={};
+    (sets||[]).forEach(function(s){
+      var label=String(s.series_name||"その他").trim()||"その他";
+      if(!groups[label]) groups[label]=[];
+      groups[label].push(s);
+      order[label]=Math.min(order[label] == null ? 9999 : order[label], Number(s.series_order||500));
+    });
+    Object.keys(groups).sort(function(a,b){
+      return (order[a]-order[b]) || a.localeCompare(b,"ja");
+    }).forEach(function(label){
+      var rows=groups[label];
+      // 旧裏・e・VS は発売日順。今回追加した拡張シートも正しい年代位置へ入る。
+      if(label === "旧裏・e・VS"){
+        rows.sort(function(a,b){
+          var ad=String(a.release_date || "9999-12-31");
+          var bd=String(b.release_date || "9999-12-31");
+          return ad.localeCompare(bd) || setOptionLabel(a).localeCompare(setOptionLabel(b),"ja",{numeric:true});
+        });
+      }else{
+        rows.sort(function(a,b){return setOptionLabel(a).localeCompare(setOptionLabel(b),"ja",{numeric:true})});
+      }
+      var group=document.createElement("optgroup"); group.label=label;
+      rows.forEach(function(s){
+        var opt=document.createElement("option"); opt.value=s.id; opt.textContent=setOptionLabel(s); group.appendChild(opt);
+      });
+      select.appendChild(group);
+    });
+  }
+
+  function rebuildPackOptions(seriesName, selectedId){
+    els.pack.innerHTML = '<option value="">パックを選択</option>';
+    var targetSeries = String(seriesName || "").trim();
+    var rows = (allCardSets || []).filter(function(s){
+      if(!targetSeries) return true; // 全シリーズなら全パック
+      var group = String(s.series_name || getSetGroup(s) || "その他").trim() || "その他";
+      return group === targetSeries;
+    });
+    appendGroupedSetOptions(els.pack, rows);
+    els.pack.disabled = false;
+    if(selectedId) els.pack.value = selectedId;
+  }
+
+  function rebuildSeriesOptions(selectedName){
+    els.series.innerHTML = '<option value="">全シリーズ</option>';
+    var map = {};
+    (allCardSets || []).forEach(function(s){
+      var name = String(s.series_name || getSetGroup(s) || "その他").trim() || "その他";
+      var order = Number(s.series_order == null ? 500 : s.series_order);
+      if(!map[name] || order < map[name].order) map[name] = {name:name, order:order};
+    });
+    Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){
+      return (a.order-b.order) || a.name.localeCompare(b.name,"ja");
+    }).forEach(function(row){
+      var opt=document.createElement("option");
+      opt.value=row.name;
+      opt.textContent=row.name;
+      els.series.appendChild(opt);
+    });
+    if(selectedName) els.series.value = selectedName;
+  }
+
+  function illustratorInitial(name){
+    var c = String(name || "").trim().charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(c) ? c : "その他";
+  }
+
+  function rebuildIllustratorOptions(){
+    var letter = state.illustratorLetter || "";
+    var q = String(els.illustratorFilter.value || "").trim().toLowerCase();
+    var current = state.illustrator || "";
+    els.illustrator.innerHTML = '<option value="">選択してください</option>';
+    allIllustrators.filter(function(row){
+      var name = String(row.illustrator || "");
+      if(letter && illustratorInitial(name) !== letter) return false;
+      if(q && name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).forEach(function(row){
+      var opt=document.createElement("option");
+      opt.value=row.illustrator;
+      opt.textContent=row.illustrator + " (" + row.card_count + ")";
+      els.illustrator.appendChild(opt);
+    });
+    if(current) els.illustrator.value=current;
+  }
+
+  function renderIllustratorLetters(){
+    els.illustratorLetters.innerHTML="";
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(["その他"]).forEach(function(letter){
+      var exists=allIllustrators.some(function(r){return illustratorInitial(r.illustrator)===letter;});
+      if(!exists) return;
+      var b=document.createElement("button");
+      b.type="button"; b.className="illustrator-letter";
+      if(state.illustratorLetter===letter) b.classList.add("active");
+      b.textContent=letter;
+      b.addEventListener("click",function(){
+        state.illustratorLetter = state.illustratorLetter===letter ? "" : letter;
+        state.illustrator="";
+        renderIllustratorLetters();
+        rebuildIllustratorOptions();
+      });
+      els.illustratorLetters.appendChild(b);
+    });
+  }
+
+  function rebuildIllustratorSeries(selectedName){
+    els.series.innerHTML='<option value="">全シリーズ</option>';
+    if(!state.illustrator) return;
+    MARKET.listIllustratorSeries(state.illustrator).then(function(rows){
+      (rows||[]).forEach(function(row){
+        var opt=document.createElement("option");
+        opt.value=row.series_name;
+        opt.textContent=row.series_name + " (" + row.card_count + ")";
+        els.series.appendChild(opt);
+      });
+      if(selectedName) els.series.value=selectedName;
+    }).catch(function(err){ console.error(err); });
+  }
+
+  function applySearchMode(){
+    var mode = els.mode.value || "card";
+    els.nameSearchWrap.classList.toggle("hidden", mode !== "card");
+    els.illustratorWrap.classList.toggle("open", mode === "illustrator");
+    els.seriesSearchWrap.style.display = (mode === "card" || mode === "series" || mode === "illustrator") ? "" : "none";
+    els.packSearchWrap.classList.toggle("open", mode === "pack");
+    els.tagSearchWrap.style.display = mode === "tag" ? "flex" : "none";
+    if(mode !== "card") els.input.value = "";
+    if(mode === "illustrator") rebuildIllustratorSeries(state.seriesName || "");
+    else rebuildSeriesOptions(state.seriesName || "");
+  }
+
+  els.input.value = state.query || "";
+  els.illustratorFilter.value = "";
+  els.mode.value = state.mode;
+  els.rarity.value = state.rarity || "";
+  els.tagMode.value = state.tagMode;
+  els.searchTagMode.value = state.tagMode;
+  els.pageSize.value = String(state.limit);
+  els.sortOrder.value = state.sort;
+
+  els.filterToggle.addEventListener("click", function(){
+    var open = els.filterPanel.classList.toggle("open");
+    els.filterToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  function setSearchPanelOpen(open){
+    els.searchPanel.classList.toggle("closed", !open);
+    els.searchPanelToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    els.searchPanelToggle.textContent = open ? "検索を閉じる ▲" : "検索を開く ▼";
+    try{ sessionStorage.setItem("cardSearchPanelOpen", open ? "1" : "0"); }catch(_e){}
+  }
+
+  var savedPanelOpen = null;
+  try{ savedPanelOpen = sessionStorage.getItem("cardSearchPanelOpen"); }catch(_e){}
+  setSearchPanelOpen(savedPanelOpen !== "0");
+
+  els.searchPanelToggle.addEventListener("click", function(){
+    setSearchPanelOpen(els.searchPanel.classList.contains("closed"));
+  });
+
+  // パック一覧を読み込んで選択肢に追加（失敗しても検索自体は使えるようにする）
+  MARKET.listCardIllustrators().then(function(rows){
+    allIllustrators = rows || [];
+    renderIllustratorLetters();
+    rebuildIllustratorOptions();
+  }).catch(function(err){ console.error(err); });
+
+  function selectedTagsFrom(container){
+    if(!container) return [];
+    return Array.prototype.slice.call(container.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(function(cb){ return cb.value; })
+      .filter(Boolean);
+  }
+
+  function selectedSearchTags(){
+    return state.mode === "tag" ? selectedTagsFrom(els.searchCardTags) : selectedTagsFrom(els.cardTags);
+  }
+
+  function renderTagList(container, rows){
+    if(!container) return;
+    var selected = new Set(state.tagNames || []);
+    container.innerHTML = "";
+    (rows || []).forEach(function(row){
+      var name = String((row && row.name) || "").trim();
+      if(!name) return;
+      var label = document.createElement("label");
+      label.className = "tag-filter-chip";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = name;
+      cb.checked = selected.has(name);
+      var span = document.createElement("span");
+      span.textContent = name + (row.card_count != null ? " (" + row.card_count + ")" : "");
+      label.appendChild(cb);
+      label.appendChild(span);
+      container.appendChild(label);
+    });
+    if(!(rows || []).length){
+      var empty = document.createElement("span");
+      empty.className = "tag-filter-title";
+      empty.textContent = "タグはまだ登録されていません";
+      container.appendChild(empty);
+    }
+  }
+
+  function renderSearchTags(rows){
+    renderTagList(els.cardTags, rows);
+    renderTagList(els.searchCardTags, rows);
+  }
+
+  if(MARKET.listCardTags){
+    MARKET.listCardTags().then(function(rows){ renderSearchTags(rows || []); })
+      .catch(function(err){ console.error(err); });
+  }
+
+  MARKET.listCardSets().then(function(sets){
+    allCardSets = sets || [];
+    appendGroupedSetOptions(els.set, allCardSets);
+    els.set.value = state.mode === "card" ? (state.setId || "") : "";
+    rebuildSeriesOptions(state.seriesName || "");
+    rebuildPackOptions(state.seriesName || "", state.mode === "pack" ? state.setId : "");
+    applySearchMode();
+  }).catch(function(err){
+    console.error(err);
+    applySearchMode();
+  });
+
+  els.mode.addEventListener("change", function(){
+    state.mode = ["card","series","pack","illustrator","tag"].indexOf(els.mode.value) !== -1 ? els.mode.value : "card";
+    state.offset = 0;
+
+    // 検索方法を切り替えたら、前の検索方法の入力・選択・結果を持ち越さない。
+    state.query = "";
+    state.setId = "";
+    state.seriesName = "";
+    state.illustrator = "";
+    state.tagNames = [];
+
+    // タグ検索から別の検索方法へ移動した時、画面上のチェックも必ず解除する。
+    Array.prototype.forEach.call(
+      document.querySelectorAll('#search-card-tags input[type="checkbox"], #filter-card-tags input[type="checkbox"]'),
+      function(cb){ cb.checked = false; }
+    );
+
+    els.input.value = "";
+    els.series.value = "";
+    els.pack.value = "";
+    els.illustrator.value = "";
+    els.illustratorFilter.value = "";
+
+    rebuildSeriesOptions("");
+    rebuildPackOptions("", "");
+    rebuildIllustratorOptions();
+
+    els.results.innerHTML = "";
+    els.empty.style.display = "none";
+    els.error.style.display = "none";
+    els.status.textContent = "";
+    els.pageInfo.textContent = "";
+    els.prev.disabled = true;
+    els.next.disabled = true;
+
+    applySearchMode();
+  });
+
+
+  els.illustratorFilter.addEventListener("input", function(){
+    state.illustrator="";
+    rebuildIllustratorOptions();
+  });
+
+  els.illustrator.addEventListener("change", function(){
+    state.illustrator=els.illustrator.value || "";
+    state.seriesName="";
+    rebuildIllustratorSeries("");
+  });
+
+  els.series.addEventListener("change", function(){
+    state.seriesName = els.series.value || "";
+    if((els.mode.value || "card") === "pack"){
+      state.setId = "";
+      rebuildPackOptions(state.seriesName, "");
+    }
+  });
+
+  els.pack.addEventListener("change", function(){
+    state.setId = els.pack.value || "";
+  });
+
+  els.form.addEventListener("submit", function(e){
+    e.preventDefault();
+    state.mode = ["card","series","pack","illustrator","tag"].indexOf(els.mode.value) !== -1 ? els.mode.value : "card";
+    state.query = state.mode === "card" ? els.input.value.trim() : "";
+    state.rarity = els.rarity.value;
+    // 検索方法がタグ以外なら、タグ検索UIの選択状態を検索条件へ混ぜない。
+    state.tagNames = state.mode === "tag" ? selectedTagsFrom(els.searchCardTags) : selectedTagsFrom(els.cardTags);
+    state.tagMode = (state.mode === "tag" ? els.searchTagMode.value : els.tagMode.value) === "any" ? "any" : "all";
+
+    if(state.mode === "tag"){
+      state.query = "";
+      state.setId = "";
+      state.seriesName = "";
+      state.illustrator = "";
+      if(!state.tagNames.length){
+        els.status.textContent = "タグを1つ以上選択してください。";
+        return;
+      }
+    }else if(state.mode === "illustrator"){
+      state.query = "";
+      state.setId = "";
+      state.illustrator = els.illustrator.value || "";
+      state.seriesName = els.series.value || "";
+      if(!state.illustrator){
+        els.status.textContent = "イラストレーターを選択してください。";
+        return;
+      }
+    }else if(state.mode === "pack"){
+      state.illustrator = "";
+      state.seriesName = els.series.value || "";
+      state.setId = els.pack.value || "";
+      if(!state.setId){
+        els.status.textContent = "パックを選択してください。";
+        return;
+      }
+    }else if(state.mode === "series"){
+      state.illustrator = "";
+      state.setId = "";
+      state.seriesName = els.series.value || "";
+    }else{
+      state.illustrator = "";
+      state.setId = els.set.value;
+      state.seriesName = els.series.value || "";
+    }
+
+    state.limit = Number(els.pageSize.value) || 20;
+    state.sort = els.sortOrder.value || "default";
+    state.offset = 0;
+    runSearch();
+  });
+
+  // 表示件数と並び順だけは、選択した瞬間に現在の検索条件へ反映する。
+  // 検索語・レアリティ・パックは従来どおり「けんさく」押下まで反映しない。
+  els.pageSize.addEventListener("change", function(){
+    state.limit = Number(els.pageSize.value) || 20;
+    state.offset = 0;
+    runSearch();
+  });
+
+  els.sortOrder.addEventListener("change", function(){
+    state.sort = els.sortOrder.value || "default";
+    state.offset = 0;
+    runSearch();
+  });
+
+  els.prev.addEventListener("click", function(){
+    state.offset = Math.max(0, state.offset - state.limit);
+    runSearch();
+  });
+  els.next.addEventListener("click", function(){
+    state.offset = state.offset + state.limit;
+    runSearch();
+  });
+  els.retry.addEventListener("click", function(){
+    runSearch();
+  });
+
+  // カード詳細へ移動する直前のスクロール位置を保存（結果一覧に戻ったときの復元用）
+  els.results.addEventListener("click", function(e){
+    if(e.target.closest(".card-tile")){
+      state.scrollY = window.scrollY;
+      MARKET.saveSearchState(state);
+    }
+  });
+
+  function createThumbnailPlaceholder(){
+    var placeholder = document.createElement("div");
+    placeholder.className = "card-thumb placeholder";
+    placeholder.textContent = "NO IMAGE";
+    return placeholder;
+  }
+
+  // XSS対策: DOM APIで要素を組み立てる（innerHTMLへの文字列結合は行わない）。
+  // 画像URLは MARKET.sanitizeImageUrl() を必ず通し、https以外・不正な値はプレースホルダーにする。
+  function createCardTile(card){
+    var a = document.createElement("a");
+    a.className = "card-tile";
+    a.href = "card.html?id=" + encodeURIComponent(card.id);
+
+    var safeUrl = MARKET.sanitizeImageUrl(card.image_url);
+    if(safeUrl){
+      var img = document.createElement("img");
+      img.className = "card-thumb";
+      if(safeUrl.startsWith("https://img.cardcorpus.com/")) img.classList.add("cardcorpus-thumb");
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", function(){ img.replaceWith(createThumbnailPlaceholder()); }, { once: true });
+      img.src = safeUrl;
+      a.appendChild(img);
+    } else {
+      a.appendChild(createThumbnailPlaceholder());
+    }
+
+    var nameEl = document.createElement("div");
+    nameEl.className = "card-name";
+    nameEl.textContent = card.name || "";
+    a.appendChild(nameEl);
+
+    var metaEl = document.createElement("div");
+    metaEl.className = "card-meta";
+    metaEl.textContent = card.card_number || "";
+    a.appendChild(metaEl);
+
+    var setEl = document.createElement("div");
+    setEl.className = "card-meta";
+    setEl.textContent = card.set_name || "";
+    a.appendChild(setEl);
+
+    var rarityEl = document.createElement("div");
+    rarityEl.className = "card-rarity";
+    rarityEl.textContent = card.rarity ? "レアリティ：" + card.rarity : "レアリティ：ー";
+    a.appendChild(rarityEl);
+
+    if(Array.isArray(card.tag_names) && card.tag_names.length){
+      var tagsEl = document.createElement("div");
+      tagsEl.className = "result-tags";
+      card.tag_names.forEach(function(name){
+        var tagEl = document.createElement("span");
+        tagEl.className = "result-tag";
+        tagEl.textContent = name;
+        tagsEl.appendChild(tagEl);
+      });
+      a.appendChild(tagsEl);
+    }
+
+    return a;
+  }
+
+  function setLoadingUI(loading){
+    els.searchBtn.disabled = loading;
+    if(loading){
+      els.prev.disabled = true;
+      els.next.disabled = true;
+    }
+  }
+
+  function runSearch(){
+    MARKET.saveSearchState(state);
+    var seq = ++searchSeq;
+    setLoadingUI(true);
+    els.status.textContent = "検索中…";
+    els.empty.style.display = "none";
+    els.error.style.display = "none";
+
+    MARKET.searchCardsV6({
+      query: state.query,
+      rarity: state.rarity || null,
+      setId: state.setId || null,
+      seriesName: state.mode === "pack" ? null : (state.seriesName || null),
+      illustrator: state.mode === "illustrator" ? (state.illustrator || null) : null,
+      tagNames: state.tagNames || [],
+      tagMode: state.tagMode || "all",
+      limit: state.limit,
+      sort: state.sort,
+      offset: state.offset
+    }).then(function(rows){
+      if(seq !== searchSeq) return; // すでに新しい検索が走っている場合は結果を捨てる
+      setLoadingUI(false);
+      els.status.textContent = "";
+      els.results.innerHTML = "";
+      rows.forEach(function(card){
+        els.results.appendChild(createCardTile(card));
+      });
+
+      if(rows.length === 0){
+        els.empty.style.display = "block";
+      }
+
+      var total = rows.length > 0 ? rows[0].total_count : 0;
+      var currentPage = Math.floor(state.offset / state.limit) + 1;
+      var totalPages = Math.max(1, Math.ceil(total / state.limit));
+      els.pageInfo.textContent = total > 0 ? (currentPage + " / " + totalPages + " ページ（全" + total + "件）") : "";
+      els.prev.disabled = state.offset <= 0;
+      els.next.disabled = state.offset + state.limit >= total;
+
+      // 詳細ページから戻ってきた直後だけ、以前のスクロール位置を復元する
+      if(isInitialLoad){
+        isInitialLoad = false;
+        if(typeof state.scrollY === "number"){
+          window.scrollTo(0, state.scrollY);
+          state.scrollY = undefined;
+          MARKET.saveSearchState(state);
+        }
+      }
+    }).catch(function(err){
+      if(seq !== searchSeq) return;
+      console.error(err);
+      setLoadingUI(false);
+      els.status.textContent = "";
+      els.results.innerHTML = "";
+      els.pageInfo.textContent = "";
+      els.prev.disabled = true;
+      els.next.disabled = true;
+      els.error.style.display = "block";
+    });
+  }
+
+  applySearchMode();
+  runSearch();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/* ===== RYOTEI NAVI prototype ===== */
+:root,[data-theme]{
+  --font:"DotGothic16","BIZ UDGothic","Yu Gothic UI",system-ui,sans-serif;
+}
+[data-theme="digital"]{
+  --bg:#05090c; --bg2:#0a141a;
+  --dev:#101a21; --dev-hi:#1c2b35; --dev-edge:#2de0c8;
+  --lcd:#071016; --lcd-line:rgba(45,224,200,.06);
+  --ink:#d9f2ee; --sub:#7fa7a1; --accent:#2de0c8; --accent-ink:#04231f; --warn:#ff6b7a;
+  --line:#1f3a42; --panel:#0c1a21; --panel-edge:#24515a;
+  --cursor:#2de0c8; --cursor-ink:#04231f;
+  --refill:#0b1820; --refill-edge:#1d4650; --stitch:rgba(45,224,200,.35);
+  --pocket:#0f2129; --pocket-edge:rgba(45,224,200,.28); --glare:rgba(160,255,240,.10);
+  --ring:linear-gradient(90deg,#3a5862,#c6eee8 45%,#4d6f78 60%,#1b2a30);
+  --shelf:#0e1c22; --shelf-edge:#2de0c8;
+  --radius:10px; --pix:0;
+}
+[data-theme="gba"]{
+  --bg:#3a2f6b; --bg2:#2a2150;
+  --dev:#5b4fb4; --dev-hi:#7d72d6; --dev-edge:#231b4d;
+  --lcd:#f6efcf; --lcd-line:rgba(80,64,30,.05);
+  --ink:#30283c; --sub:#7a6d80; --accent:#e05838; --accent-ink:#fff8e8; --warn:#d03030;
+  --line:#c9b98a; --panel:#fffbe9; --panel-edge:#30283c;
+  --cursor:#f8c040; --cursor-ink:#30283c;
+  --refill:#2f5f9e; --refill-edge:#173560; --stitch:rgba(255,240,200,.55);
+  --pocket:#4a7ec0; --pocket-edge:#173560; --glare:rgba(255,255,255,.14);
+  --ring:linear-gradient(90deg,#55607a,#e8ecf4 40%,#8a94aa 60%,#3a4258);
+  --shelf:#8a5a32; --shelf-edge:#4a2c14;
+  --radius:0px; --pix:1;
+}
+[data-theme="binder"]{
+  --bg:#1b1714; --bg2:#26201b;
+  --dev:#2c2622; --dev-hi:#3d352f; --dev-edge:#0e0b09;
+  --lcd:#1a1614; --lcd-line:rgba(255,255,255,.015);
+  --ink:#efe6da; --sub:#a89a8a; --accent:#d9a441; --accent-ink:#1d1406; --warn:#e2645a;
+  --line:#3b332c; --panel:#231e1a; --panel-edge:#4a3f35;
+  --cursor:#d9a441; --cursor-ink:#1d1406;
+  --refill:#121212; --refill-edge:#000; --stitch:rgba(255,255,255,.22);
+  --pocket:#1b1b1b; --pocket-edge:rgba(255,255,255,.18); --glare:rgba(255,255,255,.16);
+  --ring:linear-gradient(90deg,#6c6c6c,#f4f4f4 42%,#9a9a9a 58%,#3c3c3c);
+  --shelf:#5a3d27; --shelf-edge:#2b1b0f;
+  --radius:6px; --pix:0;
+}
