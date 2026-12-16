@@ -21,6 +21,7 @@
     binder.append(pages,tabs);
     host.append(binder);
     let sheets = [];
+    let heldIndex = null;
 
     const per = () => state.pockets;
     const pageCount = () => Math.max(1, Math.ceil(state.cards.length / per()));
@@ -74,6 +75,7 @@
       const button = el("button","pocket");
       button.type = "button";
       button.dataset.index = index;
+      button.classList.toggle("is-held",index === heldIndex);
       if(card.image){
         const img = el("img","card-img");
         img.alt = "";
@@ -316,6 +318,12 @@
       return sheets.map(sheet => sheet.querySelector('.pocket[data-index="'+index+'"]')).find(Boolean) || null;
     }
 
+    function setHeldIndex(index){
+      livePocket(heldIndex)?.classList.remove("is-held");
+      heldIndex = index;
+      livePocket(index)?.classList.add("is-held");
+    }
+
     function paintCursor(){
       pages.querySelectorAll(".pocket.is-cursor").forEach(node => node.classList.remove("is-cursor"));
       const node = livePocket(state.cursor);
@@ -415,6 +423,7 @@
       state, binder,
       setCards(cards, opts = {}){
         state.cards = cards;
+        heldIndex = null;
         state.mode = opts.mode || "dex";
         state.tabs = opts.tabs || [];
         state.view = 0;
@@ -444,7 +453,7 @@
       },
       go, next: () => go(state.view + 1), prev: () => go(state.view - 1),
       goPage(page){ return go(Math.floor((page - 1) / sheetCount())); },
-      moveCursor, showIndex, info, openCover,
+      moveCursor, showIndex, info, openCover, setHeldIndex,
       hasCover: () => Boolean(state.cover),
       cursorCard: () => state.cards[state.cursor],
       pocketFor: livePocket,
