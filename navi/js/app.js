@@ -1204,39 +1204,49 @@
     setDetailTab("info");
     const panel = $("detail");
     panel.hidden = false;
-    $("detail-slot").style.visibility = "hidden";
-    pocket.classList.add("is-out");
     const opened = detail;
     const shown = () => {
       if(detail !== opened || busy) return;
       $("detail-slot").style.visibility = "";
       $("d-close").focus({preventScroll:true});
     };
-    if(!S.settings.anim || !card.image || !source){ shown(); return; }
+    if(!S.settings.anim || !source?.naturalWidth){ shown(); return; }
     const to = rectOf($("detail-slot"));
     const from = rectOf(source);
     if(!from.w || !from.h || !to.w || !to.h){ shown(); return; }
     panel.animate([{opacity:0},{opacity:1}],{duration:220});
-    const img = floatImage(source.currentSrc || card.image);
+    // Keep the real pocket image visible. The moving card is a separate copy.
+    const img = floatImage(source.currentSrc || source.src);
     opened.flight = img;
+    $("detail-slot").style.visibility = "hidden";
     Object.assign(img.style,{left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px"});
     const start = flyTransform(from,to);
     const lift = flyTransform({x:from.x, y:from.y - from.h * .28, w:from.w, h:from.h}, to);
     done(img.animate([{transform:start},{transform:lift, offset:.3},{transform:"none"}],
-      {duration:520, easing:"cubic-bezier(.3,.7,.2,1)"})).then(() => { img.remove(); shown(); });
+      {duration:520, easing:"cubic-bezier(.3,.7,.2,1)"})).then(() => {
+      img.remove();
+      if(opened.flight !== img) return;
+      opened.flight = null;
+      shown();
+    });
+  }
+
+  function stopDetailFlight(){
+    detail.flight?.remove();
+    detail.flight = null;
+    $("detail-slot").style.visibility = "";
   }
 
   function closeDetail(next){
     if(!detail || busy) return;
-    const {card, index, flight} = detail;
-    flight?.remove();
+    const {card, index} = detail;
+    stopDetailFlight();
     if(detail.shown !== card) fillDetail(card);
     sound("back");
     busy = true;
     const panel = $("detail");
     let fade;
     const finish = () => {
-      $("binder-host").querySelectorAll(".pocket.is-out").forEach(n => n.classList.remove("is-out"));
       $("detail-slot").style.visibility = "";
       panel.hidden = true;
       fade?.cancel();
@@ -1253,11 +1263,10 @@
     binder.showIndex(index, true);
     const pocket = binder.pocketFor(index);
     const target = pocket?.querySelector(".card-img");
-    if(!target){ finish(); return; }
+    if(!target?.naturalWidth){ finish(); return; }
     const to = rectOf(target);
     if(!from.w || !from.h || !to.w || !to.h){ finish(); return; }
-    const img = floatImage(slotImg.currentSrc || target.currentSrc || card.image);
-    pocket.classList.add("is-out");
+    const img = floatImage(target.currentSrc || target.src);
     Object.assign(img.style,{left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px"});
     $("detail-slot").style.visibility = "hidden";
     fade = panel.animate([{opacity:1},{opacity:0}],{duration:480, fill:"forwards"});
@@ -1272,7 +1281,7 @@
     const index = detail.index + dir;
     const card = binder.state.cards[index];
     if(!card) return;
-    document.querySelectorAll(".pocket.is-out").forEach(n => n.classList.remove("is-out"));
+    stopDetailFlight();
     detail.index = index;
     detail.card = card;
     sound("move");

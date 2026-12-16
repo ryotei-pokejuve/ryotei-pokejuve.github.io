@@ -465,7 +465,6 @@ button{cursor:pointer}
 .pocket:not(.is-empty):hover .card-img{transform:translateY(-3px)}
 .pocket.is-cursor{outline:3px solid var(--cursor); outline-offset:2px; z-index:2}
 [data-theme="digital"] .pocket.is-cursor{box-shadow:0 0 16px rgba(45,224,200,.7)}
-.pocket.is-out .card-img,.pocket.is-out .card-placeholder{opacity:0}
 .pocket.is-missing .card-img{filter:grayscale(1) brightness(.35) contrast(.9); opacity:.55}
 .missing-no{position:absolute; inset:auto 0 42%; text-align:center; font-size:12px; color:#fff; text-shadow:0 1px 2px #000; pointer-events:none}
 .own-badge,.fav-badge{
@@ -578,6 +577,7 @@ button{cursor:pointer}
 /* ----- detail ----- */
 .detail{
   position:absolute; inset:0; z-index:40; display:grid; grid-template-columns:auto minmax(0,1fr); gap:20px; align-items:center;
+  touch-action:manipulation;
   padding:18px 24px; background:color-mix(in srgb,var(--lcd) 88%,transparent); backdrop-filter:blur(3px);
 }
 .detail-slot{
