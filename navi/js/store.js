@@ -2,7 +2,7 @@
   "use strict";
   const SETTINGS_KEY = "ryotei-navi-settings-v1";
   const COLLECTION_KEY = "ryotei-navi-collection-v1";
-  const defaults = {theme:"digital", pockets:9, anim:true, sound:false, pad:"auto", spread:true, refill:"black", fileColor:"series"};
+  const defaults = {language:"ja", theme:"digital", pockets:9, anim:true, sound:false, pad:"auto", spread:true, refill:"black", fileColor:"series"};
 
   function read(key){
     try{ return JSON.parse(localStorage.getItem(key) || "null"); }catch{ return null; }
@@ -13,6 +13,7 @@
 
   const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const settings = Object.assign({}, defaults, reduceMotion ? {anim:false} : {}, read(SETTINGS_KEY) || {});
+  if(!["ja","en"].includes(settings.language)) settings.language = defaults.language;
   if(![4,9,12].includes(settings.pockets)) settings.pockets = 9;
   if(!["binder","gba","digital"].includes(settings.theme)) settings.theme = "digital";
   if(!["black","theme"].includes(settings.refill)) settings.refill = "black";

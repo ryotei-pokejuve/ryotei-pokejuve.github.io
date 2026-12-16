@@ -2,6 +2,7 @@
   "use strict";
   const S = window.RN_STORE, D = window.RN_DATA, icon = window.RN_ICON;
   const O = window.RN_OVERSEAS;
+  const {text:t, choose:ui, count, apply:applyLanguage} = window.RN_I18N;
   const catalogFor = desc => desc.edition ? O.data(desc.edition) : D.db;
   const $ = id => document.getElementById(id);
   const PAGE_BASE = new URL("../pages/", document.currentScript.src);
@@ -43,7 +44,10 @@
   let detail = null;
   let audio = null;
   let lastQuery = {mode:"pack", text:"", series:"", pack:"", rarity:"", sort:"default"};
+  let searchOptionsLanguage;
   let overseasLoading = false;
+
+  const overseasRarity = rarity => ui(O.rarityLabel(rarity),rarity === "unknown" ? "Unknown" : rarity === "unmarked" ? "Unmarked" : rarity);
 
   /* ---------- sound ---------- */
   function sound(kind){
@@ -95,10 +99,11 @@
     $("clock").textContent = String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
   }
 
-  function hint(text){ $("hint").textContent = text; }
+  function hint(text){ $("hint").textContent = t(text); }
 
   let typing = 0;
   function say(text){
+    text = t(text);
     const box = $("msg");
     const win = $("msg-win");
     const run = ++typing;
@@ -118,19 +123,20 @@
   function preview(item){
     const box = $("preview-icon");
     box.innerHTML = icon(item.icon);
-    $("preview-label").textContent = item.label;
-    $("preview-tag").textContent = item.change ? "◀ " + item.value + " ▶" : "A ひらく";
+    $("preview-label").textContent = t(item.label);
+    $("preview-tag").textContent = item.change ? "◀ " + t(item.value) + " ▶" : t("A ひらく");
     if(S.settings.anim) box.animate([{transform:"scale(.6)"},{transform:"scale(1.15)"},{transform:"scale(1)"}],{duration:220, easing:"steps(4,end)"});
   }
 
   function records(){
-    const fmt = n => n.toLocaleString("ja-JP");
     if(D.db.cards.length){
-      $("rec-cards").textContent = fmt(D.db.cards.length) + "枚";
-      $("rec-packs").textContent = fmt(D.db.sets.length);
+      $("rec-cards").textContent = ui(D.db.cards.length.toLocaleString("ja") + "枚",D.db.cards.length.toLocaleString("en"));
+      $("rec-packs").textContent = D.db.sets.length.toLocaleString(S.settings.language);
     }
-    $("rec-owned").textContent = fmt(S.ownedIds().filter(id => !id.includes(":")).length) + "種";
-    $("rec-fav").textContent = fmt(S.favIds().filter(id => !id.includes(":")).length) + "枚";
+    const owned = S.ownedIds().filter(id => !id.includes(":")).length;
+    const favorites = S.favIds().filter(id => !id.includes(":")).length;
+    $("rec-owned").textContent = ui(owned.toLocaleString("ja") + "種",owned.toLocaleString("en"));
+    $("rec-fav").textContent = ui(favorites.toLocaleString("ja") + "枚",favorites.toLocaleString("en"));
   }
 
   // Animation.finished can stall in background tabs, so every wait also has a timer.
@@ -284,13 +290,13 @@
 
   function renderPage(desc){
     $("scr-page").hidden = false;
-    $("page-title").textContent = desc.label;
+    $("page-title").textContent = t(desc.label);
     $("page-open").href = desc.url;
     hint("B もどる");
     if(desc.frame) return;
     const frame = document.createElement("iframe");
     desc.frame = frame;
-    frame.title = desc.label;
+    frame.title = t(desc.label);
     frame.src = desc.url;
     frame.addEventListener("navi-back", () => { if(current === desc) back(); });
     frame.addEventListener("navi-link", event => {
@@ -318,9 +324,9 @@
   function needData(next){
     if(D.db.cards.length) return next();
     $("loading").hidden = false;
-    $("loading").textContent = "カードデータを よみこみ中…";
+    $("loading").textContent = t("カードデータを よみこみ中…");
     D.load().then(() => { $("loading").hidden = true; next(); }, () => {
-      $("loading").textContent = "データを よみこめませんでした。サーバー経由で ひらいてください。";
+      $("loading").textContent = t("データを よみこめませんでした。サーバー経由で ひらいてください。");
     });
   }
 
@@ -329,13 +335,13 @@
     if(overseasLoading) return;
     const from = current;
     overseasLoading = true;
-    $("loading").textContent = edition.label + "のデータを読み込み中…";
+    $("loading").textContent = ui(edition.label + "のデータを読み込み中…",`Loading the ${t(edition.label)} catalog…`);
     $("loading").hidden = false;
     O.load(edition.id).then(() => {
       if(current === from) next();
     }, () => {
       if(current === from){
-        hint(edition.label + "のデータを取得できませんでした。もう一度お試しください。");
+        hint(ui(edition.label + "のデータを取得できませんでした。もう一度お試しください。",`Couldn’t load the ${t(edition.label)} catalog. Please try again.`));
         sound("err");
       }
     }).finally(() => { overseasLoading = false; $("loading").hidden = true; });
@@ -351,8 +357,8 @@
   function renderVideo({section}){
     $("scr-video").hidden = false;
     $("scr-video").scrollTop = 0;
-    $("video-title").textContent = section.label;
-    $("video-description").textContent = section.desc;
+    $("video-title").textContent = t(section.label);
+    $("video-description").textContent = t(section.desc);
     $("video-player").hidden = true;
     $("video-load").hidden = !section.playlist;
     $("video-link").href = section.link || "https://www.youtube.com/playlist?list=" + section.playlist;
@@ -363,7 +369,7 @@
     const section = current?.section;
     if(!section?.playlist) return;
     const frame = document.createElement("iframe");
-    frame.title = section.label + "の再生リスト";
+    frame.title = ui(section.label + "の再生リスト",t(section.label) + " playlist");
     frame.src = "https://www.youtube-nocookie.com/embed?listType=playlist&list=" + section.playlist + "&playsinline=1";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.allowFullscreen = true;
@@ -428,16 +434,18 @@
     const cycle = (key, values) => dir => {
       const i = values.indexOf(S.settings[key]);
       S.set(key, values[(i + (dir || 1) + values.length) % values.length]);
+      if(key === "language"){ applyLanguage(); return; }
       applyTheme();
       if(binder){ binder.setAnimate(S.settings.anim); binder.setPockets(S.settings.pockets); binder.setSpread(S.settings.spread); }
     };
     const theme = THEMES.find(t => t.id === S.settings.theme);
     return [
-      {label:"テーマ", icon:"theme", value:theme.label, desc:theme.desc + " ◀▶でも かえられます。", change:cycle("theme",THEMES.map(t => t.id))},
+      {label:"表示言語", icon:"globe", value:ui("日本語","English"), desc:"日本語・英語を切り替えます。", change:cycle("language",["ja","en"])},
+      {label:"テーマ", icon:"theme", value:theme.label, desc:theme.desc, change:cycle("theme",THEMES.map(t => t.id))},
       {label:"リフィル", icon:"shelf", value:S.settings.refill === "black" ? "黒" : "テーマ色", desc:"ファイルの 台紙の 色です。黒は どのテーマでも 黒い リフィルに なります。", change:cycle("refill",["black","theme"])},
       {label:"ファイルの色", icon:"theme", value:FILE_COLORS[S.settings.fileColor][0], desc:"カードファイルの 表紙の 色です。シリーズ色は パックの シリーズごとに 色が かわります。",
         change:cycle("fileColor",Object.keys(FILE_COLORS))},
-      {label:"ポケット数", icon:"dex", value:S.settings.pockets + "ポケット", desc:"4は2列×2段、9は3列×3段、12は4列×3段です。", change:cycle("pockets",[4,9,12])},
+      {label:"ポケット数", icon:"dex", value:count(S.settings.pockets,"ポケット","pocket"), desc:"4は2列×2段、9は3列×3段、12は4列×3段です。", change:cycle("pockets",[4,9,12])},
       {label:"見開き表示", icon:"guide", value:onOff(S.settings.spread), desc:"広い 画面では 左右2ページを ならべます。スマホでは 片面です。", change:cycle("spread",[true,false])},
       {label:"アニメーション", icon:"video", value:onOff(S.settings.anim), desc:"ページめくりや 画面切りかえの 演出です。OFFで すぐ切りかわります。", change:cycle("anim",[true,false])},
       {label:"サウンド", icon:"live", value:onOff(S.settings.sound), desc:"カーソル音と ページを めくる音です。", change:cycle("sound",[true,false])},
@@ -469,8 +477,8 @@
       li.setAttribute("role","option");
       li.setAttribute("aria-selected", String(i === desc.cursor));
       li.innerHTML = icon(item.icon) + '<span class="navi-label"></span><span class="navi-value"></span>';
-      li.querySelector(".navi-label").textContent = item.label;
-      li.querySelector(".navi-value").textContent = item.value || "";
+      li.querySelector(".navi-label").textContent = t(item.label);
+      li.querySelector(".navi-value").textContent = t(item.value || "");
       li.addEventListener("click",() => {
         if(desc.cursor !== i){ setListCursor(i); if(coarse) return; }
         activate();
@@ -485,7 +493,8 @@
     preview(items[desc.cursor]);
     records();
     if(desc.paged) hint(coarse ? "タップ2回で けってい　左右スワイプで ページ" : "▲▼ えらぶ　L/R（Q/E） ページ　A/Enter けってい　B/Esc もどる");
-    else hint(coarse ? "タップで えらぶ・もう一度タップで けってい　右スワイプで もどる" : "▲▼ えらぶ　A/Enter けってい　B/Esc もどる" + (items.some(i => i.change) ? "　◀▶ かえる" : ""));
+    else hint(coarse ? "タップで えらぶ・もう一度タップで けってい　右スワイプで もどる" :
+      t("▲▼ えらぶ　A/Enter けってい　B/Esc もどる") + (items.some(i => i.change) ? t("　◀▶ かえる") : ""));
   }
 
   function renderMenuTitle(desc, items){
@@ -496,7 +505,7 @@
     const shoulder = (label, dir) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "page-shoulder"; b.textContent = label;
-      b.setAttribute("aria-label", dir < 0 ? "まえのページ" : "つぎのページ");
+      b.setAttribute("aria-label", t(dir < 0 ? "まえのページ" : "つぎのページ"));
       b.addEventListener("click", event => { event.stopPropagation(); turnMenuPage(dir); });
       return b;
     };
@@ -549,7 +558,9 @@
   function openOverseasMenu(mode){
     const collection = mode === "collection";
     const items = O.editions.map(edition => ({
-      label:edition.label, icon:"globe", desc:edition.label + (collection ? "の所持カードとお気に入りを表示します。" : "のパック一覧を開きます。"),
+      label:edition.label, icon:"globe", desc:ui(
+        edition.label + (collection ? "の所持カードとお気に入りを表示します。" : "のパック一覧を開きます。"),
+        collection ? `Browse owned cards and favorites in ${t(edition.label)}.` : `Browse ${t(edition.label)} sets.`),
       action:() => needOverseas(edition, () => push(collection ?
         {type:"collection", name:"COLLECTION", edition:edition.id} :
         {type:"shelf", name:"OVERSEAS", mode, edition:edition.id, startLatest:true})),
@@ -623,19 +634,21 @@
     }
     desc.row = desc.row || 0;
     desc.col = desc.col || 0;
-    $("shelf-title").textContent = desc.edition ? O.edition(desc.edition).label + " コレクションファイル" :
-      desc.mode === "collection" ? "コレクションファイル（コンプ率）" : "コレクションファイル";
+    $("shelf-title").textContent = desc.edition ? ui(O.edition(desc.edition).label + " コレクションファイル",t(O.edition(desc.edition).label) + " Sets") :
+      t(desc.mode === "collection" ? "コレクションファイル（コンプ率）" : "コレクションファイル");
     $("overseas-search").hidden = !desc.edition;
     $("scr-shelf").querySelector(".shelf-tabs").hidden = Boolean(desc.edition);
     document.querySelectorAll("[data-shelf]").forEach(tab => tab.setAttribute("aria-selected", String(tab.dataset.shelf === desc.kind)));
-    $("shelf-q").placeholder = isArtist ? "イラストレーター名で検索" : "パック名・型番で検索";
+    $("shelf-q").placeholder = t(isArtist ? "イラストレーター名で検索" : "パック名・型番で検索");
+    $("shelf-q").setAttribute("aria-label",t(isArtist ? "イラストレーター名で検索" : "パックを検索"));
     if($("shelf-q").value !== (desc.filter || "")) $("shelf-q").value = desc.filter || "";
     if(!rows.length){
       const empty = document.createElement("p");
       empty.className = "shelf-empty";
-      empty.textContent = "「" + desc.filter + "」に あう " + (isArtist ? "イラストレーターは いません。" : "パックは ありません。");
+      empty.textContent = ui("「" + desc.filter + "」に あう " + (isArtist ? "イラストレーターは いません。" : "パックは ありません。"),
+        `No ${isArtist ? "illustrators" : "sets"} match “${desc.filter}”.`);
       shelf.replaceChildren(empty);
-      $("shelf-info").textContent = "0件";
+      $("shelf-info").textContent = t("0件");
       hint("べつの ことばで 検索してください");
       return;
     }
@@ -646,7 +659,7 @@
       wrap.className = "shelf-row";
       const plate = document.createElement("h3");
       plate.className = "shelf-plate";
-      plate.textContent = row.series + "（" + row.sets.length + (isArtist ? "人" : "") + "）";
+      plate.textContent = ui(row.series + "（" + row.sets.length + (isArtist ? "人" : "") + "）",`${t(row.series)} (${row.sets.length})`);
       const books = document.createElement("div");
       books.className = "shelf-books";
       row.sets.forEach((set,c) => {
@@ -669,10 +682,11 @@
         }
         const name = document.createElement("span");
         name.className = "spine-name";
-        name.textContent = set.japaneseName || (isArtist ? set.name : set.name.replace(/^ポケモンカードゲーム\s*/, "").replace(/^(拡張|強化拡張)パック\s*(?=\S)/, "") || set.name);
+        const shortName = isArtist ? set.name : set.name.replace(/^ポケモンカードゲーム\s*/, "").replace(/^(拡張|強化拡張)パック\s*(?=\S)/, "") || set.name;
+        name.textContent = ui(set.japaneseName || shortName,shortName);
         const code = document.createElement("span");
         code.className = "spine-code";
-        code.textContent = isArtist ? set.count + "枚" : set.code || "";
+        code.textContent = isArtist ? count(set.count,"枚","card") : set.code || "";
         spine.append(name, code);
         const done = setCompletion(set);
         if(desc.mode === "collection" || done.owned){
@@ -681,7 +695,7 @@
           bar.style.setProperty("--rate", Math.round(done.rate * 100) + "%");
           spine.append(bar);
         }
-        spine.title = (set.label || set.name) + "（" + set.count + "枚）";
+        spine.title = ui((set.label || set.name) + "（" + set.count + "枚）",`${set.name} · ${count(set.count,"枚","card")}`);
         spine.addEventListener("click",() => {
           if(desc.row !== r || desc.col !== c){ setShelfCursor(r,c); if(coarse) return; }
           openSet(set, desc.mode);
@@ -742,9 +756,12 @@
     const set = desc.rows[r].sets[c];
     const done = setCompletion(set);
     const comp = "　コンプ " + Math.round(done.rate * 100) + "%（" + done.owned + "/" + done.total + "）";
-    $("shelf-info").textContent = set.artist ?
+    const japanese = set.artist ?
       set.name + "　" + set.count + "枚" + (set.first ? "　" + set.first + (set.last !== set.first ? "〜" + set.last : "") : "") + "　" + set.packs + "パック" + comp :
       (set.label || (set.name + (set.code ? " [" + set.code + "]" : ""))) + "　" + set.count + "枚" + (set.date ? "　" + set.date : "") + comp;
+    const info = [set.name, set.code, count(set.count,"枚","card"), set.date,
+      set.artist ? count(set.packs,"パック","set") : "",`${done.owned}/${done.total} owned`];
+    $("shelf-info").textContent = ui(japanese,info.filter(Boolean).join(" · "));
   }
 
   function openSet(set, mode){
@@ -777,14 +794,14 @@
   function sourceTitle(desc){
     const src = desc.source;
     if(src.kind === "set") return src.set.japaneseName ? src.set.name + " / " + src.set.japaneseName : src.set.name;
-    if(src.kind === "artist") return "イラスト：" + src.artist.name;
-    if(src.kind === "fav") return "お気に入りファイル";
-    if(src.kind === "owned") return "所持カードファイル";
-    if(desc.edition) return O.edition(desc.edition).label + " カード検索";
+    if(src.kind === "artist") return ui("イラスト：" + src.artist.name,"Illustrator: " + src.artist.name);
+    if(src.kind === "fav") return t("お気に入りファイル");
+    if(src.kind === "owned") return t("所持カードファイル");
+    if(desc.edition) return ui(O.edition(desc.edition).label + " カード検索","Search " + t(O.edition(desc.edition).label) + " cards");
     const q = src.query;
     const label = {card:"カード名", series:"シリーズ", pack:"パック", illustrator:"イラスト"}[q.mode];
     const value = q.mode === "pack" ? (D.db.sets[Number(q.pack)]?.name || "") : q.mode === "series" ? (q.series || "すべて") : q.text;
-    return label + "：" + value + (q.rarity ? "／" + (q.rarity === "__NULL__" ? "レア未設定" : q.rarity) : "");
+    return t(label) + ui("：",": ") + t(value) + (q.rarity ? " / " + (q.rarity === "__NULL__" ? t("レア未設定") : q.rarity) : "");
   }
 
   function sourceTabs(desc, cards){
@@ -800,7 +817,7 @@
     cards.forEach((card,i) => { if(!firsts.has(card.set.series)) firsts.set(card.set.series, i); });
     if(firsts.size < 2) return [];
     return [...firsts].map(([series,index]) => ({
-      label: series.replace("シリーズ","").replace("・e・VS","").slice(0,5), title:series, color:SERIES_COLOR[series],
+      label: ui(series.replace("シリーズ","").replace("・e・VS","").slice(0,5),t(series).slice(0,5)), title:t(series), color:SERIES_COLOR[series],
       onSelect: () => { sound("flip"); binder.showIndex(index); },
     }));
   }
@@ -820,23 +837,23 @@
     cover.style.setProperty("--codelen", String(Math.max(2, code.length)));
     const rows = artist ? [
       ["名前", artist.name],
-      ["枚数", artist.count + "枚"],
+      ["枚数", count(artist.count,"枚","card")],
       ["活動", artist.first ? artist.first + (artist.last !== artist.first ? " 〜 " + artist.last : "") : "—"],
-      ["パック", artist.packs + "パック"],
+      ["パック", count(artist.packs,"パック","set")],
       ["所持", done.owned + " / " + done.total + "（" + Math.round(done.rate * 100) + "%）"],
     ] : [
       ["パック名", set.label || set.name],
-      ["型番", set.code || "—"],
+      [ui("型番","Set code"), set.code || "—"],
       ["発売日", set.date ? set.date.replaceAll("-", ".") : "—"],
-      ["シリーズ", set.series],
-      ["収録", set.count + "枚"],
+      ["シリーズ", t(set.series)],
+      ["収録", count(set.count,"枚","card")],
       ["所持", done.owned + " / " + done.total + "（" + Math.round(done.rate * 100) + "%）"],
     ];
     cover.innerHTML = '<span class="cover-foil"><span class="cover-foil-top"></span><b class="cover-code-big"></b>' +
       '<span class="cover-foil-year"></span></span>' +
-      '<span class="cover-label-pocket"><span class="cover-label-card"><span class="label-head"><span>収蔵番号</span><b class="label-no"></b></span>' +
+      '<span class="cover-label-pocket"><span class="cover-label-card"><span class="label-head"><span>' + t("収蔵番号") + '</span><b class="label-no"></b></span>' +
       '<span class="label-rows"></span></span></span>' +
-      '<span class="cover-open">' + (coarse ? "タップ / 左スワイプで ひらく" : "A・▶ で ひらく") + "</span>" +
+      '<span class="cover-open">' + t(coarse ? "タップ / 左スワイプで ひらく" : "A・▶ で ひらく") + "</span>" +
       (done.total && done.owned === done.total ? '<span class="cover-stamp">COMPLETE</span>' : "");
     cover.querySelector(".cover-foil-top").textContent = artist ? "RYOTEI ARTIST ARCHIVE" : "RYOTEI CARD ARCHIVE";
     cover.querySelector(".cover-code-big").textContent = code;
@@ -846,12 +863,12 @@
     cover.querySelector(".label-rows").append(...rows.map(([k,v]) => {
       const row = document.createElement("span");
       row.className = "label-row";
-      const key = document.createElement("i"); key.textContent = k;
+      const key = document.createElement("i"); key.textContent = t(k);
       const val = document.createElement("span"); val.textContent = v;
       row.append(key, val);
       return row;
     }));
-    cover.setAttribute("aria-label", set.name + " のファイルを ひらく");
+    cover.setAttribute("aria-label", ui(set.name + " のファイルを ひらく","Open binder for " + set.name));
     cover.addEventListener("click",() => { sound("flip"); binder.openCover(); });
     return cover;
   }
@@ -863,13 +880,13 @@
     binder.setCards(cards, {mode:desc.mode, tabs:sourceTabs(desc, cards), cover: desc.cover && !keepCover ? makeCover(desc, cards) : null});
     $("binder-title").textContent = sourceTitle(desc);
     const prev = stack[stack.length - 1];
-    $("binder-back").textContent = prev?.type === "shelf" ? "◀ ファイル一覧" : prev?.type === "collection" ? "◀ コレクションへ" : "◀ もどる";
+    $("binder-back").textContent = t(prev?.type === "shelf" ? "◀ ファイル一覧" : prev?.type === "collection" ? "◀ コレクションへ" : "◀ もどる");
     $("search-toggle").hidden = !canSearch(desc);
     $("missing-wrap").hidden = desc.mode !== "collection";
     $("show-missing").checked = Boolean(desc.showMissing);
     $("binder-empty").hidden = cards.length > 0;
-    $("binder-empty").textContent = desc.mode === "collection" ? "まだ カードが 登録されていません。「未所持も表示」で カードを えらんで 登録できます。" :
-      "カードが みつかりませんでした。検索で 条件を かえてください。";
+    $("binder-empty").textContent = t(desc.mode === "collection" ? "まだ カードが 登録されていません。「未所持も表示」で カードを えらんで 登録できます。" :
+      "カードが みつかりませんでした。検索で 条件を かえてください。");
   }
 
   // card search works in search results and in pack files (not in My Collection files)
@@ -899,7 +916,7 @@
     $("page-input").value = info.first;
     $("page-input").max = info.pages;
     $("page-total").textContent = info.pages + (info.last > info.first ? "（" + info.first + "-" + info.last + "）" : "");
-    $("binder-count").textContent = info.total + "枚";
+    $("binder-count").textContent = count(info.total,"枚","card");
     $("prev-page").disabled = info.view === 0;
     $("next-page").disabled = info.view >= info.views - 1;
   }
@@ -914,8 +931,8 @@
       const db = catalogFor(binderSource);
       const source = binderSource.source;
       const query = source.query || {name:"",number:"",set:source.set?.key || "",rarity:""};
-      $("q-overseas-set").replaceChildren(new Option("すべて",""), ...db.sets.map(s => new Option(s.label,s.key)));
-      $("q-overseas-rarity").replaceChildren(new Option("すべて",""), ...db.rarities.map(r => new Option(O.rarityLabel(r),r)));
+      $("q-overseas-set").replaceChildren(new Option(t("すべて"),""), ...db.sets.map(s => new Option(ui(s.label,s.code ? `${s.name} (${s.code})` : s.name),s.key)));
+      $("q-overseas-rarity").replaceChildren(new Option(t("すべて"),""), ...db.rarities.map(r => new Option(overseasRarity(r),r)));
       for(const key of ["name","number","set","rarity"]) $("q-overseas-"+key).value = query[key];
       $("q-overseas-note").hidden = !db.partial;
       syncSearchFields();
@@ -923,9 +940,13 @@
     }
     $("q-overseas-note").hidden = true;
     const series = $("q-series"), pack = $("q-pack"), rarity = $("q-rarity");
-    if(series.options.length <= 1){
-      D.db.series.forEach(name => series.add(new Option(name, name)));
-      D.db.sets.forEach(set => pack.add(new Option("[" + set.series.replace("シリーズ","") + "] " + set.name, String(set.index))));
+    if(searchOptionsLanguage !== S.settings.language){
+      searchOptionsLanguage = S.settings.language;
+      series.replaceChildren(new Option(t("すべて"),""));
+      pack.replaceChildren(new Option(t("えらんでください"),""));
+      rarity.replaceChildren(new Option(t("すべて"),""),new Option(t("未設定"),"__NULL__"));
+      D.db.series.forEach(name => series.add(new Option(t(name), name)));
+      D.db.sets.forEach(set => pack.add(new Option("[" + t(set.series).replace("シリーズ","") + "] " + set.name, String(set.index))));
       D.rarities().forEach(r => rarity.add(new Option(r, r)));
     }
     const src = binderSource?.source;
@@ -941,7 +962,7 @@
     const overseas = Boolean(binderSource.edition);
     const mode = $("q-mode").value;
     $("q-text-wrap").hidden = overseas || !(mode === "card" || mode === "illustrator");
-    $("q-text").placeholder = mode === "illustrator" ? "例: Mitsuhiro Arita" : "例: ピカチュウ";
+    $("q-text").placeholder = t(mode === "illustrator" ? "例: Mitsuhiro Arita" : "例: ピカチュウ");
     $("q-series-wrap").hidden = overseas || mode !== "series";
     $("q-pack-wrap").hidden = overseas || mode !== "pack";
   }
@@ -959,7 +980,7 @@
     event.preventDefault();
     if(binderSource.edition){
       const query = Object.fromEntries(["name","number","set","rarity"].map(key => [key,$("q-overseas-"+key).value.trim()]));
-      if(!Object.values(query).some(Boolean)){ $("q-status").textContent = "検索条件を1つ選んでください。"; sound("err"); return; }
+      if(!Object.values(query).some(Boolean)){ $("q-status").textContent = t("検索条件を1つ選んでください。"); sound("err"); return; }
       if(binderSource.source.kind !== "search"){
         toggleDrawer(false,true);
         openOverseasSearch(binderSource.edition,query);
@@ -974,8 +995,8 @@
     }
     const query = {mode:$("q-mode").value, text:$("q-text").value.trim().slice(0,60), series:$("q-series").value,
       pack:$("q-pack").value, rarity:$("q-rarity").value, sort:$("q-sort").value};
-    if(query.mode === "card" && !query.text){ $("q-status").textContent = "カード名を いれてください。"; sound("err"); return; }
-    if(query.mode === "pack" && query.pack === ""){ $("q-status").textContent = "パックを えらんでください。"; sound("err"); return; }
+    if(query.mode === "card" && !query.text){ $("q-status").textContent = t("カード名を いれてください。"); sound("err"); return; }
+    if(query.mode === "pack" && query.pack === ""){ $("q-status").textContent = t("パックを えらんでください。"); sound("err"); return; }
     $("q-status").textContent = "";
     lastQuery = query;
     binderSource.source = {kind:"search", query};
@@ -1049,7 +1070,9 @@
     const list = sameNameCards(card);
     const shownMax = 60;
     const owned = list.filter(c => S.owned(c.id)).length;
-    $("d-same-sum").textContent = "「" + card.name + "」は " + list.length + "枚（所持 " + owned + "種）" + (list.length > shownMax ? "　古い順に " + shownMax + "枚まで" : "");
+    $("d-same-sum").textContent = ui(
+      "「" + card.name + "」は " + list.length + "枚（所持 " + owned + "種）" + (list.length > shownMax ? "　古い順に " + shownMax + "枚まで" : ""),
+      `${count(list.length,"枚","print")} named ${card.name} · ${owned} owned` + (list.length > shownMax ? ` · Showing the first ${shownMax}` : ""));
     $("d-same").replaceChildren(...list.slice(0, shownMax).map(c => {
       const b = document.createElement("button");
       b.type = "button";
@@ -1080,9 +1103,10 @@
     const set = setCompletion(card.set);
     const same = sameNameCards(card);
     const sameOwned = same.filter(c => S.owned(c.id)).length;
-    const rows = [["このパック", set.owned + " / " + set.total + "（" + Math.round(set.rate * 100) + "%）"], ["同名カード", sameOwned + " / " + same.length + "種"]];
+    const rows = [["このパック", set.owned + " / " + set.total + " (" + Math.round(set.rate * 100) + "%)"],
+      ["同名カード", sameOwned + " / " + count(same.length,"種","print")]];
     $("d-ownstats").replaceChildren(...rows.flatMap(([k,v]) => {
-      const dt = document.createElement("dt"); dt.textContent = k;
+      const dt = document.createElement("dt"); dt.textContent = t(k);
       const dd = document.createElement("dd"); dd.textContent = v;
       return [dt,dd];
     }));
@@ -1104,13 +1128,15 @@
       slot.append(box);
     }
     const overseas = Boolean(card.edition);
-    $("d-pack").textContent = [O.edition(card.edition)?.label, card.set.series, card.set.name].filter(Boolean).join("　/　");
+    $("d-pack").textContent = [O.edition(card.edition)?.label, card.set.series, card.set.name].filter(Boolean).map(t).join(" / ");
     $("d-name").textContent = card.japaneseName && card.japaneseName !== card.name ? card.name + " / " + card.japaneseName : card.name;
-    const rows = [["カード番号", card.number || "—"], ["レアリティ", overseas ? O.rarityLabel(card.rarity) : card.rarity || "—"],
-      ["パック", card.set.label || (card.set.code ? "[" + card.set.code + "] " : "") + card.set.name],
-      ["発売日", card.set.date || "—"], ["種類", card.category || "—"], ["タイプ", card.types || "—"], ["HP", card.hp || "—"], ["イラスト", card.illustrator || "—"]];
+    const setName = (card.set.code ? "[" + card.set.code + "] " : "") + card.set.name;
+    const rows = [["カード番号", card.number || "—"], ["レアリティ", overseas ? overseasRarity(card.rarity) : card.rarity || "—"],
+      ["パック", ui(card.set.label || setName,setName)],
+      ["発売日", card.set.date || "—"], ["種類", t(card.category || "—")], ["タイプ", card.types ? card.types.split("・").map(t).join(ui("・"," / ")) : "—"],
+      ["HP", card.hp || "—"], ["イラスト", card.illustrator || "—"]];
     $("d-list").replaceChildren(...rows.flatMap(([k,v]) => {
-      const dt = document.createElement("dt"); dt.textContent = k;
+      const dt = document.createElement("dt"); dt.textContent = t(k);
       const dd = document.createElement("dd"); dd.textContent = v;
       return [dt,dd];
     }));
@@ -1121,7 +1147,7 @@
     $("d-link").href = new URL(cardUrl,PAGE_BASE);
     $("d-link").target = external ? "_blank" : "_self";
     $("d-link").rel = "noopener";
-    $("d-link").textContent = external ? "出典のカード情報 ↗" : overseas ? "英語版の詳細" : "価格・カード情報";
+    $("d-link").textContent = t(external ? "出典のカード情報 ↗" : overseas ? "英語版の詳細" : "価格・カード情報");
     detail.shown = card;
     updateJapaneseLink(card);
     document.getElementById("detail").classList.toggle("is-browsing", Boolean(browsing) && card !== detail.card);
@@ -1136,13 +1162,13 @@
     link.hidden = true;
     status.hidden = !card.edition;
     if(status.hidden) return;
-    status.textContent = "対応する日本語版を確認中…";
+    status.textContent = t("対応する日本語版を確認中…");
     const corpus = window.CARD_CORPUS;
     try{
       const info = await corpus.getCatalogCard(card.raw.set,card.raw.id,O.edition(card.edition).language);
       const print = info && await corpus.getJapaneseCounterpart(info.set.id,info.card);
       if(detail?.shown !== card) return;
-      if(!print){ status.textContent = "対応する日本語版の登録はありません。"; return; }
+      if(!print){ status.textContent = t("対応する日本語版の登録はありません。"); return; }
       await D.load().catch(() => {});
       if(detail?.shown !== card) return;
       const number = corpus.numberKey(print.number), short = corpus.numberKey(print.shortNumber);
@@ -1151,17 +1177,17 @@
       link.href = matches.length === 1 ? new URL("card.html?id=" + encodeURIComponent(matches[0].id),PAGE_BASE) : print.url;
       link.target = matches.length === 1 ? "_self" : "_blank";
       link.rel = "noopener";
-      link.textContent = "日本語版を見る · " + print.name + " " + print.number;
+      link.textContent = t("日本語版を見る") + " · " + print.name + " " + print.number;
       status.hidden = true;
       link.hidden = false;
     }catch(error){
-      if(detail?.shown === card) status.textContent = "日本語版の対応情報を取得できませんでした。";
+      if(detail?.shown === card) status.textContent = t("日本語版の対応情報を取得できませんでした。");
     }
   }
 
   function paintOwn(card){
     const fav = S.isFav(card.id);
-    $("d-fav").textContent = (fav ? "★" : "☆") + " お気に入り";
+    $("d-fav").textContent = (fav ? "★" : "☆") + ui(" お気に入り"," Favorite");
     $("d-fav").setAttribute("aria-pressed", String(fav));
     $("d-owned").textContent = S.owned(card.id);
     fillOwnStats(card);
@@ -1180,12 +1206,19 @@
     panel.hidden = false;
     $("detail-slot").style.visibility = "hidden";
     pocket.classList.add("is-out");
-    const shown = () => { $("detail-slot").style.visibility = ""; $("d-close").focus({preventScroll:true}); };
+    const opened = detail;
+    const shown = () => {
+      if(detail !== opened || busy) return;
+      $("detail-slot").style.visibility = "";
+      $("d-close").focus({preventScroll:true});
+    };
     if(!S.settings.anim || !card.image || !source){ shown(); return; }
-    panel.animate([{opacity:0},{opacity:1}],{duration:220});
     const to = rectOf($("detail-slot"));
     const from = rectOf(source);
+    if(!from.w || !from.h || !to.w || !to.h){ shown(); return; }
+    panel.animate([{opacity:0},{opacity:1}],{duration:220});
     const img = floatImage(source.currentSrc || card.image);
+    opened.flight = img;
     Object.assign(img.style,{left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px"});
     const start = flyTransform(from,to);
     const lift = flyTransform({x:from.x, y:from.y - from.h * .28, w:from.w, h:from.h}, to);
@@ -1195,18 +1228,22 @@
 
   function closeDetail(next){
     if(!detail || busy) return;
-    const {card, index} = detail;
+    const {card, index, flight} = detail;
+    flight?.remove();
     if(detail.shown !== card) fillDetail(card);
     sound("back");
     busy = true;
     const panel = $("detail");
+    let fade;
     const finish = () => {
-      document.querySelectorAll(".pocket.is-out").forEach(n => n.classList.remove("is-out"));
+      $("binder-host").querySelectorAll(".pocket.is-out").forEach(n => n.classList.remove("is-out"));
+      $("detail-slot").style.visibility = "";
       panel.hidden = true;
+      fade?.cancel();
       detail = null;
       busy = false;
-      binder.refresh();
       binder.showIndex(index, true);
+      binder.refreshMarks();
       $("binder-host").focus({preventScroll:true});
       if(next) next();
     };
@@ -1217,20 +1254,21 @@
     const pocket = binder.pocketFor(index);
     const target = pocket?.querySelector(".card-img");
     if(!target){ finish(); return; }
-    pocket.classList.add("is-out");
     const to = rectOf(target);
+    if(!from.w || !from.h || !to.w || !to.h){ finish(); return; }
     const img = floatImage(slotImg.currentSrc || target.currentSrc || card.image);
+    pocket.classList.add("is-out");
     Object.assign(img.style,{left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px"});
     $("detail-slot").style.visibility = "hidden";
-    panel.animate([{opacity:1},{opacity:0}],{duration:300, fill:"forwards"});
+    fade = panel.animate([{opacity:1},{opacity:0}],{duration:480, fill:"forwards"});
     const start = flyTransform(from,to);
     const hover = "translate(0px," + (-to.h * .28) + "px)";
     done(img.animate([{transform:start},{transform:hover, offset:.7},{transform:"none"}],
-      {duration:480, easing:"cubic-bezier(.4,0,.2,1)"})).then(() => { img.remove(); $("detail-slot").style.visibility = ""; finish(); });
+      {duration:480, easing:"cubic-bezier(.4,0,.2,1)"})).finally(() => { img.remove(); finish(); });
   }
 
   function stepDetail(dir){
-    if(!detail) return;
+    if(!detail || busy) return;
     const index = detail.index + dir;
     const card = binder.state.cards[index];
     if(!card) return;
@@ -1249,12 +1287,14 @@
     const owned = S.ownedIds().map(id => db.byId.get(id)).filter(Boolean);
     const favs = S.favIds().filter(id => db.byId.has(id));
     const copies = owned.reduce((sum,c) => sum + S.owned(c.id), 0);
-    $("coll-summary").textContent = (edition ? O.edition(edition).label : "日本語版") + "　登録 " + owned.length + "種（" + copies + "枚）　お気に入り " + favs.length + "枚";
+    const editionLabel = edition ? O.edition(edition).label : "日本語版";
+    $("coll-summary").textContent = ui(editionLabel + "　登録 " + owned.length + "種（" + copies + "枚）　お気に入り " + favs.length + "枚",
+      `${t(editionLabel)} · ${count(owned.length,"種","unique card")} · ${count(copies,"枚","copy","copies")} · ${count(favs.length,"枚","favorite")}`);
     const sets = db.sets.map(set => Object.assign({set}, setCompletion(set)));
     const started = sets.filter(s => s.owned).sort((a,b) => b.rate - a.rate);
     const rows = [
-      {label:"お気に入りファイル", sub:favs.length + "枚", ic:"star", open:() => push({type:"binder", name:"FAVORITE", edition, mode:"collection", showMissing:true, source:{kind:"fav"}})},
-      {label:"所持カードファイル", sub:owned.length + "種", ic:"dex", open:() => push({type:"binder", name:"OWNED", edition, mode:"collection", showMissing:true, source:{kind:"owned"}})},
+      {label:"お気に入りファイル", sub:count(favs.length,"枚","card"), ic:"star", open:() => push({type:"binder", name:"FAVORITE", edition, mode:"collection", showMissing:true, source:{kind:"fav"}})},
+      {label:"所持カードファイル", sub:count(owned.length,"種","card"), ic:"dex", open:() => push({type:"binder", name:"OWNED", edition, mode:"collection", showMissing:true, source:{kind:"owned"}})},
       {label:"本棚から パックを えらぶ", sub:"コンプ率つき", ic:"shelf", open:() => push({type:"shelf", name:"SHELF", edition, mode:"collection"})},
       ...started.map(s => ({label:s.set.label || s.set.name, sub:s.owned + "/" + s.total, rate:s.rate, color:SERIES_COLOR[s.set.series],
         open:() => openSet(s.set, "collection")})),
@@ -1269,8 +1309,8 @@
       button.className = "coll-row" + (i === desc.cursor ? " is-cursor" : "");
       button.innerHTML = (row.ic ? icon(row.ic) : '<span class="coll-dot"></span>') + '<span class="coll-label"></span><span class="coll-sub"></span>' +
         (row.rate != null ? '<span class="hp-bar"><i></i></span>' : "");
-      button.querySelector(".coll-label").textContent = row.label;
-      button.querySelector(".coll-sub").textContent = row.sub + (row.rate != null ? "　" + Math.round(row.rate * 100) + "%" : "");
+      button.querySelector(".coll-label").textContent = t(row.label);
+      button.querySelector(".coll-sub").textContent = t(row.sub) + (row.rate != null ? "　" + Math.round(row.rate * 100) + "%" : "");
       if(row.rate != null){
         button.style.setProperty("--rate", Math.max(2, Math.round(row.rate * 100)) + "%");
         button.style.setProperty("--dot", row.color);
@@ -1303,7 +1343,7 @@
       box.className = "compare-item" + (i === desc.cursor ? " is-cursor" : "");
       box.dataset.theme = theme.id;
       const title = document.createElement("h3");
-      title.textContent = theme.label;
+      title.textContent = t(theme.label);
       const page = document.createElement("div");
       page.className = "mini-binder";
       page.innerHTML = '<div class="binder-rings"><i></i><i></i><i></i></div>';
@@ -1322,11 +1362,11 @@
       sheet.append(grid);
       page.append(sheet);
       const text = document.createElement("p");
-      text.textContent = theme.desc;
+      text.textContent = t(theme.desc);
       const use = document.createElement("button");
       use.type = "button";
       use.className = "chip-btn";
-      use.textContent = theme.id === S.settings.theme ? "使用中" : "このテーマにする";
+      use.textContent = t(theme.id === S.settings.theme ? "使用中" : "このテーマにする");
       use.addEventListener("click",() => { desc.cursor = i; applyCompare(); });
       box.append(title, page, text, use);
       box.addEventListener("click",event => { if(event.target === use) return; desc.cursor = i; paintCompare(); });
@@ -1540,6 +1580,7 @@
   }));
   document.querySelectorAll(".d-shoulder").forEach(b => b.addEventListener("click",() => stepDetailTab(Number(b.dataset.dstep))));
 
+  applyLanguage();
   applyTheme();
   tick();
   setInterval(tick, 15000);

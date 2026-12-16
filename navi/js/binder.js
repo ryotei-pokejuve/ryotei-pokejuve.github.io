@@ -71,12 +71,9 @@
         empty.append(el("span","sleeve"));
         return empty;
       }
-      const owned = root.RN_STORE.owned(card.id);
-      const missing = state.mode === "collection" && !owned;
-      const button = el("button","pocket" + (missing ? " is-missing" : ""));
+      const button = el("button","pocket");
       button.type = "button";
       button.dataset.index = index;
-      button.setAttribute("aria-label", card.name + " " + card.set.name + " " + card.number + (missing ? " 未所持" : ""));
       if(card.image){
         const img = el("img","card-img");
         img.alt = "";
@@ -87,12 +84,21 @@
         img.src = root.RN_DATA.thumb(card, state.pw || 120);
         button.append(img);
       }else button.append(placeholder(card));
+      button.append(el("span","sleeve"));
+      updatePocketMarks(button,card);
+      if(index === state.cursor) button.classList.add("is-cursor");
+      return button;
+    }
+
+    function updatePocketMarks(button,card){
+      const owned = root.RN_STORE.owned(card.id);
+      const missing = state.mode === "collection" && !owned;
+      button.classList.toggle("is-missing",missing);
+      button.setAttribute("aria-label", card.name + " " + card.set.name + " " + card.number + (missing ? " · " + root.RN_I18N.text("未所持") : ""));
+      button.querySelectorAll(".missing-no,.own-badge,.fav-badge").forEach(mark => mark.remove());
       if(missing) button.append(el("span","missing-no",card.number || "?"));
       if(state.mode === "collection" && owned) button.append(el("span","own-badge","×" + owned));
       if(root.RN_STORE.isFav(card.id)) button.append(el("span","fav-badge","★"));
-      button.append(el("span","sleeve"));
-      if(index === state.cursor) button.classList.add("is-cursor");
-      return button;
     }
 
     function placeholder(card){
@@ -429,6 +435,13 @@
       setAnimate(value){ state.animate = value; },
       setSpread(value){ state.allowSpread = value; render(); },
       refresh: render,
+      refreshMarks(){
+        for(const sheet of sheets){
+          for(const button of sheet.querySelectorAll(".pocket[data-index]")){
+            updatePocketMarks(button,state.cards[Number(button.dataset.index)]);
+          }
+        }
+      },
       go, next: () => go(state.view + 1), prev: () => go(state.view - 1),
       goPage(page){ return go(Math.floor((page - 1) / sheetCount())); },
       moveCursor, showIndex, info, openCover,
