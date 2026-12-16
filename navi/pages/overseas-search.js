@@ -95,7 +95,7 @@
     }
 
     function packInfo(set){
-      const exactNameMatches = englishSetNames.get(compactKey(set.name)) || [];
+      const exactNameMatches = englishSetNames.get(compactKey(set.englishName || set.name)) || [];
       const ids = new Set([...(setLinks[set.id] || []), ...exactNameMatches]);
       const related = [...ids].map(id => japaneseSets.get(id)).filter(Boolean);
       const names = [...new Set(related.map(item => knownSetNames[item.id] || item.name)
@@ -107,7 +107,7 @@
         era,
         label: (names.length ? names[0] + " / " : (type ? type + " · " : "")) +
           set.name + (set.code ? " (" + set.code + ")" : ""),
-        search: compactKey([set.name, set.code, type, era, ...names, ...(packAliases[set.id] || []), ...related.map(item => item.code)].filter(Boolean).join(" "))
+        search: compactKey([set.name, set.englishName, set.code, type, era, ...names, ...(packAliases[set.id] || []), ...related.map(item => item.code)].filter(Boolean).join(" "))
       };
     }
 
@@ -129,8 +129,9 @@
       const speciesMatch = speciesNames.length
         ? new RegExp("(?:^|[^a-z0-9])(?:" + speciesNames.join("|") + ")(?=$|[^a-z0-9])") : null;
       return card => compactKey([card.name, card.subtitle].filter(Boolean).join(" ")).includes(wanted) ||
+        compactKey(card.englishName).includes(wanted) ||
         [...nameAliases(card)].some(name => compactKey(name).includes(wanted)) ||
-        Boolean(speciesMatch?.test(key(card.name)));
+        Boolean(speciesMatch?.test(key(card.englishName || card.name)));
     }
 
     return {packInfo, cardLabel, matchName};

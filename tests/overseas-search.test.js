@@ -62,9 +62,9 @@ test("distinguishes English rarity IDs, Japanese labels and cards without a know
 test("NAVI keeps repeated print numbers distinct and combines English file filters", async () => {
   const first = "english/test-one", second = "english/test-two";
   const app = {CARD_CORPUS:{
-    getEnglishCatalog: async () => ({
+    getCatalog: async (catalog) => ({
       sets: [{id:first,name:"First",released:{date:"2025-01-01"}},{id:second,name:"Second",released:{date:"2025-02-01"}}],
-      cards: [first,second].map((set,i) => ({id:"001",set,name:"Pikachu",number:{printed:"001/02"+i,short:"001"},
+      cards: [first,second].map((set,i) => ({id:"001",set,name:catalog === "zh-hans" ? "皮卡丘" : "Pikachu",englishName:"Pikachu",number:{printed:"001/02"+i,short:"001"},
         rarity:i ? "Illustration Rare" : "Common"})),
     }),
     getJapaneseSearchData: async () => ({
@@ -73,14 +73,17 @@ test("NAVI keeps repeated print numbers distinct and combines English file filte
     numberKey: number => (number || "").replace(/(^|\/)0+(?=\d)/g,"$1"),
     imageUrl: () => "",
   }};
-  for(const file of ["../navi/pages/overseas-search.js","../navi/js/english.js"]){
+  for(const file of ["../navi/pages/overseas-search.js","../navi/js/overseas.js"]){
     vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),"utf8"),{window:app});
   }
-  const catalog = app.RN_ENGLISH;
-  const db = await catalog.load();
+  const catalog = app.RN_OVERSEAS;
+  const [db,chinese] = await Promise.all([catalog.load("en"),catalog.load("zh-hans")]);
   assert.equal(db.byId.size,2);
-  assert.equal(catalog.search({name:"Pikachu",number:"1"}).length,2);
-  const [matched] = catalog.search({name:"ピカチュウ",number:"1/21",set:second,rarity:"Illustration Rare"});
+  assert.equal(catalog.search("en",{name:"Pikachu",number:"1"}).length,2);
+  const [matched] = catalog.search("en",{name:"ピカチュウ",number:"1/21",set:second,rarity:"Illustration Rare"});
   assert.equal(matched?.id,"en:english/test-two:001");
-  assert.equal(catalog.search({name:"ピカチュウ",number:"1/21",set:first}).length,0);
+  assert.equal(catalog.search("en",{name:"ピカチュウ",number:"1/21",set:first}).length,0);
+  assert.equal(catalog.search("zh-hans",{name:"皮卡丘",number:"1"}).length,2);
+  assert.equal(catalog.search("zh-hans",{name:"ピカチュウ",number:"1"}).length,2);
+  assert.equal(chinese.byId.has(matched.id),false);
 });

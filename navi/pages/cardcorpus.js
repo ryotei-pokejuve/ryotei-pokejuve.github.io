@@ -142,16 +142,19 @@
     return "overseas.html?" + new URLSearchParams({set: setId, id: cardId});
   }
 
-  async function getEnglishCatalog(){
-    var results = await Promise.all([get("sets/english"), get("cards/english", 25000)]);
+  async function getCatalog(catalog, language){
+    if(!slug.test(catalog)) throw new Error("CardCorpus: Invalid catalog");
+    var results = await Promise.all([get("sets/" + catalog), get("cards/" + catalog, 25000)]);
     if(!Array.isArray(results[0]?.sets) || !Array.isArray(results[1]?.cards)){
-      throw new Error("CardCorpus: English catalog unavailable");
+      throw new Error("CardCorpus: Catalog unavailable");
     }
     return {
       sets: results[0].sets,
-      cards: results[1].cards.filter(function(card){ return card.language === "en"; })
+      cards: results[1].cards.filter(function(card){ return card.language === language; })
     };
   }
+
+  function getEnglishCatalog(){ return getCatalog("english", "en"); }
 
   async function getJapaneseSearchData(){
     var loaded = await Promise.allSettled([
@@ -186,13 +189,17 @@
     };
   }
 
-  async function getEnglishCard(setId, cardId){
-    if(!setIdPattern.test(setId) || !setId.startsWith("english/") ||
+  async function getCatalogCard(setId, cardId, language){
+    if(!setIdPattern.test(setId) ||
       typeof cardId !== "string" || !cardIdPattern.test(cardId)) return null;
     var set = await get("sets/" + setId);
     if(set?.id !== setId) return null;
-    var card = set.cards.find(function(print){ return print.id === cardId && print.language === "en"; });
+    var card = set.cards.find(function(print){ return print.id === cardId && print.language === language; });
     return card ? {set: set, card: card} : null;
+  }
+
+  function getEnglishCard(setId, cardId){
+    return String(setId).startsWith("english/") ? getCatalogCard(setId, cardId, "en") : Promise.resolve(null);
   }
 
   async function getJapaneseCounterpart(setId, englishCard){
@@ -207,6 +214,6 @@
 
   window.CARD_CORPUS = {
     getJapaneseSet, findJapanesePrint, getJapaneseVariants, getCounterparts, getEnglishCatalog, getEnglishCard,
-    getJapaneseCounterpart, getJapaneseSearchData, englishCardUrl, imageUrl, numberKey
+    getJapaneseCounterpart, getJapaneseSearchData, getCatalog, getCatalogCard, externalCardUrl, englishCardUrl, imageUrl, numberKey
   };
 })();

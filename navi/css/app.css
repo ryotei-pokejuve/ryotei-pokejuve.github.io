@@ -79,7 +79,7 @@ button{cursor:pointer}
 .home-shortcuts nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
 .home-shortcuts a{padding:3px 0;color:var(--accent)}
 [data-theme="gba"] .home-shortcuts :is(p,a){color:var(--panel)}
-.english-search-note{grid-column:1/-1;margin:0;color:var(--sub);font-size:12px}
+.overseas-search-note{grid-column:1/-1;margin:0;color:var(--sub);font-size:12px}
 #d-japanese{display:inline-flex;margin-top:8px;color:var(--accent);text-decoration:none}
 #d-japanese-status{margin-top:8px}
 
