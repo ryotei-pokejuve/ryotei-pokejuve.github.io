@@ -1269,11 +1269,17 @@
     const img = floatImage(target.currentSrc || target.src);
     Object.assign(img.style,{left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px"});
     $("detail-slot").style.visibility = "hidden";
-    fade = panel.animate([{opacity:1},{opacity:0}],{duration:480, fill:"forwards"});
+    fade = panel.animate([{opacity:1},{opacity:0}],{duration:310,easing:"ease-out",fill:"forwards"});
     const start = flyTransform(from,to);
-    const hover = "translate(0px," + (-to.h * .28) + "px)";
-    done(img.animate([{transform:start},{transform:hover, offset:.7},{transform:"none"}],
-      {duration:480, easing:"cubic-bezier(.4,0,.2,1)"})).finally(() => { img.remove(); finish(); });
+    const slideDistance = Math.min(to.h * .6, 96);
+    const inserted = 100 * (1 - slideDistance / to.h);
+    // During insertion, the visible copy ends at the pocket opening as the card slides down.
+    const returnAnimation = img.animate([
+      {transform:start, clipPath:"inset(0 0 0% 0)", easing:"cubic-bezier(.3,.65,.35,1)"},
+      {offset:.62, transform:`translateY(-${slideDistance}px)`, clipPath:`inset(0 0 ${inserted}% 0)`, easing:"ease-in-out"},
+      {transform:"translateY(0)", clipPath:"inset(0 0 100% 0)"},
+    ], {duration:540, fill:"forwards"});
+    done(returnAnimation).finally(() => { img.remove(); finish(); });
   }
 
   function stepDetail(dir){
