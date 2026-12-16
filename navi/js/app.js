@@ -1115,17 +1115,29 @@
   function fillDetail(card, browsing){
     const slot = $("detail-slot");
     slot.replaceChildren();
+    const placeholder = document.createElement("div");
+    placeholder.className = "card-placeholder big";
+    placeholder.textContent = card.name;
+    slot.append(placeholder);
     if(card.image){
       const img = document.createElement("img");
       img.alt = card.name;
       img.referrerPolicy = "no-referrer";
-      img.src = D.full(card);
+      const pocketImage = card === detail.card ? binder.pocketFor(detail.index)?.querySelector("img") : null;
+      const preview = pocketImage?.naturalWidth ? pocketImage.currentSrc || pocketImage.src : "";
+      const full = D.full(card);
+      img.hidden = !preview;
+      placeholder.hidden = Boolean(preview);
+      img.addEventListener("load",() => { img.hidden = false; placeholder.hidden = true; });
+      img.addEventListener("error",() => { img.hidden = true; placeholder.hidden = false; });
+      img.src = preview || full;
       slot.append(img);
-    }else{
-      const box = document.createElement("div");
-      box.className = "card-placeholder big";
-      box.textContent = card.name;
-      slot.append(box);
+      if(preview && preview !== full){
+        const upgrade = new Image();
+        upgrade.referrerPolicy = img.referrerPolicy;
+        upgrade.addEventListener("load",() => { if(img.isConnected) img.src = full; },{once:true});
+        upgrade.src = full;
+      }
     }
     const overseas = Boolean(card.edition);
     $("d-pack").textContent = [O.edition(card.edition)?.label, card.set.series, card.set.name].filter(Boolean).map(t).join(" / ");
@@ -1199,15 +1211,16 @@
     if(detail || busy || !card) return;
     const source = pocket.querySelector(".card-img");
     detail = {card, index, pocket, tab:"info"};
+    setDetailBusy(true);
+    $("scr-binder").inert = true;
     sound("ok");
     fillDetail(card);
     setDetailTab("info");
     const panel = $("detail");
     panel.hidden = false;
-    const opened = detail;
     const shown = () => {
-      if(detail !== opened || busy) return;
       $("detail-slot").style.visibility = "";
+      setDetailBusy(false);
       $("d-close").focus({preventScroll:true});
     };
     if(!S.settings.anim || !source?.naturalWidth){ shown(); return; }
@@ -1217,33 +1230,30 @@
     panel.animate([{opacity:0},{opacity:1}],{duration:220});
     // Keep the real pocket image visible. The moving card is a separate copy.
     const img = floatImage(source.currentSrc || source.src);
-    opened.flight = img;
     $("detail-slot").style.visibility = "hidden";
     Object.assign(img.style,{left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px"});
     const start = flyTransform(from,to);
     const lift = flyTransform({x:from.x, y:from.y - from.h * .28, w:from.w, h:from.h}, to);
     done(img.animate([{transform:start},{transform:lift, offset:.3},{transform:"none"}],
-      {duration:520, easing:"cubic-bezier(.3,.7,.2,1)"})).then(() => {
+      {duration:520, easing:"cubic-bezier(.3,.7,.2,1)"})).finally(() => {
       img.remove();
-      if(opened.flight !== img) return;
-      opened.flight = null;
       shown();
     });
   }
 
-  function stopDetailFlight(){
-    detail.flight?.remove();
-    detail.flight = null;
-    $("detail-slot").style.visibility = "";
+  function setDetailBusy(value){
+    busy = value;
+    if(value) swipe = null;
+    $("detail").inert = value;
+    $("detail").setAttribute("aria-busy",String(value));
   }
 
   function closeDetail(next){
     if(!detail || busy) return;
     const {card, index} = detail;
-    stopDetailFlight();
+    setDetailBusy(true);
     if(detail.shown !== card) fillDetail(card);
     sound("back");
-    busy = true;
     const panel = $("detail");
     let fade;
     const finish = () => {
@@ -1251,9 +1261,10 @@
       panel.hidden = true;
       fade?.cancel();
       detail = null;
-      busy = false;
       binder.showIndex(index, true);
       binder.refreshMarks();
+      $("scr-binder").inert = false;
+      setDetailBusy(false);
       $("binder-host").focus({preventScroll:true});
       if(next) next();
     };
@@ -1287,12 +1298,18 @@
     const index = detail.index + dir;
     const card = binder.state.cards[index];
     if(!card) return;
-    stopDetailFlight();
     detail.index = index;
     detail.card = card;
     sound("move");
     fillDetail(card);
-    if(S.settings.anim) $("detail-slot").animate([{transform:"translateX(" + (dir * 24) + "px)", opacity:.3},{transform:"none", opacity:1}],{duration:200});
+    if(!S.settings.anim) return;
+    const focused = $("detail").contains(document.activeElement) ? document.activeElement : $("d-close");
+    setDetailBusy(true);
+    const change = $("detail-slot").animate([{transform:"translateX(" + (dir * 24) + "px)", opacity:.3},{transform:"none", opacity:1}],{duration:200});
+    done(change).finally(() => {
+      setDetailBusy(false);
+      (focused.disabled ? $("d-close") : focused).focus({preventScroll:true});
+    });
   }
 
   /* ---------- collection ---------- */
@@ -1408,6 +1425,7 @@
   }
 
   function action(key, event){
+    if(busy) return false;
     if(detail){
       if(key === "Escape" || key === "b") closeDetail();
       else if(key === "ArrowLeft") stepDetail(-1);
@@ -1417,7 +1435,7 @@
       else return false;
       return true;
     }
-    if(busy || !current) return false;
+    if(!current) return false;
     if(key === "Escape"){ back(); return true; }
     if(key === "Home"){ goHome(); return true; }
     if(key === "Select"){ openSearch(); return true; }
@@ -1473,6 +1491,24 @@
       return true;
     }
     return false;
+  }
+
+  // A gesture that began during a transition stays blocked until its click or cancellation,
+  // even if the animation finishes while the pointer is still held down.
+  const blockedPresses = new Set();
+  function guardTransitionInput(event){
+    const {type,pointerId} = event;
+    if(type === "keydown" && (event.altKey || event.ctrlKey || event.metaKey)) return;
+    if(type === "pointerdown") blockedPresses.delete(pointerId);
+    const wasBlocked = blockedPresses.has(pointerId);
+    if(type === "click" || type === "pointercancel") blockedPresses.delete(pointerId);
+    else if(busy && (type === "pointerdown" || type === "pointerup")) blockedPresses.add(pointerId);
+    if(!busy && !wasBlocked) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+  for(const event of ["pointerdown","pointerup","pointercancel","click","keydown"]){
+    document.addEventListener(event,guardTransitionInput,true);
   }
 
   document.addEventListener("keydown",event => {
