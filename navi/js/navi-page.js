@@ -10,7 +10,7 @@
   }catch { root.dataset.theme = "digital"; }
   if(!root.hasAttribute("data-navi-embedded")){
     const analytics=document.createElement("script");
-    analytics.src=new URL("analytics.js?v=1",document.currentScript.src);
+    analytics.src=new URL("analytics.js?v=2",document.currentScript.src);
     analytics.async=true;
     document.head.appendChild(analytics);
     return;

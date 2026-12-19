@@ -62,7 +62,7 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="stylesheet" href="/navi/css/themes.css?v=15">
 <link rel="stylesheet" href="/navi/css/discovery.css?v=1">
 <script defer src="/navi/js/discovery.js?v=2"></script>
-<script defer src="/navi/js/analytics.js?v=1"></script>
+<script defer src="/navi/js/analytics.js?v=2"></script>
 </head>
 <body>
 <main class="discovery">

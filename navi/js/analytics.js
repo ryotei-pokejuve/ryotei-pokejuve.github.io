@@ -1,8 +1,8 @@
 (function(){
   "use strict";
   // Set the GA4 web stream measurement ID here once it has been issued.
-  const measurementId="";
-  if(!/^G-[A-Z0-9]+$/.test(measurementId)||window.parent!==window||navigator.globalPrivacyControl||navigator.doNotTrack==="1")return;
+  const measurementId="G-CGCQLMCPF3";
+  if(!/^G-[A-Z0-9]+$/.test(measurementId)||location.hostname!=="ryotei.blog"||window.parent!==window||navigator.globalPrivacyControl||navigator.doNotTrack==="1")return;
   window.dataLayer=window.dataLayer||[];
   function gtag(){window.dataLayer.push(arguments);}
   const script=document.createElement("script");
