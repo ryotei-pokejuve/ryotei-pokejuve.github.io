@@ -285,7 +285,13 @@
   }
 
   function openPage(label, path){
-    push({type:"page", name:"NAVI", label, url:new URL(path, PAGE_BASE)});
+    const url = new URL(path, PAGE_BASE);
+    // Give modified market HTML a new cache key on GitHub Pages.
+    if(["search.html","price.html","card.html"].some(name => url.pathname === new URL(name,PAGE_BASE).pathname) &&
+        url.origin === PAGE_BASE.origin){
+      url.searchParams.set("v","market-2");
+    }
+    push({type:"page", name:"NAVI", label, url});
   }
 
   function renderPage(desc){

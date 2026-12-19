@@ -28,9 +28,9 @@
       <a class="price-link" href="deck.html">デッキ作成</a>
       <a class="price-link" href="overseas.html">海外版カード一覧</a>
     </div>
-    <div class="market-heading"><h1 id="brand">カード相場検索</h1><a class="market-secondary" href="price.html">Shorts価格一覧 ↗</a></div>
-    <button id="search-panel-toggle" type="button" aria-expanded="true" aria-controls="search-panel">検索を閉じる ▲</button>
-    <div id="search-panel">
+    <div class="market-heading"><h1 id="brand">カード相場検索</h1><a class="market-secondary" href="price.html?v=market-2">Shorts価格一覧 ↗</a></div>
+    <button id="search-panel-toggle" type="button" aria-expanded="false" aria-controls="search-panel">検索を開く ▼</button>
+    <div id="search-panel" class="closed">
 
     <form id="search-form">
       <label class="search-control">
@@ -430,12 +430,9 @@
     els.searchPanel.classList.toggle("closed", !open);
     els.searchPanelToggle.setAttribute("aria-expanded", open ? "true" : "false");
     els.searchPanelToggle.textContent = open ? "検索を閉じる ▲" : "検索を開く ▼";
-    try{ sessionStorage.setItem("cardSearchPanelOpen", open ? "1" : "0"); }catch(_e){}
   }
 
-  var savedPanelOpen = null;
-  try{ savedPanelOpen = sessionStorage.getItem("cardSearchPanelOpen"); }catch(_e){}
-  setSearchPanelOpen(savedPanelOpen !== "0");
+  setSearchPanelOpen(false);
 
   els.searchPanelToggle.addEventListener("click", function(){
     setSearchPanelOpen(els.searchPanel.classList.contains("closed"));
@@ -668,7 +665,7 @@
   function createCardTile(card){
     var a = document.createElement("a");
     a.className = "card-tile";
-    a.href = "card.html?id=" + encodeURIComponent(card.id);
+    a.href = "card.html?v=market-2&id=" + encodeURIComponent(card.id);
 
     var safeUrl = MARKET.sanitizeImageUrl(card.image_url);
     if(safeUrl){
