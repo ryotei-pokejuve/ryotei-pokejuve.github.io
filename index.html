@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>りょていのサイト｜ポケカ開封・引退品のYouTube動画</title>
-  <meta name="description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
+  <title>ポケカ図鑑・買取比較・デッキ作成｜りょていナビ</title>
+  <meta name="description" content="ポケモンカードの収録パックやカード名・型番を検索。国内外の図鑑、所持カード管理、買取価格比較、デッキ作成と一人回しを無料で使えるりょていナビ。">
   <link rel="canonical" href="https://ryotei.blog/">
-  <meta property="og:title" content="りょていのサイト｜ポケカ開封・引退品のYouTube動画">
-  <meta property="og:description" content="ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。">
+  <meta property="og:title" content="ポケカ図鑑・買取比較・デッキ作成｜りょていナビ">
+  <meta property="og:description" content="ポケモンカードの収録パックやカード名・型番を検索。国内外の図鑑、所持カード管理、買取価格比較、デッキ作成と一人回しを無料で使えるりょていナビ。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ryotei.blog/">
+  <meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
   <meta name="google-adsense-account" content="ca-pub-3405662051867998">
 <link rel="icon" href="navi/assets/ryotei.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <link rel="stylesheet" href="navi/css/themes.css?v=15">
-<link rel="stylesheet" href="navi/css/app.css?v=24">
+<link rel="stylesheet" href="navi/css/app.css?v=25">
 <script>
   (() => {
     const oldSection = /^#(?:videos|shorts|pokeca|live|achievements|profile|history|blog|sns|market)$/;
@@ -271,13 +272,15 @@
     <p class="hint" id="hint"></p>
   </div>
   <footer class="home-shortcuts" id="home-shortcuts">
-    <p>ポケカの収録カードを探して、作ったデッキで一人回しを試せます。</p>
+    <p>ポケカ図鑑・買取比較・デッキ作成・所持カード管理</p>
     <nav aria-label="カード図鑑とガイド">
-      <a href="search.html">日本語版カード図鑑</a>
-      <a href="overseas.html" id="overseas-home-link">海外版カード図鑑</a>
-      <a href="pikachu-151-guide.html">日本語版と海外版の違い</a>
-      <a href="deck.html">デッキ作成</a>
-      <a href="blog.html#featured-guide">カードガイド一覧</a>
+      <a href="navi/pages/search.html" data-navi-shortcut>カード検索</a>
+      <a href="packs/">収録パック一覧</a>
+      <a href="navi/pages/overseas.html" id="overseas-home-link">海外版図鑑</a>
+      <a href="tools.html">無料ツール一覧</a>
+      <a href="navi/pages/buyback.html" data-navi-shortcut>買取メモ</a>
+      <a href="navi/pages/deck.html" data-navi-shortcut>デッキ作成</a>
+      <a href="navi/pages/blog.html#featured-guide" data-navi-shortcut>カードガイド</a>
     </nav>
   </footer>
   <p class="home-shortcuts" id="overseas-credit" hidden>海外版カードデータ：<a href="https://www.cardcorpus.com/docs/download" target="_blank" rel="noopener">CardCorpus（CC BY 4.0）</a></p>
@@ -292,6 +295,7 @@
 <script src="navi/pages/overseas-search.js?v=navi-overseas-1"></script>
 <script src="navi/js/overseas.js?v=1"></script>
 <script src="content.js?v=navi-video-1"></script>
-<script src="navi/js/app.js?v=30"></script>
+<script src="navi/js/analytics.js?v=1"></script>
+<script src="navi/js/app.js?v=31"></script>
 </body>
 </html>

@@ -2,15 +2,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const title = 'りょていのサイト｜ポケカ開封・引退品のYouTube動画';
-const description = 'ポケモンカードの開封や引退品を中心に発信する、りょていのYouTube活動サイト。投稿動画、Shorts、ライブ配信、カード相場検索をまとめています。';
+const title = 'ポケカ図鑑・買取比較・デッキ作成｜りょていナビ';
+const description = 'ポケモンカードの収録パックやカード名・型番を検索。国内外の図鑑、所持カード管理、買取価格比較、デッキ作成と一人回しを無料で使えるりょていナビ。';
 const canonicalUrl = 'https://ryotei.blog/';
 
-assert.match(html, new RegExp(`<title>${title}</title>`), 'the existing title remains unchanged');
+assert.match(html, new RegExp(`<title>${title}</title>`), 'the public title describes NAVI');
 assert.match(
   html,
   new RegExp(`<meta name="description" content="${description}">`),
-  'the existing description remains unchanged',
+  'the description describes current features',
 );
 assert.match(html, new RegExp(`<link rel="canonical" href="${canonicalUrl}">`));
 assert.match(html, new RegExp(`<meta property="og:title" content="${title}">`));
@@ -29,7 +29,7 @@ const blogHtml = fs.readFileSync('blog.html', 'utf8');
 const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
 const robots = fs.readFileSync('robots.txt', 'utf8');
 
-for (const page of ['search.html', 'overseas.html', guide]) {
+for (const page of ['navi/pages/search.html', 'navi/pages/overseas.html', 'navi/pages/buyback.html', 'navi/pages/deck.html', 'tools.html']) {
   assert.ok(html.includes('href="' + page + '"'), page + ' is linked in the static homepage');
   assert.ok(sitemap.includes('<loc>' + canonicalUrl + page + '</loc>'), page + ' is in the sitemap');
 }
@@ -47,7 +47,8 @@ for (const page of newGuides) {
   assert.ok(contents.includes('<link rel="canonical" href="' + canonicalUrl + page + '">'));
   assert.match(contents, /<article class="window guide">/);
 }
-assert.ok(html.includes('href="blog.html#featured-guide"'));
+assert.ok(html.includes('href="navi/pages/blog.html#featured-guide"'));
+assert.ok(html.includes('href="packs/"'));
 
 for (const page of ['search.html', 'price.html']) {
   const contents = fs.readFileSync(page, 'utf8');
@@ -59,9 +60,9 @@ assert.match(html, /name="google-adsense-account"/);
 const packDirectory = fs.readFileSync('pack.html', 'utf8');
 const m7Pack = fs.readFileSync('pack-m7.html', 'utf8');
 assert.match(packDirectory, /href="pack-m7\.html"/);
-assert.match(m7Pack, /rel="canonical" href="https:\/\/ryotei\.blog\/pack-m7\.html"/);
+assert.match(m7Pack, /rel="canonical" href="https:\/\/ryotei\.blog\/packs\/m7\.html"/);
 assert.match(m7Pack, /<time datetime="2026-11-27"/);
-assert.match(sitemap, /<loc>https:\/\/ryotei\.blog\/pack-m7\.html<\/loc>/);
+assert.match(sitemap, /<loc>https:\/\/ryotei\.blog\/packs\/m7\.html<\/loc>/);
 assert.doesNotMatch(packDirectory + m7Pack, /adsbygoogle|googlesyndication/);
 
 console.log('TASK-003 SEO metadata contract test: PASS');

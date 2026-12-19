@@ -177,6 +177,7 @@
     $("overseas-credit").hidden = !desc.edition;
     $("screen-name").textContent = desc.name || "MENU";
     screen.dataset.screen = desc.type;
+    window.RN_ANALYTICS?.screen(desc);
     ({list:renderList, shelf:renderShelf, binder:renderBinder, collection:renderCollection,
       compare:renderCompare, video:renderVideo, page:renderPage})[desc.type](desc);
   }
@@ -289,7 +290,7 @@
     // Give modified market HTML a new cache key on GitHub Pages.
     if(["search.html","price.html","card.html"].some(name => url.pathname === new URL(name,PAGE_BASE).pathname) &&
         url.origin === PAGE_BASE.origin){
-      url.searchParams.set("v","market-6");
+      url.searchParams.set("v","market-7");
     }
     push({type:"page", name:"NAVI", label, url});
   }
@@ -454,7 +455,7 @@
       sub("MARKET","カード相場","market","カードの 相場と ショート動画で のせた 価格を みられます。",[
         pageItem("相場を調べる","search.html","カード名や 型番から 参考価格を さがします。","search"),
         pageItem("ショート価格","price.html","ショート動画で のせた カードの 価格です。","market"),
-        pageItem("買取メモ","buyback.html?v=4","売りたいカードと店舗の買取価格を記録して比較します。","market"),
+        pageItem("買取メモ","buyback.html?v=5","売りたいカードと店舗の買取価格を記録して比較します。","market"),
       ]),
       sub("GUIDE","カードガイド","guide","カードの 調べ方を まとめた 記事です。",[
         pageItem("一人回しで初手をチェック","solo-practice-opening-hand-guide.html","サンプルデッキで 初手7枚を たしかめる 方法です。","guide"),
@@ -1627,6 +1628,10 @@
   $("binder-back").addEventListener("click",() => { if(!$("search-drawer").hidden) toggleDrawer(false, true); back(); });
   $("shelf-q").addEventListener("input", filterShelf);
   $("overseas-search").addEventListener("click", () => openOverseasSearch(current.edition));
+  document.querySelectorAll("[data-navi-shortcut]").forEach(link=>link.addEventListener("click",event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();openPage(link.textContent.trim(),link.href);
+  }));
   $("overseas-home-link")?.addEventListener("click", event => {
     if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -1711,6 +1716,9 @@
   tick();
   setInterval(tick, 15000);
   showScreen({type:"list", name:"MENU", items:null});
+  const initialView=new URLSearchParams(location.search).get("view");
+  if(initialView==="overseas")openOverseasMenu("dex");
+  else if(initialView==="collection")needData(()=>push({type:"collection",name:"COLLECTION"}));
   // card data is only JSON (no images): warm it after the first paint for the records panel.
   setTimeout(() => D.load().then(() => { if(current?.type === "list") records(); }, () => {}), 300);
   focusScreen();

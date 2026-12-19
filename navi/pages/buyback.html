@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="売りたいポケモンカードを登録して店舗ごとの買取見積もりを比較するメモ。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' https: blob: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co https://pokemon.cardcorpus.com https://cdn.jsdelivr.net; frame-src 'none';">
-<title>買取メモ｜りょていナビ</title>
+<meta name="description" content="ポケカの売却予定カードを登録し、カードラッシュ・晴れる屋2・任意の店舗の参考買取価格を数量ごとに比較。CSV保存にも対応しています。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' https://www.googletagmanager.com; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' https: blob: data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co https://pokemon.cardcorpus.com https://cdn.jsdelivr.net https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src 'none';">
+<title>ポケカ買取価格比較・買取メモ 無料｜りょていナビ</title>
+<link rel="canonical" href="https://ryotei.blog/navi/pages/buyback.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ポケカ買取価格比較・買取メモ 無料｜りょていナビ">
+<meta property="og:description" content="ポケカの売却予定カードを登録し、カードラッシュ・晴れる屋2・任意の店舗の参考買取価格を数量ごとに比較。CSV保存にも対応しています。">
+<meta property="og:url" content="https://ryotei.blog/navi/pages/buyback.html">
+<meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/buyback.css?v=3">
-<script src="../js/navi-page.js?v=15"></script>
+<script src="../js/navi-page.js?v=16"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script defer src="../../market.js?v=catalog-price-1"></script>
 <script defer src="../js/data.js?v=15"></script>
@@ -20,7 +26,7 @@
 <body>
 <main class="memo">
   <a href="../" data-navi-top>← トップへ</a>
-  <header class="memo-heading"><h1>買取メモ</h1><div class="memo-top-actions"><button id="export" type="button" disabled>CSV保存</button></div></header>
+  <header class="memo-heading"><div><h1>買取メモ</h1><p>ポケカの買取価格を店舗ごとに比較</p></div><div class="memo-top-actions"><button id="export" type="button" disabled>CSV保存</button></div></header>
   <section class="memo-panel" aria-labelledby="totals-title">
     <h2 id="totals-title">買取見積もり <span id="card-count"></span></h2>
     <div id="totals" class="totals"></div>

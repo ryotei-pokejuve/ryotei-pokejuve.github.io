@@ -55,7 +55,7 @@ for (const relativeFile of finalizedFeatureSources) {
 
   assert.doesNotMatch(source, audioElementPattern, `${relativeFile} must not embed audio elements`);
   assert.doesNotMatch(source, audioAssetPattern, `${relativeFile} must not reference audio files`);
-  assert.doesNotMatch(source, externalImagePattern, `${relativeFile} must not reference external images`);
+  assert.doesNotMatch(source.replace(/https:\/\/ryotei\.blog(?=\/)/g, ""), externalImagePattern, `${relativeFile} must not reference external images`);
   assert.doesNotMatch(
     source,
     suspiciousGameAssetPathPattern,

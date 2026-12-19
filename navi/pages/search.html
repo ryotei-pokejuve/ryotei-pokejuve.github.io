@@ -3,9 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>カード相場検索 - りょていのサイト</title>
-<meta name="description" content="ポケモンカードをカード名やパックから一覧で探せます。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co; frame-src 'none';">
+<title>ポケモンカード検索・型番・レアリティ・相場｜りょていナビ</title>
+<link rel="canonical" href="https://ryotei.blog/navi/pages/search.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ポケモンカード検索・型番・レアリティ・相場｜りょていナビ">
+<meta property="og:description" content="ポケカをカード名、型番、パック、レアリティ、イラストレーターから検索。カード画像や詳細情報、登録済みの参考相場を確認できます。">
+<meta property="og:url" content="https://ryotei.blog/navi/pages/search.html">
+<meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
+<meta name="description" content="ポケカをカード名、型番、パック、レアリティ、イラストレーターから検索。カード画像や詳細情報、登録済みの参考相場を確認できます。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' https: data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src 'none';">
 
 <link rel="icon" type="image/jpg" href="ryotei.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +22,7 @@
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/market-page.css?v=1">
-<script src="../js/navi-page.js?v=15"></script>
+<script src="../js/navi-page.js?v=16"></script>
 </head>
 <body class="market-search">
 
@@ -28,7 +34,7 @@
       <a class="price-link" href="deck.html">デッキ作成</a>
       <a class="price-link" href="overseas.html">海外版カード一覧</a>
     </div>
-    <div class="market-heading"><h1 id="brand">カード相場検索</h1><a class="market-secondary" href="buyback.html?v=4">買取メモ ↗</a><a class="market-secondary" href="price.html?v=market-6">Shorts価格一覧 ↗</a></div>
+    <div class="market-heading"><h1 id="brand">カード相場検索</h1><a class="market-secondary" href="buyback.html?v=5">買取メモ ↗</a><a class="market-secondary" href="price.html?v=market-7">Shorts価格一覧 ↗</a></div>
     <button id="search-panel-toggle" type="button" aria-expanded="false" aria-controls="search-panel">検索を開く ▼</button>
     <div id="search-panel" class="closed">
 
@@ -665,7 +671,7 @@
   function createCardTile(card){
     var a = document.createElement("a");
     a.className = "card-tile";
-    a.href = "card.html?v=market-6&id=" + encodeURIComponent(card.id);
+    a.href = "card.html?v=market-7&id=" + encodeURIComponent(card.id);
 
     var safeUrl = MARKET.sanitizeImageUrl(card.image_url);
     if(safeUrl){

@@ -3,9 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ポケモンカードを収録パック別に探せる図鑑。パック名やセット記号で絞り込み、収録カードを一覧で確認できます。">
-  <title>パック図鑑｜りょていのサイト</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://pokemon.cardcorpus.com https://idnhamxtwxfcxflenxko.supabase.co; frame-src 'none';">
+  <meta name="description" content="ポケカの収録パック・構築デッキ・プロモをパック名やセット記号から検索。発売日や収録カードの画像・番号・レアリティを確認できます。">
+  <title>ポケモンカード パック図鑑・収録カード一覧｜りょていナビ</title>
+<link rel="canonical" href="https://ryotei.blog/navi/pages/pack.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ポケモンカード パック図鑑・収録カード一覧｜りょていナビ">
+<meta property="og:description" content="ポケカの収録パック・構築デッキ・プロモをパック名やセット記号から検索。発売日や収録カードの画像・番号・レアリティを確認できます。">
+<meta property="og:url" content="https://ryotei.blog/navi/pages/pack.html">
+<meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://pokemon.cardcorpus.com https://idnhamxtwxfcxflenxko.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src 'none';">
   <link rel="icon" type="image/jpg" href="ryotei.jpg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
   <link rel="stylesheet" href="pack.css">
@@ -15,7 +21,7 @@
   <script defer src="pack.js?v=2"></script>
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
-<script src="../js/navi-page.js?v=15"></script>
+<script src="../js/navi-page.js?v=16"></script>
 </head>
 <body>
 <main class="pack-shell">
@@ -31,6 +37,7 @@
       <p id="pack-release" class="release" hidden></p>
       <p id="pack-intro" class="pack-intro">日本語版のパック名やセット記号から、収録カードを探せます。</p>
       <div id="pack-featured" class="pack-links">
+        <a href="/packs/">歴代パックの収録カード一覧</a>
         <a href="pack-m7.html">ハドウシーカー（M7）の収録カード</a>
         <a href="https://www.pokemon-card.com/products/index.html?productType=expansion">公式のパッケージ画像一覧</a>
       </div>

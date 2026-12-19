@@ -47,9 +47,18 @@ git push
 
 新しい日本語拡張パックは GitHub Actions で定期同期します。手動実行、履歴の確認、画像を登録する場合の手順は [カードデータ同期](docs/card-catalog-sync.md) を参照してください。
 
-## Google Analytics
+## Google検索とアクセス解析
 
-`index.html` と `lain.html` それぞれの末尾にある `GA_MEASUREMENT_ID` に測定ID（`G-XXXXXXXXXX`）を入れるだけで有効化（両方に同じIDを入れる）。
+トップページから利用できる主要ツールのリンクと検索用タイトルを設定しています。公開サイトのサイトマップは `https://ryotei.blog/sitemap.xml` です。Google Search Consoleでサイトを確認した後、このサイトマップを送信できます。
+
+検索用のパック一覧と収録カードページは `navi/data/sets.json` と `navi/data/cards.json` の公開カタログから生成します。カタログの更新を公開する際に生成内容も更新してください。
+
+```bash
+python tools/build_search_catalog.py
+python tools/build_search_catalog.py --check
+```
+
+Google Analytics 4を利用する場合は、ウェブデータストリームの測定ID（`G-XXXXXXXXXX`）を `navi/js/analytics.js` の `measurementId` に設定します。空欄の間はタグを読み込みません。設定後はGA4のリアルタイムレポートで計測を確認できます。
 
 ## YouTube導線
 

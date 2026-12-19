@@ -872,3 +872,5 @@ button{cursor:pointer}
   .d-same{max-height:none; grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
   .d-tab{font-size:12px}
 }
+.home-shortcuts nav a{font-size:11px}
+@media(max-width:480px){.home-shortcuts{padding:4px 3px 0}.home-shortcuts p{font-size:11px}.home-shortcuts nav{gap:0 9px}.home-shortcuts nav a{padding:2px 0}}
