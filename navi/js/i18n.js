@@ -123,6 +123,8 @@
     "相場を調べる":"Look Up Prices",
     "カード名や 型番から 参考価格を さがします。":"Find reference prices by card name or number.",
     "ショート価格":"Prices from Shorts",
+    "買取メモ":"Buyback Memo",
+    "売りたいカードと店舗の買取価格を記録して比較します。":"Record cards you want to sell and compare buyback prices across shops.",
     "ショート動画で のせた カードの 価格です。":"See prices for cards featured in Shorts.",
     "カードガイド":"Card Guides",
     "カードの 調べ方を まとめた 記事です。":"Guides to finding and identifying Pokémon cards.",

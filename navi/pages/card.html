@@ -150,7 +150,7 @@
 </head>
 <body class="market-detail">
 <main class="page">
-  <a class="back" id="back-link" href="search.html?v=market-2">← 検索結果へもどる</a>
+  <a class="back" id="back-link" href="search.html?v=market-3">← 検索結果へもどる</a>
   <div id="loading">読み込み中…</div>
   <div id="error" class="error" style="display:none">カード情報を読み込めませんでした。</div>
   <section id="content" style="display:none">
@@ -171,6 +171,7 @@
       <a id="cardrush-buy-link" class="store-search-link" href="https://cardrush.media/pokemon/buying_prices" target="_blank" rel="noopener noreferrer">カードラッシュの買取表</a>
       <a id="hareruya2-buy-link" class="store-search-link" target="_blank" rel="noopener noreferrer" style="display:none">晴れる屋2の買取</a>
       <a id="mercari-link" class="store-search-link" href="https://jp.mercari.com/" target="_blank" rel="noopener noreferrer" style="display:none">メルカリで探す</a>
+      <a id="buyback-add-link" class="store-search-link" href="buyback.html?v=1">買取メモに追加</a>
       <a id="deck-add-link" class="store-search-link" href="deck.html">デッキに追加</a>
       <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
     </div>
@@ -713,6 +714,7 @@
 
   Promise.all([MARKET.getCard(id), MARKET.getCardMarketPrices(id)]).then(function(result){
     var card = result[0], prices = result[1];
+    document.getElementById("buyback-add-link").href="buyback.html?v=1&add="+encodeURIComponent(id);
     if(!card) throw new Error("card not found");
     document.title = (card.name || "カード詳細") + "｜りょていのサイト";
     document.getElementById("card-name").textContent = card.name || "";
