@@ -8,14 +8,14 @@
 <title>買取メモ｜りょていナビ</title>
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
-<link rel="stylesheet" href="../css/buyback.css?v=1">
+<link rel="stylesheet" href="../css/buyback.css?v=2">
 <script src="../js/navi-page.js?v=15"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script defer src="../../market.js?v=catalog-price-1"></script>
 <script defer src="../js/data.js?v=15"></script>
 <script defer src="cardcorpus.js?v=4"></script>
-<script defer src="buyback-data.js?v=1"></script>
-<script defer src="buyback.js?v=2"></script>
+<script defer src="buyback-data.js?v=2"></script>
+<script defer src="buyback.js?v=3"></script>
 </head>
 <body>
 <main class="memo">
@@ -27,11 +27,26 @@
     <div class="best-total"><span>カードごとの最高額の合計</span><strong id="best-total">―</strong><small id="best-coverage"></small></div>
     <p class="muted">入力済みの金額のみ集計。未確認の価格は空欄のままにできます。</p>
   </section>
+  <details class="memo-panel stores">
+    <summary>＋ 店舗を追加・管理 <span id="store-count" class="muted"></span></summary>
+    <p class="muted">お好きな買取店を追加できます。登録後は全カードの価格欄と合計に反映されます。</p>
+    <div id="stores"></div>
+    <form id="store-form" class="store-form">
+      <label>店舗名<input id="store-name" required maxlength="40" placeholder="近所のカードショップ"></label>
+      <label>買取ページURL（任意）<input id="store-url" type="url" maxlength="500" placeholder="https://"></label>
+      <button id="store-submit" class="primary" type="submit" disabled>店舗を追加</button>
+    </form>
+    <p id="store-status" class="muted" role="status"></p>
+  </details>
   <section class="memo-panel" aria-labelledby="add-title">
     <h2 id="add-title">カードを追加</h2>
     <form id="find-form" class="find-form">
       <label>カード名<input id="name-query" type="search" placeholder="ピカチュウ" maxlength="100"></label>
       <label>型番・セット記号<input id="number-query" type="search" placeholder="173/165、SV2a" maxlength="80"></label>
+      <div class="pack-search">
+        <label>パック名・セット記号<input id="pack-filter" type="search" maxlength="100" placeholder="例：ポケモンカード151" disabled></label>
+        <label>収録パックを選択<select id="pack-query" disabled><option value="">すべてのパック</option></select></label>
+      </div>
       <button id="find-submit" class="primary" type="submit" disabled>検索</button>
     </form>
     <div class="photo-actions">
@@ -51,15 +66,7 @@
     <div id="cards"></div>
     <p id="empty" class="muted">カードを検索して追加してください。</p>
   </section>
-  <details class="memo-panel stores">
-    <summary>店舗の追加・管理</summary>
-    <div id="stores"></div>
-    <form id="store-form" class="store-form">
-      <label>店舗名<input id="store-name" required maxlength="40" placeholder="近所のカードショップ"></label>
-      <label>買取ページURL（任意）<input id="store-url" type="url" maxlength="500" placeholder="https://"></label>
-      <button id="store-submit" class="primary" type="submit" disabled>店舗を追加</button>
-    </form>
-  </details>
+
   <p class="muted">登録済みの参考買取価格は確認日を表示します。各店舗の最新価格を確認して入力・修正できます。写真の読み取りには <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> を使用しています。</p>
 </main>
 </body>

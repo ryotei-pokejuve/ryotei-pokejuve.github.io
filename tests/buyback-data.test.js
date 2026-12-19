@@ -21,3 +21,14 @@ test("matches names with card numbers and returns OCR candidates without auto-se
   assert.deepEqual(M.search(cards,"ぴかちゅう","SV2a 173/165"),[cards[0]]);
   assert.equal(M.photoCandidates(cards,"ピカチュウ SV2a 173/165")[0],cards[0]);
 });
+test("pack search lists all cards in a selected set and combines other filters",()=>{
+  const a={id:"sv2a",name:"ポケモンカード151",code:"SV2a"};
+  const b={id:"s1",name:"ソード",code:"S1"};
+  const cards=[{name:"ピカチュウ",number:"173",set:a},{name:"ミュウ",number:"151",set:a},{name:"ピカチュウ",number:"173",set:b}];
+  assert.deepEqual(M.findSets([a,b],"151"),[a]);
+  assert.deepEqual(M.findSets([a,b],"ｓｖ２ａ"),[a]);
+  assert.deepEqual(M.search(cards,"","",["sv2a"]),cards.slice(0,2));
+  assert.deepEqual(M.search(cards,"ピカチュウ","173",["sv2a"]),[cards[0]]);
+  assert.deepEqual(M.search(cards,"","",[]),[]);
+  assert.deepEqual(M.search(cards,"",""),[]);
+});

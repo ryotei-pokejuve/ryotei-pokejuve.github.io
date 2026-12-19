@@ -30,11 +30,16 @@
     }
     return {stores,entries};
   }
-  function search(cards,name,number){
+  function findSets(sets,query){
+    const q=normalize(query);
+    return q?sets.filter(set=>normalize(set.name).includes(q)||normalize(set.code).includes(q)):sets;
+  }
+  function search(cards,name,number,setIds=null){
     const q=normalize(name), n=normalize(number);
-    if(!q&&!n) return [];
+    const selected=setIds===null?null:new Set(setIds);
+    if(!q&&!n&&selected===null) return [];
     const tokens=String(number||"").trim().split(/\s+/).filter(Boolean).map(normalize);
-    return cards.filter(card=>(!q||normalize(card.name).includes(q)) && tokens.every(token=>{
+    return cards.filter(card=>(selected===null||selected.has(card.set.id))&&(!q||normalize(card.name).includes(q)) && tokens.every(token=>{
       const printed=numberKey(card.number), target=numberKey(token);
       return normalize(card.set.code)===token || printed===target || printed.split("/")[0]===target || (target.includes("/") && !printed.includes("/") && printed===target.split("/")[0]);
     })).sort((a,b)=>Number(normalize(b.name)===q)-Number(normalize(a.name)===q));
@@ -85,6 +90,6 @@
     for(const row of state.entries)rows.push([row.name,row.number,row.setName,row.rarity,row.quantity,...state.stores.map(s=>row.prices[s.id]?.value??""),row.notes]);
     return "\ufeff"+rows.map(row=>row.map(cell).join(",")).join("\r\n");
   }
-  const api={clean,search,photoCandidates,summarize,csv,validPrice,safeUrl};
+  const api={clean,findSets,search,photoCandidates,summarize,csv,validPrice,safeUrl};
   if(typeof module==="object"&&module.exports)module.exports=api;else root.BUYBACK_DATA=api;
 })(typeof window==="undefined"?globalThis:window);

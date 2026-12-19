@@ -63,7 +63,7 @@ h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4
 <body class="market-shorts">
 <main class="page">
 <a class="back" href="../" data-navi-top>← トップへもどる</a>
-<a class="back" href="search.html?v=market-4" style="margin-left:12px;">カード検索へもどる →</a>
+<a class="back" href="search.html?v=market-5" style="margin-left:12px;">カード検索へもどる →</a>
 <h1>Shorts 紹介カードの相場</h1>
 <p class="intro">ショート動画で紹介したカードを中心に、管理者が確認して登録した参考価格をまとめています。</p>
 
@@ -152,7 +152,7 @@ function source(parent,name,pairs){
 }
 function cardEl(card){
   var el=document.createElement("article");el.className="short-card";
-  var top=document.createElement("a");top.className="short-link short-card-top";top.href="card.html?v=market-4&id="+encodeURIComponent(card.card_id);
+  var top=document.createElement("a");top.className="short-link short-card-top";top.href="card.html?v=market-5&id="+encodeURIComponent(card.card_id);
   var safe=MARKET.sanitizeImageUrl(card.image_url);
   if(safe){var img=document.createElement("img");img.className="short-thumb";img.src=safe;img.alt="";img.loading="lazy";top.appendChild(img)}
   else{var ph=document.createElement("div");ph.className="short-noimg";ph.textContent="NO IMAGE";top.appendChild(ph)}

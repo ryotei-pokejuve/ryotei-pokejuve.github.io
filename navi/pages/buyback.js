@@ -7,6 +7,7 @@
   const money=value=>Number(value).toLocaleString("ja-JP")+"円";
   const pending=new Set();
   let matches=[],shown=0,searchSequence=0,ocrLoading=null,scanning=false;
+  let packSets=[];
   let photoURLs=[];
   const node=(tag,text,cls)=>{
     const el=document.createElement(tag);
@@ -129,7 +130,7 @@
     const article=node("article",undefined,"memo-card");article.dataset.cardId=row.id;
     const head=node("div",undefined,"memo-card-head");
     const info=node("div");
-    const name=node("a",row.name);name.href="card.html?v=market-4&id="+encodeURIComponent(row.id);
+    const name=node("a",row.name);name.href="card.html?v=market-5&id="+encodeURIComponent(row.id);
     info.append(name,node("small",[row.setCode,row.number,row.rarity,row.setName].filter(Boolean).join(" · ")));
     const qty=node("input");qty.type="number";qty.min="1";qty.max="999";qty.inputMode="numeric";qty.value=row.quantity;
     qty.addEventListener("change",()=>{row.quantity=Math.max(1,Math.min(999,Math.floor(Number(qty.value)||1)));qty.value=row.quantity;save();summary();});
@@ -167,6 +168,7 @@
     $("empty").hidden=state.entries.length!==0;
     $("export").disabled=!state.entries.length;
     $("refresh-prices").disabled=!state.entries.length;
+    $("store-count").textContent=state.stores.length+"店舗";
     $("stores").replaceChildren(...state.stores.map(store=>{
       const row=node("div",undefined,"store-row");row.append(node("span",store.name));
       if(store.id.startsWith("custom-"))row.append(button("削除",()=>{
@@ -203,16 +205,43 @@
   }
   $("more-results").addEventListener("click",appendCandidates);
   $("view-memo").addEventListener("click",()=>$("cards-title").scrollIntoView({block:"start"}));
+  function updatePackOptions(){
+    const select=$("pack-query"),previous=select.value,query=$("pack-filter").value.trim();
+    const matching=M.findSets(packSets,query);
+    const all=node("option",query?"一致したパックすべて（"+matching.length+"件）":"すべてのパック");all.value="";
+    select.replaceChildren(all);
+    const groups=new Map();
+    for(const set of matching){
+      const series=set.series||"その他";
+      if(!groups.has(series)){
+        const group=node("optgroup");group.label=series;groups.set(series,group);select.append(group);
+      }
+      const option=node("option",[set.code,set.name].filter(Boolean).join(" · "));
+      option.value=set.id;groups.get(series).append(option);
+    }
+    if(matching.some(set=>set.id===previous))select.value=previous;
+    else if(query&&matching.length===1)select.value=matching[0].id;
+  }
+  $("pack-filter").addEventListener("input",updatePackOptions);
+  function preparePackList(db){
+    if(packSets.length)return;
+    packSets=db.sets;updatePackOptions();
+    $("pack-filter").disabled=$("pack-query").disabled=false;
+  }
+  D.load().then(preparePackList).catch(()=>{$("pack-query").options[0].textContent="パック一覧を読み込めませんでした";});
   $("find-form").addEventListener("submit",async event=>{
     event.preventDefault();
     const seq=++searchSequence;
     const name=$("name-query").value.trim(),number=$("number-query").value.trim();
-    if(!name&&!number){$("find-status").textContent="カード名か型番を入力してください。";return;}
+    const packQuery=$("pack-filter").value.trim(),packId=$("pack-query").value;
+    if(!name&&!number&&!packQuery&&!packId){$("find-status").textContent="カード名・型番・パックのいずれかを指定してください。";return;}
     $("find-status").textContent="カード図鑑を検索中…";
     try{
       const db=await D.load();
       if(seq!==searchSequence)return;
-      const cards=M.search(db.cards,name,number);
+      preparePackList(db);
+      const setIds=packId?[packId]:packQuery?M.findSets(db.sets,packQuery).map(set=>set.id):null;
+      const cards=M.search(db.cards,name,number,setIds);
       showCandidates(cards);
       $("find-status").textContent=cards.length+"件の候補。カードを確認して追加してください。";
     }catch{$("find-status").textContent="カード図鑑を読み込めませんでした。もう一度お試しください。";}
@@ -321,6 +350,7 @@
     if(!name||state.stores.some(s=>s.name===name)){alert("別の店舗名を入力してください。");return;}
     if(raw&&!url){alert("https:// から始まるURLを入力してください。");return;}
     state.stores.push({id:"custom-"+crypto.randomUUID(),name,url});save();render();event.target.reset();
+    $("store-status").textContent=name+" を追加しました。";
   });
   $("refresh-prices").addEventListener("click",async()=>{
     $("refresh-prices").disabled=true;
