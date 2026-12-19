@@ -57,33 +57,30 @@ h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4
 </style>
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
+<link rel="stylesheet" href="../css/market-page.css?v=1">
 <script src="../js/navi-page.js?v=15"></script>
 </head>
-<body>
+<body class="market-shorts">
 <main class="page">
 <a class="back" href="../" data-navi-top>← トップへもどる</a>
 <a class="back" href="search.html" style="margin-left:12px;">カード検索へもどる →</a>
-<h1>ショート動画で上げたカード</h1>
+<h1>Shorts 紹介カードの相場</h1>
 <p class="intro">ショート動画で紹介したカードを中心に、管理者が確認して登録した参考価格をまとめています。</p>
-<section class="publisher-guide" aria-labelledby="price-guide-title">
-  <h2 id="price-guide-title">価格情報について</h2>
-  <p>カードラッシュ・晴れる屋2・メルカリなどで確認した情報を参考に、カードごとの価格を手動で登録しています。リアルタイム価格ではなく、カードの状態・店舗・時期によって実際の販売価格や買取価格は変わります。</p>
-  <p>シリーズ・収録パック・レアリティから絞り込めます。同名カードでも収録先やカード番号が異なる場合は、それぞれ別カードとして扱っています。</p>
-</section>
+
 
 <section class="filters" aria-label="検索と絞り込み">
   <div class="filter-grid">
-    <input id="q" type="search" placeholder="カード名・番号・パック名">
-    <select id="series"><option value="">シリーズ：すべて</option></select>
-    <select id="set"><option value="">パック：すべて</option></select>
-    <select id="rarity">
+    <input id="q" aria-label="カード名・番号・パック名" type="search" placeholder="カード名・番号・パック名">
+    <select id="series" aria-label="シリーズ"><option value="">シリーズ：すべて</option></select>
+    <select id="set" aria-label="パック"><option value="">パック：すべて</option></select>
+    <select id="rarity" aria-label="レアリティ">
       <option value="">レアリティ：すべて</option>
       <option>C</option><option>U</option><option>R</option><option>RR</option><option>RRR</option>
       <option>AR</option><option>CHR</option><option>SR</option><option>SAR</option><option>HR</option><option>UR</option>
       <option>SSR</option><option>CSR</option><option>ACE</option><option>PR</option>
       <option value="__NULL__">レアリティ不明</option>
     </select>
-    <select id="sort">
+    <select id="sort" aria-label="並び順">
       <option value="newest">Shorts新着順</option>
       <option value="name_asc">五十音順 あ→ん</option>
       <option value="name_desc">五十音順 ん→あ</option>
@@ -95,7 +92,7 @@ h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4
   </div>
   <div class="filter-actions">
     <button id="clear" class="btn sub" type="button">条件クリア</button>
-    <button id="apply" class="btn" type="button">けんさく</button>
+    <button id="apply" class="btn" type="button">検索</button>
   </div>
 </section>
 
@@ -106,6 +103,12 @@ h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4
 <div id="grid" class="short-grid"></div>
 <div id="count" class="count"></div>
 <div id="more-wrap" class="more-wrap" style="display:none"><button id="more" class="more" type="button">もっと見る</button></div>
+
+<section class="publisher-guide" aria-labelledby="price-guide-title">
+  <h2 id="price-guide-title">価格情報について</h2>
+  <p>カードラッシュ・晴れる屋2・メルカリなどで確認した情報を参考に、カードごとの価格を手動で登録しています。リアルタイム価格ではなく、カードの状態・店舗・時期によって実際の販売価格や買取価格は変わります。</p>
+  <p>シリーズ・収録パック・レアリティから絞り込めます。同名カードでも収録先やカード番号が異なる場合は、それぞれ別カードとして扱っています。</p>
+</section>
 
 <footer class="review-footer">
   <a href="about.html">このサイトについて</a>
