@@ -73,3 +73,56 @@
 .stores summary{display:flex;justify-content:space-between;gap:8px;align-items:center}
 @media(max-width:620px){.pack-search{grid-template-columns:minmax(0,1fr)}}
 .find-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.memo-list{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.memo-list .section-heading{position:sticky;top:0;z-index:2;background:var(--panel);padding:8px 0;border-bottom:1px solid var(--line)}
+.memo-list .section-heading h2{font-size:15px}
+.memo-list .section-heading .primary{white-space:nowrap}
+.stores{margin-top:12px;border:1px solid var(--panel-edge);border-radius:var(--radius);padding:9px 10px;background:var(--lcd)}
+.memo-card-head{grid-template-columns:70px minmax(0,1fr) 65px}
+.card-picker{box-sizing:border-box;border:1px solid var(--panel-edge);border-radius:var(--radius);color:var(--ink);background:var(--panel);width:min(820px,calc(100% - 24px));height:min(82dvh,760px);max-height:calc(100% - 24px);padding:0;margin:auto;overflow:hidden}
+.card-picker[open]{display:flex;flex-direction:column}
+.card-picker::backdrop{background:rgba(0,0,0,.68)}
+body:has(.card-picker[open]){overflow:hidden}
+.picker-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.picker-header h2{font-size:17px;margin:0}
+.picker-header p{margin:0}
+.picker-header button{min-width:78px}
+.picker-body{min-height:0;flex:1;display:flex;flex-direction:column;overflow:auto}
+.picker-controls{flex:none;padding:10px 12px 4px;display:grid;gap:6px}
+.picker-options{border:1px solid var(--panel-edge);border-radius:var(--radius);background:var(--lcd);padding:8px}
+.picker-options summary{cursor:pointer;font-size:13px;color:var(--ink);font-weight:bold}
+.picker-options .find-form{margin-top:10px}
+.picker-results{flex:1 1 0;min-height:125px;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 12px;scrollbar-gutter:stable}
+.picker-results #find-status{margin:0 0 8px;font-size:12px}
+.picker-results #results{grid-template-columns:repeat(auto-fill,minmax(245px,1fr))}
+.picker-results .candidate{grid-template-columns:56px minmax(0,1fr) auto}
+.candidate-count{color:var(--accent)!important}
+.candidate-count:empty{display:none}
+@media(max-width:620px){
+  .card-picker{width:100%;height:100dvh;max-width:100%;max-height:100%;margin:0;border-radius:0}
+  .picker-header{padding:10px}
+  .picker-controls{padding:8px 9px 3px}
+  .picker-results{padding:4px 9px 10px}
+  .picker-results #results{grid-template-columns:minmax(0,1fr)}
+  .memo-list .section-heading{gap:4px}
+  .memo-list .section-heading h2{font-size:14px}
+  .memo-list .section-heading .primary{font-size:12px;padding:7px 9px}
+}
+@media(min-width:820px){
+  .memo-card{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:10px}
+  .memo-card-head{align-self:start}
+  .memo-card .price-grid{margin-top:0}
+  .memo-card-foot{grid-column:1/-1;margin-top:0}
+}
+@media(max-width:620px){
+  .memo-heading{margin:8px 0 12px}
+  .memo-heading h1{font-size:22px}
+  .totals{grid-template-columns:minmax(0,1fr);gap:5px}
+  .total-tile{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;padding:7px 8px}
+  .total-tile strong{font-size:17px}
+  .total-tile small{font-size:10px;white-space:nowrap}
+  .total-tile span{font-size:12px}
+  .best-total{gap:6px}
+  .best-total strong{font-size:19px}
+}
+.picker-options summary{overflow-wrap:anywhere}

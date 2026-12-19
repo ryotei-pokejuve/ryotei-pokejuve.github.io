@@ -8,66 +8,84 @@
 <title>買取メモ｜りょていナビ</title>
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
-<link rel="stylesheet" href="../css/buyback.css?v=2">
+<link rel="stylesheet" href="../css/buyback.css?v=3">
 <script src="../js/navi-page.js?v=15"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script defer src="../../market.js?v=catalog-price-1"></script>
 <script defer src="../js/data.js?v=15"></script>
 <script defer src="cardcorpus.js?v=4"></script>
 <script defer src="buyback-data.js?v=2"></script>
-<script defer src="buyback.js?v=3"></script>
+<script defer src="buyback.js?v=4"></script>
 </head>
 <body>
 <main class="memo">
   <a href="../" data-navi-top>← トップへ</a>
-  <header class="memo-heading"><div><h1>買取メモ</h1><p>売りたいカードと買取価格を記録する。</p></div><div class="memo-top-actions"><button id="view-memo" type="button" disabled>メモを見る</button><button id="export" type="button" disabled>CSV保存</button></div></header>
+  <header class="memo-heading"><h1>買取メモ</h1><div class="memo-top-actions"><button id="export" type="button" disabled>CSV保存</button></div></header>
   <section class="memo-panel" aria-labelledby="totals-title">
     <h2 id="totals-title">買取見積もり <span id="card-count"></span></h2>
     <div id="totals" class="totals"></div>
     <div class="best-total"><span>カードごとの最高額の合計</span><strong id="best-total">―</strong><small id="best-coverage"></small></div>
     <p class="muted">入力済みの金額のみ集計。未確認の価格は空欄のままにできます。</p>
-  </section>
-  <details class="memo-panel stores">
-    <summary>＋ 店舗を追加・管理 <span id="store-count" class="muted"></span></summary>
-    <p class="muted">お好きな買取店を追加できます。登録後は全カードの価格欄と合計に反映されます。</p>
-    <div id="stores"></div>
-    <form id="store-form" class="store-form">
-      <label>店舗名<input id="store-name" required maxlength="40" placeholder="近所のカードショップ"></label>
-      <label>買取ページURL（任意）<input id="store-url" type="url" maxlength="500" placeholder="https://"></label>
-      <button id="store-submit" class="primary" type="submit" disabled>店舗を追加</button>
-    </form>
-    <p id="store-status" class="muted" role="status"></p>
-  </details>
-  <section class="memo-panel" aria-labelledby="add-title">
-    <h2 id="add-title">カードを追加</h2>
-    <form id="find-form" class="find-form">
-      <label>カード名<input id="name-query" type="search" placeholder="ピカチュウ" maxlength="100"></label>
-      <label>型番・セット記号<input id="number-query" type="search" placeholder="173/165、SV2a" maxlength="80"></label>
-      <div class="pack-search">
-        <label>パック名・セット記号<input id="pack-filter" type="search" maxlength="100" placeholder="例：ポケモンカード151" disabled></label>
-        <label>収録パックを選択<select id="pack-query" disabled><option value="">すべてのパック</option></select></label>
-      </div>
-      <button id="find-submit" class="primary" type="submit" disabled>検索</button>
-    </form>
-    <div class="photo-actions">
-      <label class="button">カメラで撮影<input id="camera" type="file" disabled accept="image/*" capture="environment"></label>
-      <label class="button">写真から探す<input id="photos" type="file" disabled accept="image/*" multiple></label>
+    <details class="stores">
+      <summary>＋ 店舗を追加・管理 <span id="store-count" class="muted"></span></summary>
+      <p class="muted">お好きな買取店を追加できます。登録後は全カードの価格欄と合計に反映されます。</p>
+      <div id="stores"></div>
+      <form id="store-form" class="store-form">
+        <label>店舗名<input id="store-name" required maxlength="40" placeholder="近所のカードショップ"></label>
+        <label>買取ページURL（任意）<input id="store-url" type="url" maxlength="500" placeholder="https://"></label>
+        <button id="store-submit" class="primary" type="submit" disabled>店舗を追加</button>
+      </form>
+      <p id="store-status" class="muted" role="status"></p>
+    </details>
+    <div class="memo-list" aria-labelledby="cards-title">
+      <div class="section-heading list-toolbar"><h2 id="cards-title">買取に出すカード一覧</h2><button id="open-picker" class="primary" type="button" disabled>＋ カードを追加</button></div>
+      <p id="save-status" role="status" class="muted">メモはこのブラウザに自動保存されます。</p>
+      <div id="cards"></div>
+      <p id="empty" class="muted">カードを追加すると画像と買取価格がここに表示されます。</p>
     </div>
-    <label class="photo-layout">写真の並び<select id="photo-layout"><option value="auto">自動</option><option value="1x1">1枚</option><option value="2x1">横2枚</option><option value="3x1">横3枚</option><option value="2x2">2×2枚</option><option value="3x3">3×3枚</option></select></label>
-    <p class="muted">写真から候補を探す試験機能です。カード名と型番が鮮明に写るように撮影してください。画像は端末内で読み取ります。</p>
-    <details id="photo-preview" hidden><summary>撮影した写真を確認</summary><div id="photo-images"></div></details>
-    <p id="find-status" role="status">準備中…</p>
-    <div id="results"></div>
-    <button id="more-results" type="button" hidden>候補をもっと見る</button>
-  </section>
-  <section class="memo-panel" aria-labelledby="cards-title">
-    <div class="section-heading"><h2 id="cards-title">売却予定カード</h2><button id="refresh-prices" type="button" disabled>参考価格を補完</button></div>
-    <p id="save-status" role="status" class="muted">メモはこのブラウザに自動保存されます。</p>
-    <div id="cards"></div>
-    <p id="empty" class="muted">カードを検索して追加してください。</p>
   </section>
 
+
   <p class="muted">登録済みの参考買取価格は確認日を表示します。各店舗の最新価格を確認して入力・修正できます。写真の読み取りには <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> を使用しています。</p>
+  <dialog id="card-picker" class="card-picker" aria-labelledby="add-title">
+    <header class="picker-header">
+      <div><h2 id="add-title">カードを追加</h2><p id="picker-added" class="muted" role="status">0枚追加</p></div>
+      <button id="close-picker" class="primary" type="button">完了</button>
+    </header>
+    <div class="picker-body">
+      <div class="picker-controls">
+        <details id="search-options" class="picker-options" open>
+          <summary id="search-summary">カード名・型番・パックで検索</summary>
+          <form id="find-form" class="find-form">
+            <label>カード名<input id="name-query" type="search" placeholder="ピカチュウ" maxlength="100"></label>
+            <label>型番・セット記号<input id="number-query" type="search" placeholder="173/165、SV2a" maxlength="80"></label>
+            <div class="pack-search">
+              <label>パック名・セット記号<input id="pack-filter" type="search" maxlength="100" placeholder="例：ポケモンカード151" disabled></label>
+              <label>収録パックを選択<select id="pack-query" disabled><option value="">すべてのパック</option></select></label>
+            </div>
+            <button id="find-submit" class="primary" type="submit" disabled>検索</button>
+          </form>
+        </details>
+        <details id="photo-options" class="picker-options">
+          <summary>カメラ・写真から探す</summary>
+          <div class="photo-actions">
+            <label class="button">カメラで撮影<input id="camera" type="file" disabled accept="image/*" capture="environment"></label>
+            <label class="button">写真から探す<input id="photos" type="file" disabled accept="image/*" multiple></label>
+          </div>
+          <label class="photo-layout">写真の並び<select id="photo-layout"><option value="auto">自動</option><option value="1x1">1枚</option><option value="2x1">横2枚</option><option value="3x1">横3枚</option><option value="2x2">2×2枚</option><option value="3x3">3×3枚</option></select></label>
+          <p class="muted">写真から候補を探す試験機能です。カード名と型番が鮮明に写るように撮影してください。画像は端末内で読み取ります。</p>
+          <details id="photo-preview" hidden><summary>撮影した写真を確認</summary><div id="photo-images"></div></details>
+
+        </details>
+      </div>
+      <div id="picker-results" class="picker-results" tabindex="0" aria-label="カード検索結果">
+        <p id="find-status" role="status">準備中…</p>
+        <div id="results"></div>
+        <button id="more-results" type="button" hidden>候補をもっと見る</button>
+
+      </div>
+    </div>
+  </dialog>
 </main>
 </body>
 </html>

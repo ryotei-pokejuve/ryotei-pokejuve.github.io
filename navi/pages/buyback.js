@@ -8,6 +8,7 @@
   const pending=new Set();
   let matches=[],shown=0,searchSequence=0,ocrLoading=null,scanning=false;
   let packSets=[];
+  let addedThisSession=0;
   let photoURLs=[];
   const node=(tag,text,cls)=>{
     const el=document.createElement(tag);
@@ -130,7 +131,7 @@
     const article=node("article",undefined,"memo-card");article.dataset.cardId=row.id;
     const head=node("div",undefined,"memo-card-head");
     const info=node("div");
-    const name=node("a",row.name);name.href="card.html?v=market-5&id="+encodeURIComponent(row.id);
+    const name=node("a",row.name);name.href="card.html?v=market-6&id="+encodeURIComponent(row.id);
     info.append(name,node("small",[row.setCode,row.number,row.rarity,row.setName].filter(Boolean).join(" · ")));
     const qty=node("input");qty.type="number";qty.min="1";qty.max="999";qty.inputMode="numeric";qty.value=row.quantity;
     qty.addEventListener("change",()=>{row.quantity=Math.max(1,Math.min(999,Math.floor(Number(qty.value)||1)));qty.value=row.quantity;save();summary();});
@@ -167,7 +168,6 @@
     $("cards").replaceChildren(...state.entries.map(cardRow));
     $("empty").hidden=state.entries.length!==0;
     $("export").disabled=!state.entries.length;
-    $("refresh-prices").disabled=!state.entries.length;
     $("store-count").textContent=state.stores.length+"店舗";
     $("stores").replaceChildren(...state.stores.map(store=>{
       const row=node("div",undefined,"store-row");row.append(node("span",store.name));
@@ -187,16 +187,38 @@
       state.entries.push(row);
     }
     save();render();fillReference(row);
-    $("find-status").textContent=card.name+" を追加しました（"+row.quantity+"枚）。";
+    const message=card.name+" を追加しました（"+row.quantity+"枚）。";
+    if($("card-picker").open){
+      addedThisSession++;
+      $("picker-added").textContent=addedThisSession+"枚追加";
+      $("find-status").textContent=message;
+      updateCandidateQuantity(card.id,row.quantity);
+    }else{
+      $("save-status").textContent=message;
+    }
   }
   function showCandidates(cards){
     matches=cards;shown=0;$("results").replaceChildren();appendCandidates();
+    $("picker-results").scrollTop=0;
+    if(cards.length){
+      $("search-options").open=false;
+      $("photo-options").open=false;
+    }
+  }
+  function updateCandidateQuantity(id,quantity){
+    for(const el of $("results").querySelectorAll("[data-candidate-id]")){
+      if(el.dataset.candidateId===id)el.textContent=quantity+"枚登録済";
+    }
   }
   function appendCandidates(){
     for(const card of matches.slice(shown,shown+20)){
       const row=node("div",undefined,"candidate");
       const info=node("div");
       info.append(node("strong",card.name),node("small",[card.set.code,card.number,card.rarity,card.set.name].filter(Boolean).join(" · ")));
+      const quantity=node("small",undefined,"candidate-count");quantity.dataset.candidateId=card.id;
+      const registered=state.entries.find(entry=>entry.id===card.id);
+      quantity.textContent=registered?registered.quantity+"枚登録済":"";
+      info.append(quantity);
       row.append(thumbnail(card),info,button("追加",()=>addCard(card),"primary"));
       $("results").append(row);
     }
@@ -204,7 +226,27 @@
     $("more-results").hidden=shown>=matches.length;
   }
   $("more-results").addEventListener("click",appendCandidates);
-  $("view-memo").addEventListener("click",()=>$("cards-title").scrollIntoView({block:"start"}));
+  const picker=$("card-picker");
+  $("open-picker").addEventListener("click",()=>{
+    addedThisSession=0;
+    for(const el of $("results").querySelectorAll("[data-candidate-id]")){
+      const entry=state.entries.find(row=>row.id===el.dataset.candidateId);
+      el.textContent=entry?entry.quantity+"枚登録済":"";
+    }
+    $("picker-added").textContent="0枚追加";
+    if(!matches.length)$("search-options").open=true;
+    picker.showModal();
+  });
+  $("close-picker").addEventListener("click",()=>picker.close());
+  picker.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    event.stopPropagation();
+    event.preventDefault();
+    picker.close();
+  });
+  picker.addEventListener("close",()=>{
+    if(addedThisSession)$("save-status").textContent=addedThisSession+"枚追加しました。このブラウザに保存済みです。";
+  });
   function updatePackOptions(){
     const select=$("pack-query"),previous=select.value,query=$("pack-filter").value.trim();
     const matching=M.findSets(packSets,query);
@@ -242,6 +284,9 @@
       preparePackList(db);
       const setIds=packId?[packId]:packQuery?M.findSets(db.sets,packQuery).map(set=>set.id):null;
       const cards=M.search(db.cards,name,number,setIds);
+      const selectedPack=packId?packSets.find(set=>set.id===packId):null;
+      const description=[name,number,selectedPack?.name||packQuery].filter(Boolean).join(" · ");
+      $("search-summary").textContent="検索条件を変更"+(description?"（"+description+"）":"");
       showCandidates(cards);
       $("find-status").textContent=cards.length+"件の候補。カードを確認して追加してください。";
     }catch{$("find-status").textContent="カード図鑑を読み込めませんでした。もう一度お試しください。";}
@@ -332,10 +377,10 @@
       }
       if(seq!==searchSequence)return;
       showCandidates([...candidates.values()]);
-      if(!candidates.size)$("photo-preview").open=true;
+      if(!candidates.size){$("photo-options").open=true;$("photo-preview").open=true;}
       $("find-status").textContent=candidates.size?candidates.size+"件の候補。違うカードが混ざる場合があります。写真と見比べて追加してください。":"候補を特定できませんでした。カード名や型番で検索してください。";
     }catch{
-      if(seq===searchSequence){$("photo-preview").open=true;$("find-status").textContent="写真を読み取れませんでした。カード名・型番で検索できます。";}
+      if(seq===searchSequence){$("photo-options").open=true;$("photo-preview").open=true;$("find-status").textContent="写真を読み取れませんでした。カード名・型番で検索できます。";}
     }finally{
       if(worker)await worker.terminate().catch(()=>{});
       scanning=false;$("camera").disabled=$("photos").disabled=$("photo-layout").disabled=false;
@@ -352,11 +397,6 @@
     state.stores.push({id:"custom-"+crypto.randomUUID(),name,url});save();render();event.target.reset();
     $("store-status").textContent=name+" を追加しました。";
   });
-  $("refresh-prices").addEventListener("click",async()=>{
-    $("refresh-prices").disabled=true;
-    for(const row of state.entries.slice())await fillReference(row);
-    $("refresh-prices").disabled=!state.entries.length;
-  });
   $("export").addEventListener("click",()=>{
     const url=URL.createObjectURL(new Blob([M.csv(state)],{type:"text/csv;charset=utf-8"}));
     const a=node("a");a.href=url;a.download="ryotei-buyback.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -366,7 +406,7 @@
     try{state=M.clean(JSON.parse(event.newValue));render();}catch{}
   });
   render();
-  for(const id of ["find-submit","store-submit","camera","photos","view-memo"])$(id).disabled=false;
+  for(const id of ["find-submit","store-submit","camera","photos","open-picker"])$(id).disabled=false;
   $("find-status").textContent="";
   const addId=new URLSearchParams(location.search).get("add");
   if(addId)D.load().then(db=>{
