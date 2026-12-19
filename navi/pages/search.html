@@ -28,7 +28,7 @@
       <a class="price-link" href="deck.html">デッキ作成</a>
       <a class="price-link" href="overseas.html">海外版カード一覧</a>
     </div>
-    <div class="market-heading"><h1 id="brand">カード相場検索</h1><a class="market-secondary" href="buyback.html?v=1">買取メモ ↗</a><a class="market-secondary" href="price.html?v=market-3">Shorts価格一覧 ↗</a></div>
+    <div class="market-heading"><h1 id="brand">カード相場検索</h1><a class="market-secondary" href="buyback.html?v=2">買取メモ ↗</a><a class="market-secondary" href="price.html?v=market-4">Shorts価格一覧 ↗</a></div>
     <button id="search-panel-toggle" type="button" aria-expanded="false" aria-controls="search-panel">検索を開く ▼</button>
     <div id="search-panel" class="closed">
 
@@ -665,7 +665,7 @@
   function createCardTile(card){
     var a = document.createElement("a");
     a.className = "card-tile";
-    a.href = "card.html?v=market-3&id=" + encodeURIComponent(card.id);
+    a.href = "card.html?v=market-4&id=" + encodeURIComponent(card.id);
 
     var safeUrl = MARKET.sanitizeImageUrl(card.image_url);
     if(safeUrl){

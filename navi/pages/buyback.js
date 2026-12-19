@@ -129,7 +129,7 @@
     const article=node("article",undefined,"memo-card");article.dataset.cardId=row.id;
     const head=node("div",undefined,"memo-card-head");
     const info=node("div");
-    const name=node("a",row.name);name.href="card.html?v=market-3&id="+encodeURIComponent(row.id);
+    const name=node("a",row.name);name.href="card.html?v=market-4&id="+encodeURIComponent(row.id);
     info.append(name,node("small",[row.setCode,row.number,row.rarity,row.setName].filter(Boolean).join(" · ")));
     const qty=node("input");qty.type="number";qty.min="1";qty.max="999";qty.inputMode="numeric";qty.value=row.quantity;
     qty.addEventListener("change",()=>{row.quantity=Math.max(1,Math.min(999,Math.floor(Number(qty.value)||1)));qty.value=row.quantity;save();summary();});
@@ -336,6 +336,8 @@
     try{state=M.clean(JSON.parse(event.newValue));render();}catch{}
   });
   render();
+  for(const id of ["find-submit","store-submit","camera","photos","view-memo"])$(id).disabled=false;
+  $("find-status").textContent="";
   const addId=new URLSearchParams(location.search).get("add");
   if(addId)D.load().then(db=>{
     const card=db.byId.get(addId);

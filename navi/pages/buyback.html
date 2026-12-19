@@ -15,12 +15,12 @@
 <script defer src="../js/data.js?v=15"></script>
 <script defer src="cardcorpus.js?v=4"></script>
 <script defer src="buyback-data.js?v=1"></script>
-<script defer src="buyback.js?v=1"></script>
+<script defer src="buyback.js?v=2"></script>
 </head>
 <body>
 <main class="memo">
   <a href="../" data-navi-top>← トップへ</a>
-  <header class="memo-heading"><div><h1>買取メモ</h1><p>売りたいカードと買取価格を記録する。</p></div><div class="memo-top-actions"><button id="view-memo" type="button">メモを見る</button><button id="export" type="button">CSV保存</button></div></header>
+  <header class="memo-heading"><div><h1>買取メモ</h1><p>売りたいカードと買取価格を記録する。</p></div><div class="memo-top-actions"><button id="view-memo" type="button" disabled>メモを見る</button><button id="export" type="button" disabled>CSV保存</button></div></header>
   <section class="memo-panel" aria-labelledby="totals-title">
     <h2 id="totals-title">買取見積もり <span id="card-count"></span></h2>
     <div id="totals" class="totals"></div>
@@ -32,21 +32,21 @@
     <form id="find-form" class="find-form">
       <label>カード名<input id="name-query" type="search" placeholder="ピカチュウ" maxlength="100"></label>
       <label>型番・セット記号<input id="number-query" type="search" placeholder="173/165、SV2a" maxlength="80"></label>
-      <button class="primary" type="submit">検索</button>
+      <button id="find-submit" class="primary" type="submit" disabled>検索</button>
     </form>
     <div class="photo-actions">
-      <label class="button">カメラで撮影<input id="camera" type="file" accept="image/*" capture="environment"></label>
-      <label class="button">写真から探す<input id="photos" type="file" accept="image/*" multiple></label>
+      <label class="button">カメラで撮影<input id="camera" type="file" disabled accept="image/*" capture="environment"></label>
+      <label class="button">写真から探す<input id="photos" type="file" disabled accept="image/*" multiple></label>
     </div>
     <label class="photo-layout">写真の並び<select id="photo-layout"><option value="auto">自動</option><option value="1x1">1枚</option><option value="2x1">横2枚</option><option value="3x1">横3枚</option><option value="2x2">2×2枚</option><option value="3x3">3×3枚</option></select></label>
     <p class="muted">写真から候補を探す試験機能です。カード名と型番が鮮明に写るように撮影してください。画像は端末内で読み取ります。</p>
     <details id="photo-preview" hidden><summary>撮影した写真を確認</summary><div id="photo-images"></div></details>
-    <p id="find-status" role="status"></p>
+    <p id="find-status" role="status">準備中…</p>
     <div id="results"></div>
     <button id="more-results" type="button" hidden>候補をもっと見る</button>
   </section>
   <section class="memo-panel" aria-labelledby="cards-title">
-    <div class="section-heading"><h2 id="cards-title">売却予定カード</h2><button id="refresh-prices" type="button">参考価格を補完</button></div>
+    <div class="section-heading"><h2 id="cards-title">売却予定カード</h2><button id="refresh-prices" type="button" disabled>参考価格を補完</button></div>
     <p id="save-status" role="status" class="muted">メモはこのブラウザに自動保存されます。</p>
     <div id="cards"></div>
     <p id="empty" class="muted">カードを検索して追加してください。</p>
@@ -57,7 +57,7 @@
     <form id="store-form" class="store-form">
       <label>店舗名<input id="store-name" required maxlength="40" placeholder="近所のカードショップ"></label>
       <label>買取ページURL（任意）<input id="store-url" type="url" maxlength="500" placeholder="https://"></label>
-      <button class="primary" type="submit">店舗を追加</button>
+      <button id="store-submit" class="primary" type="submit" disabled>店舗を追加</button>
     </form>
   </details>
   <p class="muted">登録済みの参考買取価格は確認日を表示します。各店舗の最新価格を確認して入力・修正できます。写真の読み取りには <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a> を使用しています。</p>

@@ -289,7 +289,7 @@
     // Give modified market HTML a new cache key on GitHub Pages.
     if(["search.html","price.html","card.html"].some(name => url.pathname === new URL(name,PAGE_BASE).pathname) &&
         url.origin === PAGE_BASE.origin){
-      url.searchParams.set("v","market-3");
+      url.searchParams.set("v","market-4");
     }
     push({type:"page", name:"NAVI", label, url});
   }
@@ -454,7 +454,7 @@
       sub("MARKET","カード相場","market","カードの 相場と ショート動画で のせた 価格を みられます。",[
         pageItem("相場を調べる","search.html","カード名や 型番から 参考価格を さがします。","search"),
         pageItem("ショート価格","price.html","ショート動画で のせた カードの 価格です。","market"),
-        pageItem("買取メモ","buyback.html?v=1","売りたいカードと店舗の買取価格を記録して比較します。","market"),
+        pageItem("買取メモ","buyback.html?v=2","売りたいカードと店舗の買取価格を記録して比較します。","market"),
       ]),
       sub("GUIDE","カードガイド","guide","カードの 調べ方を まとめた 記事です。",[
         pageItem("一人回しで初手をチェック","solo-practice-opening-hand-guide.html","サンプルデッキで 初手7枚を たしかめる 方法です。","guide"),
