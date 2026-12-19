@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <link rel="stylesheet" href="navi/css/themes.css?v=15">
-<link rel="stylesheet" href="navi/css/app.css?v=23">
+<link rel="stylesheet" href="navi/css/app.css?v=24">
 <script>
   (() => {
     const oldSection = /^#(?:videos|shorts|pokeca|live|achievements|profile|history|blog|sns|market)$/;
@@ -164,10 +164,14 @@
           <h2 id="video-title" tabindex="-1"></h2>
           <p id="video-description"></p>
           <div class="video-player" id="video-player" hidden></div>
+          <a class="chip-btn" id="video-watch-link" target="_blank" rel="noopener" hidden>YouTubeでこの動画を開く ↗</a>
           <div class="video-actions">
-            <button class="chip-btn primary" id="video-load" type="button">再生リストを表示</button>
+            <button class="chip-btn" id="video-load" type="button">再生リストを再生</button>
             <a class="chip-btn" id="video-link" target="_blank" rel="noopener">YouTubeで一覧を開く ↗</a>
           </div>
+          <p id="video-status" class="video-status" role="status"></p>
+          <ul id="video-list" class="video-list" aria-label="動画一覧"></ul>
+          <button class="chip-btn" id="video-more" type="button" hidden>もっと見る</button>
         </div>
       </section>
 
@@ -281,12 +285,13 @@
 <div class="float-layer" id="float-layer"></div>
 <script src="navi/js/icons.js?v=13"></script>
 <script src="navi/js/store.js?v=14"></script>
-<script src="navi/js/i18n.js?v=1"></script>
+<script src="navi/js/i18n.js?v=2"></script>
 <script src="navi/js/data.js?v=15"></script>
 <script src="navi/js/binder.js?v=17"></script>
 <script src="navi/pages/cardcorpus.js?v=navi-overseas-1"></script>
 <script src="navi/pages/overseas-search.js?v=navi-overseas-1"></script>
 <script src="navi/js/overseas.js?v=1"></script>
-<script src="navi/js/app.js?v=24"></script>
+<script src="content.js?v=navi-video-1"></script>
+<script src="navi/js/app.js?v=25"></script>
 </body>
 </html>

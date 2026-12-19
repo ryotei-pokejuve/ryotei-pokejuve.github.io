@@ -11,7 +11,7 @@
     uploads: {label:"投稿動画", desc:"チャンネルに投稿した動画を新しい順に見られます。", playlist:"UUv8-wt6gkGbKf0DditFsL_g", link:CHANNEL + "/videos"},
     shorts: {label:"Shorts", desc:"短い動画をまとめた再生リストです。", playlist:"PLBYd2EyPW3CDVw_g9CwdI2_X34kd78xPK", link:CHANNEL + "/shorts"},
     cards: {label:"カード動画", desc:"ポケカの開封や引退品の動画をまとめた再生リストです。", playlist:"PLBYd2EyPW3CD1YvXDAajn1vfmfQFOWSEj"},
-    live: {label:"ライブ配信", desc:"配信予定とアーカイブはチャンネルのライブ欄で確認できます。", link:CHANNEL + "/streams"},
+    live: {label:"ライブ配信", desc:"配信予定とアーカイブはチャンネルのライブ欄で確認できます。", playlist:"PLflF_vYvMIcE", link:CHANNEL + "/streams"},
   };
   const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   const THEMES = [
@@ -354,29 +354,81 @@
     label:section.label, icon:ic, desc:section.desc, action:() => push({type:"video", name:"VIDEO", section}),
   });
 
-  function renderVideo({section}){
+  function renderVideo(desc){
+    const {section} = desc;
     $("scr-video").hidden = false;
     $("scr-video").scrollTop = 0;
     $("video-title").textContent = t(section.label);
     $("video-description").textContent = t(section.desc);
     $("video-player").hidden = true;
+    $("video-watch-link").hidden = true;
     $("video-load").hidden = !section.playlist;
-    $("video-link").href = section.link || "https://www.youtube.com/playlist?list=" + section.playlist;
+    $("video-link").href = section.playlist ? "https://www.youtube.com/playlist?list=" + section.playlist : section.link;
+    $("video-list").replaceChildren();
+    $("video-status").textContent = "";
+    $("video-more").hidden = true;
+    desc.nextVideoPage = null;
+    loadVideoPage(desc);
     hint("B もどる");
   }
 
-  function loadVideo(){
+  async function loadVideoPage(desc){
+    if(!desc.section.playlist || desc.videoLoading) return;
+    desc.videoLoading = true;
+    const status = $("video-status"), more = $("video-more"), list = $("video-list");
+    status.textContent = t("動画を読み込み中…");
+    more.hidden = true;
+    try{
+      const result = await window.SITE.ytPlaylistPage(desc.section.playlist,desc.nextVideoPage,24,true);
+      if(current !== desc) return;
+      for(const video of result.videos){
+        if(!/^[A-Za-z0-9_-]{11}$/.test(video.videoId) || !video.thumbnail) continue;
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "video-tile";
+        const thumbnail = document.createElement("img");
+        thumbnail.src = video.thumbnail;
+        thumbnail.loading = "lazy";
+        thumbnail.alt = "";
+        const title = document.createElement("span");
+        title.textContent = video.title;
+        button.append(thumbnail,title);
+        button.addEventListener("click",() => loadVideo(video));
+        item.append(button);
+        list.append(item);
+      }
+      desc.nextVideoPage = result.nextPageToken;
+      status.textContent = list.children.length ? "" : t("公開動画がありません。");
+      more.textContent = t("もっと見る");
+      more.hidden = !desc.nextVideoPage;
+    }catch(error){
+      if(current !== desc) return;
+      status.textContent = t("動画を取得できませんでした。");
+      more.textContent = t("もう一度試す");
+      more.hidden = false;
+    }finally{
+      desc.videoLoading = false;
+    }
+  }
+
+  function loadVideo(video){
     const section = current?.section;
     if(!section?.playlist) return;
     const frame = document.createElement("iframe");
-    frame.title = ui(section.label + "の再生リスト",t(section.label) + " playlist");
-    frame.src = "https://www.youtube-nocookie.com/embed?listType=playlist&list=" + section.playlist + "&playsinline=1";
+    frame.title = video?.title || ui(section.label + "の再生リスト",t(section.label) + " playlist");
+    frame.src = video
+      ? "https://www.youtube-nocookie.com/embed/" + video.videoId + "?playsinline=1&autoplay=1"
+      : "https://www.youtube-nocookie.com/embed?listType=playlist&list=" + section.playlist + "&playsinline=1";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.allowFullscreen = true;
     const player = $("video-player");
     player.replaceChildren(frame);
     player.hidden = false;
-    $("video-load").hidden = true;
+    $("video-watch-link").hidden = !video;
+    if(video) $("video-watch-link").href = "https://www.youtube.com/watch?v=" + video.videoId;
+    player.scrollIntoView({block:"nearest"});
     frame.focus();
   }
 
@@ -1457,7 +1509,7 @@
     if(key === "q" || key === "Q") key = "PageUp";
     if(key === "e" || key === "E") key = "PageDown";
     const t = current.type;
-    if(t === "video" && key === "Enter"){ ($("video-load").hidden ? $("video-link") : $("video-load")).click(); return true; }
+    if(t === "video" && key === "Enter"){ (document.querySelector(".video-tile") || $("video-load")).click(); return true; }
     if(t === "list"){
       if(key === "ArrowUp") setListCursor(current.cursor - 1);
       else if(key === "ArrowDown") setListCursor(current.cursor + 1);
@@ -1639,7 +1691,8 @@
   $("logo-home").addEventListener("click", goHome);
   $("page-back").addEventListener("click", back);
   $("video-back").addEventListener("click", back);
-  $("video-load").addEventListener("click", loadVideo);
+  $("video-load").addEventListener("click", () => loadVideo());
+  $("video-more").addEventListener("click", () => loadVideoPage(current));
   document.querySelectorAll(".d-tab").forEach(tab => tab.addEventListener("click",() => {
     const at = DTABS.indexOf(detail?.tab || "info"), to = DTABS.indexOf(tab.dataset.dtab);
     setDetailTab(tab.dataset.dtab, to >= at ? 1 : -1);

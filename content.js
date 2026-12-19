@@ -56,13 +56,18 @@
     return ytChannelInfoPromise;
   }
 
-  function ytPlaylistPage(playlistId, pageToken, maxResults){
-    if(!YOUTUBE_API_KEY || !playlistId) return Promise.resolve({ videos: [], nextPageToken: null });
+  function ytPlaylistPage(playlistId, pageToken, maxResults, strict){
+    if(!YOUTUBE_API_KEY || !playlistId) return strict
+      ? Promise.reject(new Error("YouTube playlist is not configured"))
+      : Promise.resolve({ videos: [], nextPageToken: null });
     var url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=" +
       encodeURIComponent(playlistId) + "&maxResults=" + (maxResults || 12) +
       (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "") +
       "&key=" + encodeURIComponent(YOUTUBE_API_KEY);
-    return fetch(url).then(function(r){ return r.json(); }).then(function(data){
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error("YouTube playlist request failed");
+      return r.json();
+    }).then(function(data){
       var videos = (data.items || []).map(function(it){
         var sn = it.snippet || {};
         var thumb = sn.thumbnails && (sn.thumbnails.medium || sn.thumbnails.default);
@@ -74,7 +79,10 @@
         };
       }).filter(function(v){ return v.videoId; });
       return { videos: videos, nextPageToken: data.nextPageToken || null };
-    }).catch(function(){ return { videos: [], nextPageToken: null }; });
+    }).catch(function(error){
+      if(strict) throw error;
+      return { videos: [], nextPageToken: null };
+    });
   }
 
   function ytIsNew(dateStr){
@@ -403,7 +411,8 @@
     SNS_LINKS: SNS_LINKS,
     PAGES: PAGES,
     PAGE_ORDER: PAGE_ORDER,
-    ytChannelInfo: ytChannelInfo
+    ytChannelInfo: ytChannelInfo,
+    ytPlaylistPage: ytPlaylistPage
   };
 
 })(window);
