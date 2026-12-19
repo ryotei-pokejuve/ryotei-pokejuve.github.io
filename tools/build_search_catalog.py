@@ -61,7 +61,7 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="icon" href="/navi/assets/ryotei.png">
 <link rel="stylesheet" href="/navi/css/themes.css?v=15">
 <link rel="stylesheet" href="/navi/css/discovery.css?v=1">
-<script defer src="/navi/js/discovery.js?v=1"></script>
+<script defer src="/navi/js/discovery.js?v=2"></script>
 <script defer src="/navi/js/analytics.js?v=1"></script>
 </head>
 <body>
@@ -119,7 +119,7 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
 <a class="action-link" href="{esc(live_link)}">ナビのパック図鑑で見る</a>{extra_link}
 </header>
 <section class="catalog-panel" aria-labelledby="cards-title">
-<div class="filter-heading"><h2 id="cards-title">収録カード</h2><label class="filter-label">カード名・型番・レアリティで絞り込み<input type="search" data-catalog-filter placeholder="例：ピカチュウ、173、AR"></label></div>
+<div class="filter-heading"><h2 id="cards-title">収録カード</h2><label class="filter-label">カード名・型番・レアリティで絞り込み<input type="search" data-catalog-filter disabled placeholder="例：ピカチュウ、173、AR"></label></div>
 <p class="result-count" data-catalog-count role="status">{len(rows):,}件</p>
 <ul class="catalog-grid">
 """
@@ -146,7 +146,7 @@ def directory_page(groups: list[tuple[dict, list]]) -> str:
     intro = f"""<header class="catalog-heading"><h1>ポケモンカード 収録パック一覧</h1>
 <p>歴代パックや構築デッキ・プロモから収録カードを探せます。セット記号はカード下部にある識別情報です。</p>
 <dl class="pack-facts"><div><dt>登録商品・パック</dt><dd>{len(groups):,}件</dd></div><div><dt>登録カード</dt><dd>{sum(len(rows) for _, rows in groups):,}件</dd></div></dl>
-<label class="filter-label">パック名・セット記号・シリーズから探す<input type="search" data-catalog-filter placeholder="例：SV2a、151、MEGA"></label>
+<label class="filter-label">パック名・セット記号・シリーズから探す<input type="search" data-catalog-filter disabled placeholder="例：SV2a、151、MEGA"></label>
 <p data-catalog-count class="result-count" role="status">{len(groups):,}件</p></header>
 """
     return head(title, description, "/packs/") + intro + "\n".join(sections) + footer()
