@@ -22,7 +22,7 @@ const ORIGIN = "https://ryotei.blog";
 export function providerReady(provider: Provider, env: Config): boolean {
   const names = provider === "rakuten"
     ? ["RAKUTEN_APP_ID", "RAKUTEN_ACCESS_KEY", "RAKUTEN_AFFILIATE_ID"]
-    : ["YAHOO_CLIENT_ID", "YAHOO_VC_AFFILIATE_ID"];
+    : ["YAHOO_CLIENT_ID"];
   return names.every((name) => Boolean(env(name)?.trim()));
 }
 
@@ -173,9 +173,13 @@ async function requestOffers(provider: Provider, keyword: string, page: number, 
     url = new URL("https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch");
     url.search = new URLSearchParams({
       appid: env("YAHOO_CLIENT_ID")!,
-      affiliate_type: "vc", affiliate_id: vcId(env("YAHOO_VC_AFFILIATE_ID")!),
       query: keyword, results: String(PAGE_SIZE), start: String((page - 1) * PAGE_SIZE + 1), image_size: "300",
     }).toString();
+    const affiliateId = env("YAHOO_VC_AFFILIATE_ID")?.trim();
+    if (affiliateId) {
+      url.searchParams.set("affiliate_type", "vc");
+      url.searchParams.set("affiliate_id", vcId(affiliateId));
+    }
   }
   const response = await fetcher(url, { headers, signal: AbortSignal.timeout(12_000) });
   if (!response.ok) throw new Error("upstream");

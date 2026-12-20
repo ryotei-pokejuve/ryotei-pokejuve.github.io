@@ -14,7 +14,7 @@ Supabaseプロジェクトの Edge Functions → Secrets で登録する。キ�
 | YAHOO_CLIENT_ID | Yahoo! JAPANのClient ID |
 | YAHOO_VC_AFFILIATE_ID | バリューコマースで生成したYahoo!ショッピング用のアフィリエイトID |
 
-各販売店に必要な値がすべて設定されると、その販売店のAPI検索が利用可能になる。楽天のAPI登録状況とYahoo!ショッピングの提携条件を事前に公式ページで確認する。
+楽天は3つの値が必要。Yahoo!は YAHOO_CLIENT_ID のみで商品検索が利用できる。提携承認後に YAHOO_VC_AFFILIATE_ID を追加すると成果報酬用のリンクが有効になる。楽天のAPI登録状況とYahoo!ショッピングの提携条件を事前に公式ページで確認する。
 
 APIが使えない期間も公式のアフィリエイトリンクを作成できる場合は、任意で RAKUTEN_CATEGORY_AFFILIATE_LINKS または YAHOO_CATEGORY_AFFILIATE_LINKS に JSON オブジェクトとして登録する。キーは sleeves, cases, mats, binders, storage, counters, other。値は公式のリンク作成ツールが出力した各カテゴリへのアフィリエイトURL。キーワード未入力時のみ適用される。
 

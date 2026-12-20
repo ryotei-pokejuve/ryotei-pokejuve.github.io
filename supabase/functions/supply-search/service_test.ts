@@ -68,3 +68,17 @@ Deno.test("product affiliate links work without API keys and reject unrelated do
   assert(Object.keys(data.productLinks.rakuten).length === 1);
   assert((await handler(request("provider=rakuten&category=all&q=test"))).status === 503);
 });
+Deno.test("Yahoo product images are available before affiliate approval", async () => {
+  const fake = (async (input) => {
+    const url = new URL(String(input));
+    assert(url.searchParams.get("appid") === "example-client");
+    assert(!url.searchParams.has("affiliate_type") && !url.searchParams.has("affiliate_id"));
+    return Response.json({totalResultsAvailable:1,hits:[{name:"商品",code:"store:item",price:800,
+      image:{medium:"https://example.com/item.jpg"},url:"https://store.shopping.yahoo.co.jp/example/item.html"}]});
+  }) as typeof fetch;
+  const handler=createHandler(name=>name==="YAHOO_CLIENT_ID"?"example-client":undefined,fake);
+  const status=await (await handler(request("status=1"))).json();
+  assert(status.providers.yahoo===true);
+  const result=await (await handler(request("provider=yahoo&category=sleeves"))).json();
+  assert(result.items[0].image==="https://example.com/item.jpg"&&result.items[0].affiliate===false);
+});
