@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja" data-theme="digital" data-navi-page>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポケカ サプライ検索｜スリーブ・デッキケース・プレイマット｜りょていナビ</title>
+<meta name="description" content="ポケモンカードのデッキシールド、デッキケース、プレイマットなどを楽天市場・Yahoo!ショッピングで探すサプライ検索ツール。">
+<link rel="canonical" href="https://ryotei.blog/navi/pages/supplies.html">
+<meta property="og:title" content="ポケカ サプライ検索｜りょていナビ">
+<meta property="og:description" content="デッキシールドやプレイマットを楽天市場・Yahoo!ショッピングで検索。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ryotei.blog/navi/pages/supplies.html">
+<meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-1q1CgRR0Bk725F8cgE+Iv37LjM0gAziyuY7ZpSLhwnA='; img-src 'self' https:; connect-src 'self' https://idnhamxtwxfcxflenxko.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src 'none';">
+<link rel="icon" href="../assets/ryotei.png">
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<link rel="stylesheet" href="../css/discovery.css?v=1">
+<link rel="stylesheet" href="../css/supplies.css?v=1">
+<script src="../js/navi-page.js?v=19"></script>
+<script defer src="supplies.js?v=1"></script>
+</head>
+<body>
+<main class="discovery supply-page">
+<nav class="site-nav"><a href="/" data-navi-top>← りょていナビ</a><a href="/tools.html">無料ツール一覧</a></nav>
+<header class="supply-header">
+<h1>ポケカ サプライ検索</h1>
+<p>デッキシールドやプレイマットなどを販売店から探せます。</p>
+</header>
+<section class="catalog-panel">
+<h2>サプライを探す</h2>
+<form id="supply-search" class="supply-search">
+<label>種類<select id="category">
+<option value="sleeves">デッキシールド・スリーブ</option>
+<option value="cases">デッキケース</option>
+<option value="mats">プレイマット</option>
+<option value="binders">カードファイル</option>
+<option value="storage">ストレージボックス</option>
+<option value="counters">ダメカン・ケース</option>
+<option value="other">その他のサプライ</option>
+</select></label>
+<label>商品名・ポケモン名<input id="query" type="search" maxlength="60" placeholder="例：ピカチュウ"></label>
+<button class="supply-button primary" type="submit" id="search-button" disabled>検索</button>
+</form>
+<div class="supply-shops" aria-label="販売店">
+<a id="rakuten-link" class="supply-shop" href="https://search.rakuten.co.jp/search/mall/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89/" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>販売店で探す ↗</span></a>
+<a id="yahoo-link" class="supply-shop" href="https://shopping.yahoo.co.jp/search?p=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>販売店で探す ↗</span></a>
+</div>
+<p class="supply-note">PR：購入リンクにはアフィリエイト広告を含む場合があります。価格・在庫・送料は購入先で確認してください。</p>
+</section>
+<section id="offer-panel" class="catalog-panel" aria-labelledby="offer-title">
+<div class="supply-results-heading"><h2 id="offer-title">販売商品</h2><span id="result-info" class="supply-note"></span></div>
+<div class="supply-tabs" hidden role="group" aria-label="商品一覧の取得元">
+<button type="button" data-provider="rakuten" class="supply-button" aria-pressed="true">楽天市場</button>
+<button type="button" data-provider="yahoo" class="supply-button" aria-pressed="false">Yahoo!ショッピング</button>
+</div>
+<p id="status" role="status" class="supply-status">商品検索の準備中です。</p>
+<div id="offers" class="offer-grid"></div>
+<div id="pagination" class="supply-pagination" hidden><button id="previous" class="supply-button" type="button">前へ</button><span id="page-count"></span><button id="next" class="supply-button" type="button">次へ</button></div>
+</section>
+<section class="catalog-panel supply-guide">
+<h2>探したい商品の種類</h2>
+<dl><dt>デッキシールド</dt><dd>カードを包んで傷を防ぐスリーブ。商品名やキャラクター名で探せます。</dd><dt>デッキケース・ストレージ</dt><dd>デッキやまとめたカードを保管するケース。対応枚数や寸法を確認してください。</dd><dt>プレイマット・カードファイル</dt><dd>対戦用のマットやコレクション用のファイル。サイズや仕様には種類があります。</dd></dl>
+<a href="https://www.pokemon-card.com/products/index.html?productType=peripheral" target="_blank" rel="noopener noreferrer">公式の周辺グッズ一覧 ↗</a>
+</section>
+<div id="rakuten-credit" class="provider-credit" hidden><!-- Rakuten Web Services Attribution Snippet FROM HERE -->
+<a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a>
+<!-- Rakuten Web Services Attribution Snippet TO HERE --></div>
+<div id="yahoo-credit" class="provider-credit" hidden><!-- Begin Yahoo! JAPAN Web Services Attribution Snippet -->
+<span style="margin:15px 15px 15px 15px"><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a></span>
+<!-- End Yahoo! JAPAN Web Services Attribution Snippet --></div>
+<footer class="discovery-footer"><a href="/privacy.html">プライバシー</a> · <a href="/terms.html">免責事項</a> · <a href="/contact.html">お問い合わせ</a></footer>
+</main>
+</body>
+</html>

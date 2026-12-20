@@ -23,7 +23,7 @@
     const destination = new URL(link.href);
     if(destination.origin !== location.origin && /^https?:$/.test(destination.protocol)){
       link.target = "_blank";
-      link.rel = "noopener";
+      link.relList.add("noopener");
       return;
     }
     const handled = !frame.dispatchEvent(new CustomEvent("navi-link", {

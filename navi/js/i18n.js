@@ -121,6 +121,8 @@
     "カード相場":"Card Prices",
     "カードの 相場と ショート動画で のせた 価格を みられます。":"Look up card prices and prices featured in Shorts.",
     "相場を調べる":"Look Up Prices",
+    "サプライ検索":"Accessory Search",
+    "デッキシールドやプレイマットなどを販売店から探します。":"Find card sleeves, playmats and other accessories at online stores.",
     "カード名や 型番から 参考価格を さがします。":"Find reference prices by card name or number.",
     "ショート価格":"Prices from Shorts",
     "買取メモ":"Buyback Memo",
