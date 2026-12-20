@@ -15,7 +15,7 @@ type Category = keyof typeof categories;
 type Config = (name: string) => string | undefined;
 type Fetcher = typeof fetch;
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 12;
 const CACHE_MS = 5 * 60_000;
 const ORIGIN = "https://ryotei.blog";
 
@@ -157,6 +157,12 @@ function vcId(value: string): string {
   }
 }
 
+class UpstreamError extends Error {
+  constructor(readonly status: number) {
+    super("upstream");
+  }
+}
+
 async function requestOffers(provider: Provider, keyword: string, page: number, env: Config, fetcher: Fetcher) {
   let url: URL;
   const headers = new Headers({ "Accept": "application/json" });
@@ -172,7 +178,7 @@ async function requestOffers(provider: Provider, keyword: string, page: number, 
   } else {
     url = new URL("https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch");
     url.search = new URLSearchParams({
-      appid: env("YAHOO_CLIENT_ID")!,
+      appid: env("YAHOO_CLIENT_ID")!.trim(),
       query: keyword, results: String(PAGE_SIZE), start: String((page - 1) * PAGE_SIZE + 1), image_size: "300",
     }).toString();
     const affiliateId = env("YAHOO_VC_AFFILIATE_ID")?.trim();
@@ -182,7 +188,7 @@ async function requestOffers(provider: Provider, keyword: string, page: number, 
     }
   }
   const response = await fetcher(url, { headers, signal: AbortSignal.timeout(12_000) });
-  if (!response.ok) throw new Error("upstream");
+  if (!response.ok) throw new UpstreamError(response.status);
   const body = await response.json();
   return provider === "rakuten" ? normalizeRakuten(body) : normalizeYahoo(body);
 }
@@ -238,7 +244,8 @@ export function createHandler(env: Config, fetcher: Fetcher = fetch, now = Date.
       if (cache.size >= 100) cache.delete(cache.keys().next().value!);
       cache.set(key, { value: result, expires: now() + CACHE_MS });
       return json(result);
-    } catch {
+    } catch (error) {
+      if (error instanceof UpstreamError) return json({ error: "upstream", upstreamStatus: error.status }, 502);
       return json({ error: "upstream" }, 502);
     } finally {
       if (!inflight) pending.delete(key);

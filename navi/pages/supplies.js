@@ -7,7 +7,7 @@
   const ready={rakuten:false,yahoo:false};
   let categoryLinks={rakuten:{},yahoo:{}};
   let productLinks={rakuten:{},yahoo:{}};
-  let provider="rakuten",page=1,pageCount=1,sequence=0,controller=null,configured=false,selectedProduct=null;
+  let provider="rakuten",page=1,pageCount=1,sequence=0,controller=null,configured=false,selectedProduct=null,view="catalog";
   function term(){
     return ["ポケモンカード",categories[$("category").value],$("query").value.normalize("NFKC").trim()].filter(Boolean).join(" ");
   }
@@ -37,6 +37,11 @@
   function safeUrl(value){
     try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url.href:"";}catch{return "";}
   }
+  function isSupplyOffer(offer) {
+    const name=String(offer.name||"").normalize("NFKC");
+    return /スリーブ|シールド|デッキケース|カードケース|ファイル|バインダー|リフィル|プレイマット|ストレージ|ダメカン|マーカー|コイン|ローダー|カードスタンド|カードホルダー|カードボックス|収納ケース|コレクションケース|サプライ/i.test(name)
+      && !/福袋|オリパ.*確定|オリパ.*入り|未開封BOX.*確定/i.test(name);
+  }
   function offerRow(offer){
     const element=text("article","","offer");
     const url=safeUrl(offer.url);
@@ -52,9 +57,18 @@
     link.href=url;link.target="_blank";link.rel=offer.affiliate?"sponsored noopener noreferrer":"noopener noreferrer";
     element.append(link);return element;
   }
+  function setView(next){
+    view=next;
+    $("view-offers").setAttribute("aria-pressed",String(view==="offers"));
+    $("view-catalog").setAttribute("aria-pressed",String(view==="catalog"));
+    $("catalog-panel").hidden=view==="offers";
+    $("offer-panel").hidden=view==="catalog"&&!selectedProduct;
+    if(view==="offers")$("catalog-detail").hidden=true;
+  }
   function updateTabs(){
     document.querySelectorAll("[data-provider]").forEach(button=>{
       button.setAttribute("aria-pressed",String(button.dataset.provider===provider));
+      button.disabled=!ready[button.dataset.provider];
     });
   }
   function showCredits(){
@@ -62,7 +76,7 @@
     $("yahoo-credit").hidden=!ready.yahoo;
   }
   function unavailable(){
-    $("offer-panel").hidden=!configured;
+    $("offer-panel").hidden=!configured||(view==="catalog"&&!selectedProduct);
     document.querySelector(".supply-tabs").hidden=!configured;
     $("status").textContent="現在は販売店の検索ページから商品を確認できます。上のリンクを押してください。";
     $("offers").replaceChildren();$("pagination").hidden=true;$("result-info").textContent="";
@@ -80,17 +94,22 @@
     $("status").textContent=labels[provider]+"の商品を検索中…";
     try{
       const category=selectedProduct?.category||$("category").value;
-      const query=selectedProduct?.name||$("query").value;
+      const query=selectedProduct?.name||[category==="all"?"サプライ":"",$("query").value].filter(Boolean).join(" ");
       const url=endpoint+"?"+new URLSearchParams({provider,category:selectedProduct?"all":category,q:query,page:String(page)});
-      const response=await fetch(url,{signal:requestController.signal,cache:"no-store"});
+      let response=await fetch(url,{signal:requestController.signal,cache:"no-store"});
+      if(response.status===429&&current===sequence){
+        await new Promise(resolve=>setTimeout(resolve,2200));
+        if(current!==sequence)return;
+        response=await fetch(url,{signal:requestController.signal,cache:"no-store"});
+      }
       if(current!==sequence)return;
       if(!response.ok)throw new Error("search");
       const data=await response.json();
       if(current!==sequence)return;
-      const items=Array.isArray(data.items)?data.items.map(offerRow).filter(Boolean):[];
+      const items=Array.isArray(data.items)?data.items.filter(isSupplyOffer).map(offerRow).filter(Boolean):[];
       $("offers").replaceChildren(...items);
-      $("status").textContent=items.length?"": "該当する商品がありませんでした。検索語を変えてお試しください。";
-      $("result-info").textContent=Number(data.total||items.length).toLocaleString("ja-JP")+"件";
+      $("status").textContent=items.length?"": "このページにサプライの商品はありません。種類や検索語を変えるか、次のページへ進んでください。";
+      $("result-info").textContent=Number(data.total||items.length).toLocaleString("ja-JP")+"件の検索候補";
       pageCount=Math.max(1,Number(data.pageCount)||1);
       $("page-count").textContent=page+" / "+pageCount;
       $("previous").disabled=page<=1;$("next").disabled=page>=pageCount;
@@ -108,11 +127,23 @@
   }
   $("category").addEventListener("change",changeFilters);
   $("query").addEventListener("input",changeFilters);
-  $("supply-search").addEventListener("submit",event=>{event.preventDefault();page=1;search();});
+  $("supply-search").addEventListener("submit",event=>{
+    event.preventDefault();page=1;
+    if(view==="offers"||selectedProduct)search();
+  });
+  $("view-offers").addEventListener("click",()=>{
+    if(view==="offers")return;
+    if(selectedProduct)$("detail-close").click();
+    setView("offers");page=1;search();
+  });
+  $("view-catalog").addEventListener("click",()=>{
+    if(view==="catalog")return;
+    setView("catalog");changeFilters();
+  });
   document.addEventListener("supply-product",event=>{
     selectedProduct=event.detail;page=1;updateProductLinks();
     if(selectedProduct&&configured)search();
-    else changeFilters();
+    else {changeFilters();setView(view);}
   });
   document.querySelectorAll("[data-provider]").forEach(button=>button.addEventListener("click",()=>{
     if(provider===button.dataset.provider)return;
@@ -133,12 +164,12 @@
     productLinks=data.productLinks||{rakuten:{},yahoo:{}};updateProductLinks();
     configured=ready.rakuten||ready.yahoo;
     if(configured){
-      $("offer-panel").hidden=false;
+      $("supply-view").hidden=false;
       document.querySelector(".supply-tabs").hidden=false;
       if(!ready[provider])provider=ready.yahoo?"yahoo":"rakuten";
       updateTabs();showCredits();
       if(selectedProduct)search();
-      else $("status").textContent="種類やキーワードを指定して検索してください。";
+      else {setView("offers");search();}
     }else unavailable();
   }).catch(unavailable).finally(()=>clearTimeout(readyTimeout));
 })();

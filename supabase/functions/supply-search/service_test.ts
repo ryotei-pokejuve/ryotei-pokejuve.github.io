@@ -48,13 +48,13 @@ Deno.test("Yahoo requests ValueCommerce affiliate links and normalizes listing d
     assert(url.hostname === "shopping.yahooapis.jp");
     assert(url.searchParams.get("affiliate_type") === "vc");
     assert(url.searchParams.get("affiliate_id")?.startsWith("https://ck.jp.ap.valuecommerce.com/"));
-    assert(url.searchParams.get("start") === "25");
+    assert(url.searchParams.get("start") === "13");
     return Response.json({ totalResultsAvailable: 35, hits: [{ name: "デッキケース", code: "store:item", price: 500, seller: { name: "Store" }, image: { medium: "https://example.com/item.jpg" }, url: "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2" }] });
   }) as typeof fetch;
   const handler = createHandler((name) => env[name as keyof typeof env], fake);
   const response = await handler(request("provider=yahoo&category=cases&page=2"));
   const data = await response.json();
-  assert(response.status === 200 && data.items[0].affiliate === true && data.pageCount === 2);
+  assert(response.status === 200 && data.items[0].affiliate === true && data.pageCount === 3);
 });
 Deno.test("product affiliate links work without API keys and reject unrelated domains", async () => {
   const id = "2026-12-11-1";

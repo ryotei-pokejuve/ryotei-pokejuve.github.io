@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/discovery.css?v=1">
-<link rel="stylesheet" href="../css/supplies.css?v=2">
+<link rel="stylesheet" href="../css/supplies.css?v=3">
 <script src="../js/navi-page.js?v=19"></script>
 <script defer src="supply-catalog.js?v=1"></script>
-<script defer src="supplies.js?v=2"></script>
+<script defer src="supplies.js?v=3"></script>
 </head>
 <body>
 <main class="discovery supply-page">
@@ -52,11 +52,15 @@
 <p class="supply-note">PR：購入リンクにはアフィリエイト広告を含む場合があります。価格・在庫・送料は購入先で確認してください。</p>
 </details>
 </section>
-<section class="catalog-panel supply-file" aria-labelledby="file-title">
+<nav id="supply-view" class="supply-view" aria-label="表示切り替え" hidden>
+<button id="view-offers" type="button" class="supply-button" aria-pressed="true">販売商品・画像一覧</button>
+<button id="view-catalog" type="button" class="supply-button" aria-pressed="false">発売情報ファイル</button>
+</nav>
+<section id="catalog-panel" class="catalog-panel supply-file" aria-labelledby="file-title">
 <div class="supply-results-heading"><h2 id="file-title">サプライ図鑑</h2><span id="catalog-count" class="supply-note" role="status">読み込み中…</span></div>
 <div class="supply-file-cover"><div id="catalog-grid" class="supply-file-grid"></div></div>
 <div id="catalog-pagination" class="supply-pagination" hidden><button id="catalog-prev" class="supply-button" type="button">◀ まえ</button><span id="catalog-page"></span><button id="catalog-next" class="supply-button" type="button">つぎ ▶</button></div>
-<p class="supply-note">登録済み商品の一覧です。商品写真は販売店・公式情報から確認できます。</p>
+<p class="supply-note">登録済み商品の一覧です。商品写真と販売価格は「販売商品・画像一覧」で確認できます。</p>
 </section>
 <section id="catalog-detail" class="catalog-panel supply-detail" hidden aria-labelledby="detail-title">
 <button id="detail-close" type="button" class="supply-button">◀ ファイルにもどる</button>
@@ -71,7 +75,7 @@
 <button type="button" data-provider="yahoo" class="supply-button" aria-pressed="false">Yahoo!ショッピング</button>
 </div>
 <p id="status" role="status" class="supply-status">販売店の商品一覧を読み込み中です。</p>
-<div id="offers" class="offer-grid"></div>
+<div class="supply-file-cover"><div id="offers" class="offer-grid supply-file-grid"></div></div>
 <div id="pagination" class="supply-pagination" hidden><button id="previous" class="supply-button" type="button">前へ</button><span id="page-count"></span><button id="next" class="supply-button" type="button">次へ</button></div>
 </section>
 <section class="catalog-panel supply-guide">
