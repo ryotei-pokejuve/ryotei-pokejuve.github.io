@@ -10,13 +10,12 @@
   script.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(measurementId);
   document.head.appendChild(script);
   gtag("js",new Date());
-  gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  gtag("config",measurementId,{send_page_view:true,page_location:location.origin+location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false});
   const cleanPath=value=>{
     const url=new URL(value,location.origin);
     return url.origin===location.origin?url.pathname:"/";
   };
   const pageView=(path,title)=>gtag("event","page_view",{page_location:location.origin+cleanPath(path),page_title:title});
-  pageView(location.pathname,document.title);
   window.RN_ANALYTICS={
     screen(desc){
       if(desc.type==="page"&&desc.url){
