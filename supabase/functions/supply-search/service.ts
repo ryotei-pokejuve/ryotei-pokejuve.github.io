@@ -1,5 +1,6 @@
 /** Official shopping API adapters. No credentials or long-term product data are exposed. */
 export const categories = {
+  all: "",
   sleeves: "デッキシールド",
   cases: "デッキケース",
   mats: "プレイマット",
@@ -34,6 +35,23 @@ function categoryLinks(provider: Provider, env: Config): Record<string, string> 
     for (const category of Object.keys(categories)) {
       const link = validUrl(raw?.[category], hosts);
       if (link) result[category] = link;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+function productLinks(provider: Provider, env: Config): Record<string, string> {
+  const name = provider === "rakuten" ? "RAKUTEN_PRODUCT_AFFILIATE_LINKS" : "YAHOO_PRODUCT_AFFILIATE_LINKS";
+  const hosts = provider === "rakuten" ? ["afl.rakuten.co.jp"] : ["valuecommerce.com"];
+  try {
+    const raw = JSON.parse(env(name) || "{}");
+    const result: Record<string, string> = {};
+    for (const [id, value] of Object.entries(raw)) {
+      if (!/^\d{4}-\d{2}-\d{2}-\d+$/.test(id)) continue;
+      const link = validUrl(value, hosts);
+      if (link) result[id] = link;
     }
     return result;
   } catch {
@@ -188,7 +206,8 @@ export function createHandler(env: Config, fetcher: Fetcher = fetch, now = Date.
     const params = new URL(request.url).searchParams;
     if (params.get("status") === "1") {
       return json({ providers: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) },
-        categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env) } });
+        categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env) },
+        productLinks: { rakuten: productLinks("rakuten", env), yahoo: productLinks("yahoo", env) } });
     }
     const provider = params.get("provider");
     const category = params.get("category");

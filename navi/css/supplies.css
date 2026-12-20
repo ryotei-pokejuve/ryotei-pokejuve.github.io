@@ -32,3 +32,22 @@
 @media(max-width:600px){.supply-search{grid-template-columns:1fr}.offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.supply-shops{gap:7px}.supply-shop{padding:8px}}
 
 .supply-tabs[hidden],.supply-pagination[hidden],.provider-credit[hidden]{display:none}
+.external-shops{margin-top:12px}.external-shops summary{cursor:pointer;color:var(--accent);font-size:13px}
+.supply-file-cover{position:relative;padding:12px 12px 12px 22px;border:1px solid #394c4f;border-radius:10px;background:repeating-linear-gradient(45deg,#142024 0,#142024 2px,#17282d 2px,#17282d 4px);box-shadow:inset 0 0 14px #0008}
+.supply-file-cover::before{content:"";position:absolute;left:5px;top:15px;bottom:15px;width:10px;background:repeating-linear-gradient(to bottom,transparent 0 50px,#c4ced1 50px,#74797b 55px,#c4ced1 61px,transparent 61px 85px);border-radius:4px}
+.supply-file-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#121819;border:1px solid #444;padding:10px;border-radius:5px}
+.supply-pocket{min-width:0;display:flex;flex-direction:column;align-items:start;gap:4px;padding:9px;background:linear-gradient(120deg,#ffffff13 0%,transparent 38%,#ffffff08 68%,transparent 75%),#1c272a;border:1px solid #4a5553;border-radius:5px;color:#e9f5f3;text-align:left;cursor:pointer;font:inherit;min-height:156px}
+.supply-pocket:hover,.supply-pocket:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.supply-pocket strong{font-size:12px;overflow-wrap:anywhere;line-height:1.45}
+.supply-pocket small{font-size:10px;color:#aebfc0;margin-top:auto}
+.supply-kind{font-size:10px;color:#72cfca}
+.supply-product-symbol{position:relative;display:block;height:52px;width:39px;border:2px solid #a2c6c1;border-radius:4px;margin:5px auto 3px;box-shadow:3px 3px 0 #446c67;background:linear-gradient(140deg,#8bc4bd30,#344c48)}
+.supply-product-symbol::after{content:"";position:absolute;inset:5px;border:1px solid #92c0ba66;border-radius:2px}
+.supply-pocket[data-category="cases"] .supply-product-symbol{width:48px;height:42px;margin-top:15px;border-radius:4px;background:linear-gradient(#718e8c 0 24%,#36534f 24% 29%,#314541 29%);box-shadow:5px 3px 0 #5d7673}
+.supply-pocket[data-category="mats"] .supply-product-symbol{width:70px;height:38px;margin-top:19px;border-radius:6px;box-shadow:0 4px 0 #446c67}
+.supply-pocket[data-category="binders"] .supply-product-symbol{width:48px;border-left-width:8px}
+.supply-pocket[data-category="other"] .supply-product-symbol{border-radius:16px;width:48px}
+.supply-detail[hidden],#offer-panel[hidden],#catalog-pagination[hidden]{display:none}
+.supply-detail{scroll-margin-top:12px}.supply-detail h2{margin-top:14px}
+.catalog-empty{grid-column:1/-1;color:#c8d9d7;font-size:13px;padding:10px}
+@media(max-width:600px){.supply-file-cover{padding:8px 6px 8px 16px}.supply-file-cover::before{left:2px;width:8px}.supply-file-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:6px}.supply-pocket{padding:8px;min-height:143px}}

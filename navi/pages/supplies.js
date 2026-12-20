@@ -2,11 +2,12 @@
   "use strict";
   const $=id=>document.getElementById(id);
   const endpoint="https://idnhamxtwxfcxflenxko.supabase.co/functions/v1/supply-search";
-  const categories={sleeves:"デッキシールド",cases:"デッキケース",mats:"プレイマット",binders:"カードファイル",storage:"ストレージボックス",counters:"ダメカン",other:"カード サプライ"};
+  const categories={all:"",sleeves:"デッキシールド",cases:"デッキケース",mats:"プレイマット",binders:"カードファイル",storage:"ストレージボックス",counters:"ダメカン",other:"カード サプライ"};
   const labels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング"};
   const ready={rakuten:false,yahoo:false};
   let categoryLinks={rakuten:{},yahoo:{}};
-  let provider="rakuten",page=1,pageCount=1,sequence=0,controller=null,configured=false;
+  let productLinks={rakuten:{},yahoo:{}};
+  let provider="rakuten",page=1,pageCount=1,sequence=0,controller=null,configured=false,selectedProduct=null;
   function term(){
     return ["ポケモンカード",categories[$("category").value],$("query").value.normalize("NFKC").trim()].filter(Boolean).join(" ");
   }
@@ -18,6 +19,16 @@
       link.href=affiliate||direct[store];
       link.rel=affiliate?"sponsored noopener noreferrer":"noopener noreferrer";
       link.querySelector("span").textContent=affiliate?"カテゴリの商品を見る（広告） ↗":"販売店で探す ↗";
+    }
+  }
+  function updateProductLinks(){
+    if(!selectedProduct)return;
+    for(const store of ["rakuten","yahoo"]){
+      const url=safeUrl(productLinks[store]?.[selectedProduct.id]);
+      if(!url)continue;
+      const link=$("detail-"+store);
+      link.href=url;link.rel="sponsored noopener noreferrer";
+      link.querySelector("span").textContent="この商品を見る（広告） ↗";
     }
   }
   function text(tag,value,cls){
@@ -51,6 +62,7 @@
     $("yahoo-credit").hidden=!ready.yahoo;
   }
   function unavailable(){
+    $("offer-panel").hidden=!configured;
     document.querySelector(".supply-tabs").hidden=!configured;
     $("status").textContent="現在は販売店の検索ページから商品を確認できます。上のリンクを押してください。";
     $("offers").replaceChildren();$("pagination").hidden=true;$("result-info").textContent="";
@@ -61,12 +73,15 @@
     if(controller)controller.abort();
     $("offers").replaceChildren();$("pagination").hidden=true;$("result-info").textContent="";
     if(!ready[provider]){unavailable();return;}
+    $("offer-panel").hidden=false;
     const requestController=new AbortController();
     controller=requestController;
     const timeout=setTimeout(()=>requestController.abort(),15000);
     $("status").textContent=labels[provider]+"の商品を検索中…";
     try{
-      const url=endpoint+"?"+new URLSearchParams({provider,category:$("category").value,q:$("query").value,page:String(page)});
+      const category=selectedProduct?.category||$("category").value;
+      const query=selectedProduct?.name||$("query").value;
+      const url=endpoint+"?"+new URLSearchParams({provider,category:selectedProduct?"all":category,q:query,page:String(page)});
       const response=await fetch(url,{signal:requestController.signal,cache:"no-store"});
       if(current!==sequence)return;
       if(!response.ok)throw new Error("search");
@@ -94,6 +109,11 @@
   $("category").addEventListener("change",changeFilters);
   $("query").addEventListener("input",changeFilters);
   $("supply-search").addEventListener("submit",event=>{event.preventDefault();page=1;search();});
+  document.addEventListener("supply-product",event=>{
+    selectedProduct=event.detail;page=1;updateProductLinks();
+    if(selectedProduct&&configured)search();
+    else changeFilters();
+  });
   document.querySelectorAll("[data-provider]").forEach(button=>button.addEventListener("click",()=>{
     if(provider===button.dataset.provider)return;
     provider=button.dataset.provider;page=1;search();
@@ -110,12 +130,15 @@
     ready.rakuten=data.providers?.rakuten===true;
     ready.yahoo=data.providers?.yahoo===true;
     categoryLinks=data.categoryLinks||{rakuten:{},yahoo:{}};updateLinks();
+    productLinks=data.productLinks||{rakuten:{},yahoo:{}};updateProductLinks();
     configured=ready.rakuten||ready.yahoo;
     if(configured){
+      $("offer-panel").hidden=false;
       document.querySelector(".supply-tabs").hidden=false;
       if(!ready[provider])provider=ready.yahoo?"yahoo":"rakuten";
       updateTabs();showCredits();
-      $("status").textContent="種類やキーワードを指定して検索してください。";
+      if(selectedProduct)search();
+      else $("status").textContent="種類やキーワードを指定して検索してください。";
     }else unavailable();
   }).catch(unavailable).finally(()=>clearTimeout(readyTimeout));
 })();

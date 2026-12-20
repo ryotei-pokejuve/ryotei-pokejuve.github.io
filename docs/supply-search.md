@@ -31,3 +31,9 @@ APIが使えない期間も公式のアフィリエイトリンクを作成で�
     supabase functions deploy supply-search --project-ref idnhamxtwxfcxflenxko --no-verify-jwt --use-api
 
 本番確認は https://ryotei.blog/navi/pages/supplies.html で実施する。
+
+## サプライ図鑑
+
+商品名・発売日の確認済みカタログは navi/pages/supply-catalog.json に保存する。各商品の出典と確認した希望小売価格を記載する。公式の写真は転載せず、商品種別を表す図形を表示する。商品を選ぶと該当商品を販売店で検索できる。
+
+各商品への公式アフィリエイトリンクを手動で追加する場合は、RAKUTEN_PRODUCT_AFFILIATE_LINKS または YAHOO_PRODUCT_AFFILIATE_LINKS に JSON オブジェクトを設定する。キーは supply-catalog.json の id、値は公式リンク作成ツールで生成したURL。API有効化前でも商品詳細のリンクに反映される。

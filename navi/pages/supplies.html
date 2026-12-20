@@ -16,21 +16,23 @@
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/discovery.css?v=1">
-<link rel="stylesheet" href="../css/supplies.css?v=1">
+<link rel="stylesheet" href="../css/supplies.css?v=2">
 <script src="../js/navi-page.js?v=19"></script>
-<script defer src="supplies.js?v=1"></script>
+<script defer src="supply-catalog.js?v=1"></script>
+<script defer src="supplies.js?v=2"></script>
 </head>
 <body>
 <main class="discovery supply-page">
 <nav class="site-nav"><a href="/" data-navi-top>← りょていナビ</a><a href="/tools.html">無料ツール一覧</a></nav>
 <header class="supply-header">
-<h1>ポケカ サプライ検索</h1>
-<p>デッキシールドやプレイマットなどを販売店から探せます。</p>
+<h1>サプライコレクションファイル</h1>
+<p>デッキシールドやプレイマットを商品名・ポケモン名から探せます。</p>
 </header>
 <section class="catalog-panel">
 <h2>サプライを探す</h2>
 <form id="supply-search" class="supply-search">
 <label>種類<select id="category">
+<option value="all">すべての種類</option>
 <option value="sleeves">デッキシールド・スリーブ</option>
 <option value="cases">デッキケース</option>
 <option value="mats">プレイマット</option>
@@ -42,19 +44,33 @@
 <label>商品名・ポケモン名<input id="query" type="search" maxlength="60" placeholder="例：ピカチュウ"></label>
 <button class="supply-button primary" type="submit" id="search-button" disabled>検索</button>
 </form>
+<details class="external-shops"><summary>販売店でキーワード検索</summary>
 <div class="supply-shops" aria-label="販売店">
 <a id="rakuten-link" class="supply-shop" href="https://search.rakuten.co.jp/search/mall/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89/" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>販売店で探す ↗</span></a>
 <a id="yahoo-link" class="supply-shop" href="https://shopping.yahoo.co.jp/search?p=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>販売店で探す ↗</span></a>
 </div>
 <p class="supply-note">PR：購入リンクにはアフィリエイト広告を含む場合があります。価格・在庫・送料は購入先で確認してください。</p>
+</details>
 </section>
-<section id="offer-panel" class="catalog-panel" aria-labelledby="offer-title">
+<section class="catalog-panel supply-file" aria-labelledby="file-title">
+<div class="supply-results-heading"><h2 id="file-title">サプライ図鑑</h2><span id="catalog-count" class="supply-note" role="status">読み込み中…</span></div>
+<div class="supply-file-cover"><div id="catalog-grid" class="supply-file-grid"></div></div>
+<div id="catalog-pagination" class="supply-pagination" hidden><button id="catalog-prev" class="supply-button" type="button">◀ まえ</button><span id="catalog-page"></span><button id="catalog-next" class="supply-button" type="button">つぎ ▶</button></div>
+<p class="supply-note">登録済み商品の一覧です。商品写真は販売店・公式情報から確認できます。</p>
+</section>
+<section id="catalog-detail" class="catalog-panel supply-detail" hidden aria-labelledby="detail-title">
+<button id="detail-close" type="button" class="supply-button">◀ ファイルにもどる</button>
+<h2 id="detail-title"></h2><p id="detail-meta"></p><a id="detail-source" target="_blank" rel="noopener noreferrer">公式の商品情報 ↗</a>
+<div class="supply-shops" aria-label="選択した商品の購入先"><a id="detail-rakuten" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>この商品を探す ↗</span></a><a id="detail-yahoo" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>この商品を探す ↗</span></a></div>
+<p class="supply-note">PR：購入リンクにはアフィリエイト広告を含む場合があります。</p>
+</section>
+<section id="offer-panel" class="catalog-panel" hidden aria-labelledby="offer-title">
 <div class="supply-results-heading"><h2 id="offer-title">販売商品</h2><span id="result-info" class="supply-note"></span></div>
 <div class="supply-tabs" hidden role="group" aria-label="商品一覧の取得元">
 <button type="button" data-provider="rakuten" class="supply-button" aria-pressed="true">楽天市場</button>
 <button type="button" data-provider="yahoo" class="supply-button" aria-pressed="false">Yahoo!ショッピング</button>
 </div>
-<p id="status" role="status" class="supply-status">商品検索の準備中です。</p>
+<p id="status" role="status" class="supply-status">販売店の商品一覧を読み込み中です。</p>
 <div id="offers" class="offer-grid"></div>
 <div id="pagination" class="supply-pagination" hidden><button id="previous" class="supply-button" type="button">前へ</button><span id="page-count"></span><button id="next" class="supply-button" type="button">次へ</button></div>
 </section>

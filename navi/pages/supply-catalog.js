@@ -1,0 +1,67 @@
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const PAGE_SIZE=12;
+  const labels={sleeves:"スリーブ",cases:"デッキケース",mats:"プレイマット",binders:"ファイル・リフィル",storage:"ストレージ",counters:"ダメカン",other:"その他"};
+  let products=[],page=1,selected=null,previousButton=null;
+  let loaded=false;
+  const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+  function matches(item,category,query){
+    const name=normalize([item.name,labels[item.category],...item.tags].join(" "));
+    return (category==="all"||item.category===category)&&normalize(query).trim().split(/\s+/).every(word=>name.includes(word));
+  }
+  function linkFor(store,name){
+    const query="ポケモンカード "+name;
+    return store==="rakuten"?"https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(query)+"/":"https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:query});
+  }
+  function showDetail(item,button){
+    selected=item;previousButton=button;
+    $("detail-title").textContent=item.name;
+    $("detail-meta").textContent="発売日 "+item.date.replaceAll("-","/")+(item.msrp===null?"":"　希望小売価格 "+item.msrp.toLocaleString("ja-JP")+"円（税込）");
+    $("detail-source").href=item.source;
+    for(const store of ["rakuten","yahoo"]){
+      const link=$("detail-"+store);
+      link.href=linkFor(store,item.name);link.rel="noopener noreferrer";
+      link.querySelector("span").textContent="この商品を探す ↗";
+    }
+    $("catalog-detail").hidden=false;
+    $("catalog-detail").scrollIntoView({block:"start",behavior:"smooth"});
+    document.dispatchEvent(new CustomEvent("supply-product",{detail:item}));
+  }
+  function closeDetail(restoreFocus=false){
+    if(!selected)return;
+    selected=null;$("catalog-detail").hidden=true;
+    document.dispatchEvent(new CustomEvent("supply-product",{detail:null}));
+    if(restoreFocus&&previousButton){previousButton.focus();previousButton.scrollIntoView({block:"center",behavior:"smooth"});}
+  }
+  function render(){
+    if(!loaded)return;
+    const filtered=products.filter(item=>matches(item,$("category").value,$("query").value));
+    const count=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+    page=Math.min(page,count);
+    $("catalog-count").textContent=filtered.length+" / "+products.length+"件";
+    $("catalog-grid").replaceChildren();
+    if(!filtered.length){
+      const p=document.createElement("p");p.className="catalog-empty";p.textContent="該当する登録商品がありません。販売店検索も利用できます。";$("catalog-grid").append(p);
+    }
+    const visible=filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+    for(const item of visible){
+      const button=document.createElement("button");button.type="button";button.className="supply-pocket";button.dataset.category=item.category;
+      const visual=document.createElement("span");visual.className="supply-product-symbol";visual.setAttribute("aria-hidden","true");
+      const kind=document.createElement("span");kind.className="supply-kind";kind.textContent=labels[item.category];
+      const title=document.createElement("strong");title.textContent=item.name;
+      const date=document.createElement("small");date.textContent=item.date;
+      button.append(visual,kind,title,date);button.addEventListener("click",()=>showDetail(item,button));$("catalog-grid").append(button);
+    }
+    $("catalog-pagination").hidden=count<=1;
+    $("catalog-page").textContent=page+" / "+count;
+    $("catalog-prev").disabled=page===1;$("catalog-next").disabled=page===count;
+  }
+  function filter(){closeDetail();page=1;render();}
+  $("query").addEventListener("input",filter);
+  $("category").addEventListener("change",filter);
+  $("catalog-prev").addEventListener("click",()=>{closeDetail();page--;render();});
+  $("catalog-next").addEventListener("click",()=>{closeDetail();page++;render();});
+  $("detail-close").addEventListener("click",()=>closeDetail(true));
+  fetch("supply-catalog.json?v=1").then(r=>{if(!r.ok)throw new Error("catalog");return r.json();}).then(data=>{if(!Array.isArray(data))throw new Error("catalog");products=data;loaded=true;render();}).catch(()=>{$("catalog-count").textContent="図鑑を読み込めませんでした。販売店検索をご利用ください。";});
+})();
