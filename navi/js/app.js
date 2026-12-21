@@ -456,7 +456,7 @@
         pageItem("相場を調べる","search.html","カード名や 型番から 参考価格を さがします。","search"),
         pageItem("ショート価格","price.html","ショート動画で のせた カードの 価格です。","market"),
         pageItem("買取メモ","buyback.html?v=5","売りたいカードと店舗の買取価格を記録して比較します。","market"),
-        pageItem("サプライ図鑑","supplies.html?v=3","デッキシールドやプレイマットなどを販売店から探します。","search"),
+        pageItem("サプライ図鑑","supplies.html?v=4","デッキシールドやプレイマットなどを販売店から探します。","search"),
       ]),
       sub("GUIDE","カードガイド","guide","カードの 調べ方を まとめた 記事です。",[
         pageItem("一人回しで初手をチェック","solo-practice-opening-hand-guide.html","サンプルデッキで 初手7枚を たしかめる 方法です。","guide"),

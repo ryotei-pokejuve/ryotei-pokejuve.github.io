@@ -12,12 +12,16 @@
     return ["ポケモンカード",categories[$("category").value],$("query").value.normalize("NFKC").trim()].filter(Boolean).join(" ");
   }
   function updateLinks(){
+    const generalLink=$("rakuten-all-link"), generalAffiliate=safeUrl(categoryLinks.rakuten?.all);
+    generalLink.hidden=!generalAffiliate;
+    if(generalAffiliate)generalLink.href=generalAffiliate;
+    else generalLink.removeAttribute("href");
     const keyword=term();
     const direct={rakuten:"https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(keyword)+"/",yahoo:"https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:keyword})};
     for(const store of ["rakuten","yahoo"]){
       const link=$(store+"-link"),affiliate=!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
       link.href=affiliate||direct[store];
-      link.rel=affiliate?"sponsored noopener noreferrer":"noopener noreferrer";
+      link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
       link.querySelector("span").textContent=affiliate?"カテゴリの商品を見る（広告） ↗":"販売店で探す ↗";
     }
   }
@@ -27,7 +31,7 @@
       const url=safeUrl(productLinks[store]?.[selectedProduct.id]);
       if(!url)continue;
       const link=$("detail-"+store);
-      link.href=url;link.rel="sponsored noopener noreferrer";
+      link.href=url;link.rel="nofollow sponsored noopener noreferrer";
       link.querySelector("span").textContent="この商品を見る（広告） ↗";
     }
   }
@@ -54,7 +58,7 @@
     }else element.append(text("div","画像なし","offer-placeholder"));
     element.append(text("strong",offer.name,"offer-name"),text("span",offer.price===null?"価格は販売店で確認":Number(offer.price).toLocaleString("ja-JP")+"円","offer-price"),text("span",offer.shop,"offer-shop"));
     const link=text("a",labels[provider]+"で見る ↗");
-    link.href=url;link.target="_blank";link.rel=offer.affiliate?"sponsored noopener noreferrer":"noopener noreferrer";
+    link.href=url;link.target="_blank";link.rel=offer.affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
     element.append(link);return element;
   }
   function setView(next){

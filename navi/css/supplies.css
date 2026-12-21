@@ -60,3 +60,6 @@
 #offers .offer img{background:#fff;object-fit:contain}
 #offers .offer-shop{color:#aebfc0}
 @media(max-width:600px){#offers.supply-file-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
+
+.supply-market-link{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;padding:7px 12px;border:1px solid var(--panel-edge);border-radius:var(--radius);background:var(--lcd);font-size:13px;text-decoration:none}
+.supply-market-link[hidden]{display:none}
