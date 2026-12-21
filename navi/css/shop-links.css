@@ -9,3 +9,12 @@
 
 #binder-shop-links .shop-links{margin:0;padding:2px 10px}
 #binder-shop-links .shop-links>summary{padding:3px 0}
+
+button.shop-link{font:inherit;cursor:pointer;text-align:left}
+.shop-yahoo-offers{margin-top:7px;border:1px solid var(--panel-edge,var(--line));border-radius:var(--radius,6px);padding:7px}
+.shop-yahoo-offers[hidden]{display:none}
+.shop-yahoo-offers ul{list-style:none;padding:0;margin:4px 0}
+.shop-yahoo-offers li{display:flex;align-items:center;gap:8px;margin:5px 0}
+.shop-yahoo-offers li a{flex:1;min-width:0}
+.shop-yahoo-offers li small{white-space:nowrap}
+.shop-yahoo-credit{display:block;margin:15px;font-size:10px}

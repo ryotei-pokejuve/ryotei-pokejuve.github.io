@@ -1,9 +1,9 @@
 (function(){
   "use strict";
-  const endpoint="https://idnhamxtwxfcxflenxko.supabase.co/functions/v1/supply-search?status=1";
+  const endpoint="https://idnhamxtwxfcxflenxko.supabase.co/functions/v1/supply-search";
   let statusPromise;
   function status(){
-    if(!statusPromise) statusPromise=fetch(endpoint,{cache:"no-store"})
+    if(!statusPromise) statusPromise=fetch(endpoint+"?status=1",{cache:"no-store"})
       .then(response=>response.ok?response.json():{}).catch(()=>({}));
     return statusPromise;
   }
@@ -32,6 +32,47 @@
     if(kind==="cards")parts.push(item.number,item.code);
     return parts.map(value=>String(value||"").trim()).filter(Boolean).join(" ");
   }
+  function addYahooOffers(box, sponsored, query){
+    const button=document.createElement("button");
+    button.type="button";button.className="shop-link";button.textContent="Yahoo!ショッピングの商品候補（広告）";
+    sponsored.append(button);
+    const panel=document.createElement("div");panel.className="shop-yahoo-offers";panel.hidden=true;
+    const message=document.createElement("p");message.className="shop-link-note";message.setAttribute("role","status");
+    const list=document.createElement("ul");
+    panel.append(message,list);
+    const credit=document.createElement("span");credit.className="shop-yahoo-credit";
+    const source=document.createElement("a");source.href="https://developer.yahoo.co.jp/sitemap/";source.textContent="Webサービス by Yahoo! JAPAN";
+    credit.append(source);panel.append(credit);
+    box.append(panel);
+    let loaded=false;
+    button.addEventListener("click",async()=>{
+      if(!panel.hidden){panel.hidden=true;button.setAttribute("aria-expanded","false");return;}
+      panel.hidden=false;button.setAttribute("aria-expanded","true");
+      if(loaded)return;
+      button.disabled=true;message.textContent="商品候補を検索中…";
+      try{
+        const keyword=query.replace(/^ポケモンカード\s*/,"").slice(0,60);
+        const url=endpoint+"?"+new URLSearchParams({provider:"yahoo",category:"all",q:keyword,page:"1"});
+        let response=await fetch(url,{cache:"no-store"});
+        if(response.status===429){await new Promise(resolve=>setTimeout(resolve,2200));response=await fetch(url,{cache:"no-store"});}
+        if(!response.ok)throw new Error("search");
+        const data=await response.json();
+        if(!box.isConnected)return;
+        const offers=Array.isArray(data.items)?data.items.filter(offer=>offer.affiliate&&safeAffiliate(offer.url,"yahoo")).slice(0,6):[];
+        for(const offer of offers){
+          const row=document.createElement("li");
+          const product=link(offer.name,safeAffiliate(offer.url,"yahoo"),true);
+          const price=document.createElement("small");
+          price.textContent=offer.price===null?"販売店で価格を確認":Number(offer.price).toLocaleString("ja-JP")+"円";
+          row.append(product,price);list.append(row);
+        }
+        message.textContent=offers.length?"商品候補（広告） · 型番・内容・状態を確認してください。":"該当する広告商品が見つかりませんでした。販売店検索をご利用ください。";
+        loaded=true;
+      }catch{message.textContent="商品候補を取得できませんでした。販売店検索をご利用ください。";}
+      finally{button.disabled=false;}
+    });
+    button.setAttribute("aria-expanded","false");
+  }
   function mount(container,kind,item,{compact=false}={}){
     if(!container||!item?.name)return;
     const query=term(kind,item);
@@ -54,6 +95,7 @@
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
         if(href)sponsored.append(link(label+"の"+noun+"一覧（広告） ↗",href,true));
       }
+      if(data.affiliates?.yahoo===true)addYahooOffers(box,sponsored,query);
       sponsored.hidden=!sponsored.children.length;
     });
   }

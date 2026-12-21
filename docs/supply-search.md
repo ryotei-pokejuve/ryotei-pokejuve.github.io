@@ -41,3 +41,5 @@ APIが使えない期間も公式のアフィリエイトリンクを作成で�
 カード・パック詳細の総合広告リンクにもカテゴリ設定を利用できる。キーは cards（シングルカード一覧）と packs（拡張パック一覧）。商品名・型番の個別検索とは分けて表示する。
 
 メルカリおよび駿河屋の公式リンクは MERCARI_CATEGORY_AFFILIATE_LINKS / SURUGAYA_CATEGORY_AFFILIATE_LINKS に設定します。all（サプライ）、cards、packs、および駿河屋の buyback（宅配買取）のキーを利用できます。未設定のリンクは通常検索に遷移します。
+
+Yahoo!のサイト審査中は発行済みIDを YAHOO_VC_AFFILIATE_ID_PENDING に保存する。承認後に YAHOO_VC_AFFILIATE_ID に設定することで商品一覧のアフィリエイトURLとカード・パック詳細の商品候補を有効にする。承認前は通常検索リンクのみを利用する。

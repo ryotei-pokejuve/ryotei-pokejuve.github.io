@@ -224,6 +224,7 @@ export function createHandler(env: Config, fetcher: Fetcher = fetch, now = Date.
     const params = new URL(request.url).searchParams;
     if (params.get("status") === "1") {
       return json({ providers: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) },
+        affiliates: { yahoo: providerReady("yahoo", env) && Boolean(env("YAHOO_VC_AFFILIATE_ID")?.trim()) },
         categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env), mercari: categoryLinks("mercari", env), surugaya: categoryLinks("surugaya", env) },
         productLinks: { rakuten: productLinks("rakuten", env), yahoo: productLinks("yahoo", env) } });
     }

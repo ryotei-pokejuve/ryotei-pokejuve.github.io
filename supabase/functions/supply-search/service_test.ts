@@ -101,3 +101,14 @@ Deno.test("Mercari and Surugaya links are only accepted on their own domains", a
   assert(data.categoryLinks.surugaya.buyback.includes("affiliate.suruga-ya.jp"));
   assert(!data.categoryLinks.surugaya.all);
 });
+Deno.test("the pending affiliate ID does not enable public affiliate links", async () => {
+  const env: Record<string,string> = { YAHOO_CLIENT_ID:"example", YAHOO_VC_AFFILIATE_ID_PENDING:"https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=2&vc_url=" };
+  const handler=createHandler(name=>env[name],(async input=>{
+    const url=new URL(String(input));
+    assert(!url.searchParams.has("affiliate_id"));
+    return Response.json({hits:[]});
+  }) as typeof fetch);
+  const status=await (await handler(request("status=1"))).json();
+  assert(status.providers.yahoo===true&&status.affiliates.yahoo===false);
+  assert((await handler(request("provider=yahoo&category=all&q=test"))).status===200);
+});
