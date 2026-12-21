@@ -127,6 +127,11 @@
   }
   window.ShopLinks={mount,mountBuyback,searchUrl,safeAffiliate,status};
   function init(){
+    const homeLink=document.getElementById("amazon-home-link");
+    if(homeLink)status().then(data=>{
+      const href=safeAffiliate(data.categoryLinks?.amazon?.home,"amazon");
+      if(href){homeLink.href=href;homeLink.hidden=false;}
+    });
     const disclosures=document.querySelectorAll("[data-amazon-disclosure]");
     if(disclosures.length)status().then(data=>{
       if(!Object.values(data.categoryLinks?.amazon||{}).some(value=>safeAffiliate(value,"amazon")))return;
