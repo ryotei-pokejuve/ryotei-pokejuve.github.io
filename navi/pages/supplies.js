@@ -20,10 +20,11 @@
     }
     const keyword=term()||"ポケモンカード サプライ";
     for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
-      const link=$(store+"-link"),affiliate=!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
+      const link=$(store+"-link");
+      const affiliate=store==="amazon"?window.ShopLinks.searchUrl(store,keyword):!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
       link.href=affiliate||window.ShopLinks.searchUrl(store,keyword);
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
-      link.querySelector("span").textContent=affiliate?"カテゴリの商品を見る（広告） ↗":"販売店で探す ↗";
+      link.querySelector("span").textContent=affiliate?(store==="amazon"?"販売店で探す（広告） ↗":"カテゴリの商品を見る（広告） ↗"):"販売店で探す ↗";
     }
   }
   function updateProductLinks(){

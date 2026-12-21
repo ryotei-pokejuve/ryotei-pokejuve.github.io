@@ -20,8 +20,10 @@
     $("detail-source").href=item.source;
     for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
       const link=$("detail-"+store);
-      link.href=linkFor(store,item.name);link.rel="noopener noreferrer";
-      link.querySelector("span").textContent="この商品を探す ↗";
+      link.href=linkFor(store,item.name);
+      const affiliate=store==="amazon";
+      link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
+      link.querySelector("span").textContent="この商品を探す"+(affiliate?"（広告）":"")+" ↗";
     }
     $("catalog-detail").hidden=false;
     $("catalog-detail").scrollIntoView({block:"start",behavior:"smooth"});

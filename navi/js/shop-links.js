@@ -14,13 +14,14 @@
       return url.protocol==="https:"&&!url.username&&!url.password&&hosts?.some(domain=>url.hostname===domain||url.hostname.endsWith("."+domain))?url.href:"";
     }catch{return "";}
   }
+  const AMAZON_TRACKING_ID="ryoteinavi-22";
   const AMAZON_DISCLOSURE="Amazonのアソシエイトとして、りょていナビは適格販売により収入を得ています。";
   const storeLabels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋",amazon:"Amazon"};
   function searchUrl(store,query){
     if(store==="rakuten")return "https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(query)+"/";
     if(store==="yahoo")return "https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:query});
     if(store==="mercari")return "https://jp.mercari.com/search?"+new URLSearchParams({keyword:query,status:"on_sale"});
-    if(store==="amazon")return "https://www.amazon.co.jp/s?"+new URLSearchParams({k:query});
+    if(store==="amazon")return "https://www.amazon.co.jp/s?"+new URLSearchParams({k:query,tag:AMAZON_TRACKING_ID});
     return "https://www.suruga-ya.jp/search?"+new URLSearchParams({search_word:query});
   }
   function link(label,href,affiliate=false){
@@ -87,13 +88,15 @@
     const condition=document.createElement("small");condition.className="shop-link-note";condition.textContent="検索条件　"+query;box.append(condition);
     const actions=document.createElement("div");actions.className="shop-link-actions";
     for(const [store,label] of Object.entries(storeLabels)){
-      const search=link(label+"で探す ↗",searchUrl(store,query));
+      const affiliate=store==="amazon";
+      const search=link(label+"で探す"+(affiliate?"（広告）":"")+" ↗",searchUrl(store,query),affiliate);
       search.dataset.shop=store;actions.append(search);
     }
     box.append(actions);
     const sponsored=document.createElement("div");sponsored.className="shop-link-actions shop-sponsored";sponsored.hidden=true;
     box.append(sponsored);
     const note=document.createElement("small");note.className="shop-link-note";note.textContent="商品の型番・状態・販売価格は購入先でご確認ください。";box.append(note);
+    const disclosure=document.createElement("small");disclosure.className="shop-link-note";disclosure.textContent=AMAZON_DISCLOSURE;box.append(disclosure);
     container.replaceChildren(box);
     status().then(data=>{
       if(!box.isConnected)return;
@@ -105,12 +108,9 @@
         actions.querySelector('[data-shop="mercari"]').replaceWith(exactLink);
       }
       for(const [store,label] of Object.entries(storeLabels)){
-        if(store==="mercari"&&cardAffiliate)continue;
+        if(store==="amazon"||(store==="mercari"&&cardAffiliate))continue;
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
         if(href)sponsored.append(link(label+"の"+noun+"全般（広告） ↗",href,true));
-        if(href&&store==="amazon"){
-          const disclosure=document.createElement("small");disclosure.className="shop-link-note";disclosure.textContent=AMAZON_DISCLOSURE;box.append(disclosure);
-        }
       }
       for(const store of ["rakuten","yahoo"])if(data.affiliates?.[store]===true)addProviderOffers(box,sponsored,query,store);
       sponsored.hidden=!sponsored.children.length;
@@ -133,10 +133,7 @@
       if(href){homeLink.href=href;homeLink.hidden=false;}
     });
     const disclosures=document.querySelectorAll("[data-amazon-disclosure]");
-    if(disclosures.length)status().then(data=>{
-      if(!Object.values(data.categoryLinks?.amazon||{}).some(value=>safeAffiliate(value,"amazon")))return;
-      disclosures.forEach(node=>{node.textContent=AMAZON_DISCLOSURE;node.hidden=false;});
-    });
+    disclosures.forEach(node=>{node.textContent=AMAZON_DISCLOSURE;node.hidden=false;});
     document.querySelectorAll("[data-shop-kind]").forEach(container=>mount(container,container.dataset.shopKind,{name:container.dataset.shopName,number:container.dataset.shopNumber,code:container.dataset.shopCode,rarity:container.dataset.shopRarity}));
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
