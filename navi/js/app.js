@@ -940,6 +940,9 @@
     $("binder-host").style.setProperty("--file", fileColor(desc));
     binder.setCards(cards, {mode:desc.mode, tabs:sourceTabs(desc, cards), cover: desc.cover && !keepCover ? makeCover(desc, cards) : null});
     $("binder-title").textContent = sourceTitle(desc);
+    const packShop = $("binder-shop-links");
+    if(desc.source.kind === "set" && desc.mode !== "collection")window.ShopLinks?.mount(packShop,"packs",{name:desc.source.set.name,code:desc.source.set.code},{compact:true});
+    else packShop.replaceChildren();
     const prev = stack[stack.length - 1];
     $("binder-back").textContent = t(prev?.type === "shelf" ? "◀ ファイル一覧" : prev?.type === "collection" ? "◀ コレクションへ" : "◀ もどる");
     $("search-toggle").hidden = !canSearch(desc);
@@ -1221,6 +1224,7 @@
     $("d-link").target = external ? "_blank" : "_self";
     $("d-link").rel = "noopener";
     $("d-link").textContent = t(external ? "出典のカード情報 ↗" : overseas ? "英語版の詳細" : "価格・カード情報");
+    window.ShopLinks?.mount($("d-shop-links"),"cards",{name:card.name,number:card.number,code:card.set.code},{compact:true});
     detail.shown = card;
     updateJapaneseLink(card);
     document.getElementById("detail").classList.toggle("is-browsing", Boolean(browsing) && card !== detail.card);

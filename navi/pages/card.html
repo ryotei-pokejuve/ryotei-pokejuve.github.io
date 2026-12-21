@@ -146,7 +146,9 @@
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/market-page.css?v=1">
-<script src="../js/navi-page.js?v=18"></script>
+<link rel="stylesheet" href="../css/shop-links.css?v=1">
+<script src="../js/shop-links.js?v=1"></script>
+<script src="../js/navi-page.js?v=19"></script>
 </head>
 <body class="market-detail">
 <main class="page">
@@ -175,6 +177,7 @@
       <a id="deck-add-link" class="store-search-link" href="deck.html">デッキに追加</a>
       <a id="m7-official-link" href="https://www.pokemon-card.com/ex/m7/" hidden>公式の収録カード一覧</a>
     </div>
+    <div id="card-shop-links"></div>
     <section id="price-section" style="display:none">
       <h2>登録済みの参考価格</h2>
       <div class="price-box" id="price-box"></div>
@@ -751,6 +754,7 @@
     document.getElementById("deck-add-link").href = "deck.html?" + new URLSearchParams({add:id});
     setupMercariLink(card);
     setupShopSearchLinks(card);
+    window.ShopLinks?.mount(document.getElementById("card-shop-links"),"cards",{name:card.name,number:card.card_number,code:card.set_code});
     setupPrintSections(card);
     addImage(card); renderPrices(prices);
     loading.style.display="none"; content.style.display="block";

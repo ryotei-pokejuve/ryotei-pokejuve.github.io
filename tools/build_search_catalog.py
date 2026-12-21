@@ -61,6 +61,8 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="icon" href="/navi/assets/ryotei.png">
 <link rel="stylesheet" href="/navi/css/themes.css?v=15">
 <link rel="stylesheet" href="/navi/css/discovery.css?v=1">
+<link rel="stylesheet" href="/navi/css/shop-links.css?v=1">
+<script defer src="/navi/js/shop-links.js?v=1"></script>
 <script defer src="/navi/js/discovery.js?v=2"></script>
 <script defer src="/navi/js/analytics.js?v=3"></script>
 </head>
@@ -117,6 +119,7 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
 <p>カード名・番号・レアリティから探せます。気になるカードを開くと詳細と参考相場を確認できます。</p>
 <div class="rarity-list" aria-label="登録レアリティの内訳">{rarity_html}</div>
 <a class="action-link" href="{esc(live_link)}">ナビのパック図鑑で見る</a>{extra_link}
+<div data-shop-kind="packs" data-shop-name="{esc(name)}" data-shop-code="{esc(code)}"></div>
 </header>
 <section class="catalog-panel" aria-labelledby="cards-title">
 <div class="filter-heading"><h2 id="cards-title">収録カード</h2><label class="filter-label">カード名・型番・レアリティで絞り込み<input type="search" data-catalog-filter disabled placeholder="例：ピカチュウ、173、AR"></label></div>

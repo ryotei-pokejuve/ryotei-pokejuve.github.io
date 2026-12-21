@@ -165,6 +165,7 @@
       return false;
     }
     prettyPack(pack);
+    window.ShopLinks?.mount(byId("pack-shop-links"),"packs",{name:pack.name,code:pack.code});
     const printed = new Map();
     const key = (number,name) => corpus.numberKey(number) + ":" + label(name);
     const fallbackTotal = root.dataset.printedTotal;

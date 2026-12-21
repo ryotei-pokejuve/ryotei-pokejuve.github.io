@@ -82,3 +82,11 @@ Deno.test("Yahoo product images are available before affiliate approval", async 
   const result=await (await handler(request("provider=yahoo&category=sleeves"))).json();
   assert(result.items[0].image==="https://example.com/item.jpg"&&result.items[0].affiliate===false);
 });
+Deno.test("card and pack affiliate category links do not become supply search categories", async () => {
+  const links = { all:"https://hb.afl.rakuten.co.jp/supplies", cards:"https://hb.afl.rakuten.co.jp/cards", packs:"https://hb.afl.rakuten.co.jp/packs", invalid:"https://hb.afl.rakuten.co.jp/no" };
+  const handler = createHandler(name=>name==="RAKUTEN_CATEGORY_AFFILIATE_LINKS"?JSON.stringify(links):undefined);
+  const data=await (await handler(request("status=1"))).json();
+  assert(data.categoryLinks.rakuten.all===links.all&&data.categoryLinks.rakuten.cards===links.cards&&data.categoryLinks.rakuten.packs===links.packs);
+  assert(!data.categoryLinks.rakuten.invalid);
+  assert((await handler(request("provider=rakuten&category=cards"))).status===400);
+});

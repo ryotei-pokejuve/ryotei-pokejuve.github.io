@@ -32,7 +32,7 @@ function categoryLinks(provider: Provider, env: Config): Record<string, string> 
   try {
     const raw = JSON.parse(env(name) || "{}");
     const result: Record<string, string> = {};
-    for (const category of Object.keys(categories)) {
+    for (const category of [...Object.keys(categories), "cards", "packs"]) {
       const link = validUrl(raw?.[category], hosts);
       if (link) result[category] = link;
     }
