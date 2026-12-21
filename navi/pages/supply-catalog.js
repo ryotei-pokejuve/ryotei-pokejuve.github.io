@@ -18,7 +18,7 @@
     $("detail-title").textContent=item.name;
     $("detail-meta").textContent="発売日 "+item.date.replaceAll("-","/")+(item.msrp===null?"":"　希望小売価格 "+item.msrp.toLocaleString("ja-JP")+"円（税込）");
     $("detail-source").href=item.source;
-    for(const store of ["rakuten","yahoo","mercari","surugaya"]){
+    for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
       const link=$("detail-"+store);
       link.href=linkFor(store,item.name);link.rel="noopener noreferrer";
       link.querySelector("span").textContent="この商品を探す ↗";

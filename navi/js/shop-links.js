@@ -10,15 +10,17 @@
   function safeAffiliate(value,store){
     try{
       const url=new URL(value);
-      const domain={rakuten:"afl.rakuten.co.jp",yahoo:"valuecommerce.com",mercari:"jp.mercari.com",surugaya:"suruga-ya.jp"}[store];
-      return url.protocol==="https:"&&!url.username&&!url.password&&(url.hostname===domain||url.hostname.endsWith("."+domain))?url.href:"";
+      const hosts={rakuten:["afl.rakuten.co.jp"],yahoo:["valuecommerce.com"],mercari:["jp.mercari.com"],surugaya:["suruga-ya.jp"],amazon:["amazon.co.jp","amzn.to","amzn.asia"]}[store];
+      return url.protocol==="https:"&&!url.username&&!url.password&&hosts?.some(domain=>url.hostname===domain||url.hostname.endsWith("."+domain))?url.href:"";
     }catch{return "";}
   }
-  const storeLabels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋"};
+  const AMAZON_DISCLOSURE="Amazonのアソシエイトとして、りょていナビは適格販売により収入を得ています。";
+  const storeLabels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋",amazon:"Amazon"};
   function searchUrl(store,query){
     if(store==="rakuten")return "https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(query)+"/";
     if(store==="yahoo")return "https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:query});
     if(store==="mercari")return "https://jp.mercari.com/search?"+new URLSearchParams({keyword:query,status:"on_sale"});
+    if(store==="amazon")return "https://www.amazon.co.jp/s?"+new URLSearchParams({k:query});
     return "https://www.suruga-ya.jp/search?"+new URLSearchParams({search_word:query});
   }
   function link(label,href,affiliate=false){
@@ -106,6 +108,9 @@
         if(store==="mercari"&&cardAffiliate)continue;
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
         if(href)sponsored.append(link(label+"の"+noun+"全般（広告） ↗",href,true));
+        if(href&&store==="amazon"){
+          const disclosure=document.createElement("small");disclosure.className="shop-link-note";disclosure.textContent=AMAZON_DISCLOSURE;box.append(disclosure);
+        }
       }
       for(const store of ["rakuten","yahoo"])if(data.affiliates?.[store]===true)addProviderOffers(box,sponsored,query,store);
       sponsored.hidden=!sponsored.children.length;
@@ -122,6 +127,11 @@
   }
   window.ShopLinks={mount,mountBuyback,searchUrl,safeAffiliate,status};
   function init(){
+    const disclosures=document.querySelectorAll("[data-amazon-disclosure]");
+    if(disclosures.length)status().then(data=>{
+      if(!Object.values(data.categoryLinks?.amazon||{}).some(value=>safeAffiliate(value,"amazon")))return;
+      disclosures.forEach(node=>{node.textContent=AMAZON_DISCLOSURE;node.hidden=false;});
+    });
     document.querySelectorAll("[data-shop-kind]").forEach(container=>mount(container,container.dataset.shopKind,{name:container.dataset.shopName,number:container.dataset.shopNumber,code:container.dataset.shopCode,rarity:container.dataset.shopRarity}));
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

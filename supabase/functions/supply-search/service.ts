@@ -26,12 +26,13 @@ export function providerReady(provider: Provider, env: Config): boolean {
   return names.every((name) => Boolean(env(name)?.trim()));
 }
 
-type Merchant = Provider | "mercari" | "surugaya";
+type Merchant = Provider | "mercari" | "surugaya" | "amazon";
 const merchantHosts: Record<Merchant, string[]> = {
   rakuten: ["afl.rakuten.co.jp"],
   yahoo: ["valuecommerce.com"],
   mercari: ["jp.mercari.com"],
   surugaya: ["suruga-ya.jp"],
+  amazon: ["amazon.co.jp", "amzn.to", "amzn.asia"],
 };
 
 function categoryLinks(provider: Merchant, env: Config): Record<string, string> {
@@ -244,7 +245,7 @@ export function createHandler(env: Config, fetcher: Fetcher = fetch, now = Date.
     if (params.get("status") === "1") {
       return json({ providers: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) },
         affiliates: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) && Boolean(env("YAHOO_VC_AFFILIATE_ID")?.trim()) },
-        categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env), mercari: categoryLinks("mercari", env), surugaya: categoryLinks("surugaya", env) },
+        categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env), mercari: categoryLinks("mercari", env), surugaya: categoryLinks("surugaya", env), amazon: categoryLinks("amazon", env) },
         productLinks: { rakuten: productLinks("rakuten", env), yahoo: productLinks("yahoo", env) },
         cardLinks: { mercari: mercariCardLinks(env) } });
     }

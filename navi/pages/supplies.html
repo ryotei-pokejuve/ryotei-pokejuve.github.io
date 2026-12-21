@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="../css/discovery.css?v=1">
 <link rel="stylesheet" href="../css/supplies.css?v=4">
 <script src="../js/navi-page.js?v=19"></script>
-<script defer src="../js/shop-links.js?v=5"></script>
-<script defer src="supply-catalog.js?v=2"></script>
-<script defer src="supplies.js?v=5"></script>
+<script defer src="../js/shop-links.js?v=6"></script>
+<script defer src="supply-catalog.js?v=3"></script>
+<script defer src="supplies.js?v=6"></script>
 </head>
 <body>
 <main class="discovery supply-page">
@@ -45,6 +45,8 @@
 <label>商品名・ポケモン名<input id="query" type="search" maxlength="60" placeholder="例：ピカチュウ"></label>
 <button class="supply-button primary" type="submit" id="search-button" disabled>検索</button>
 </form>
+<a id="amazon-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>Amazonのサプライ一覧（広告） ↗</a>
+<p class="supply-note" data-amazon-disclosure hidden></p>
 <a id="mercari-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>メルカリのサプライ一覧（広告） ↗</a>
 <a id="surugaya-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>駿河屋のサプライ一覧（広告） ↗</a>
 <a id="rakuten-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>楽天市場のサプライ一覧（広告） ↗</a>
@@ -54,6 +56,7 @@
 <a id="yahoo-link" class="supply-shop" href="https://shopping.yahoo.co.jp/search?p=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>販売店で探す ↗</span></a>
 <a id="mercari-link" class="supply-shop" href="https://jp.mercari.com/search?keyword=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>メルカリ</strong><span>販売店で探す ↗</span></a>
 <a id="surugaya-link" class="supply-shop" href="https://www.suruga-ya.jp/search?search_word=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>駿河屋</strong><span>販売店で探す ↗</span></a>
+<a id="amazon-link" class="supply-shop" href="https://www.amazon.co.jp/s?k=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>Amazon</strong><span>販売店で探す ↗</span></a>
 </div>
 <p class="supply-note">PR：購入リンクにはアフィリエイト広告を含む場合があります。価格・在庫・送料は購入先で確認してください。</p>
 </details>
@@ -71,7 +74,7 @@
 <section id="catalog-detail" class="catalog-panel supply-detail" hidden aria-labelledby="detail-title">
 <button id="detail-close" type="button" class="supply-button">◀ ファイルにもどる</button>
 <h2 id="detail-title"></h2><p id="detail-meta"></p><a id="detail-source" target="_blank" rel="noopener noreferrer">公式の商品情報 ↗</a>
-<div class="supply-shops" aria-label="選択した商品の購入先"><a id="detail-rakuten" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>この商品を探す ↗</span></a><a id="detail-yahoo" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>この商品を探す ↗</span></a><a id="detail-mercari" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>メルカリ</strong><span>この商品を探す ↗</span></a><a id="detail-surugaya" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>駿河屋</strong><span>この商品を探す ↗</span></a></div>
+<div class="supply-shops" aria-label="選択した商品の購入先"><a id="detail-rakuten" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>この商品を探す ↗</span></a><a id="detail-yahoo" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>この商品を探す ↗</span></a><a id="detail-mercari" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>メルカリ</strong><span>この商品を探す ↗</span></a><a id="detail-surugaya" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>駿河屋</strong><span>この商品を探す ↗</span></a><a id="detail-amazon" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Amazon</strong><span>この商品を探す ↗</span></a></div>
 <p class="supply-note">PR：購入リンクにはアフィリエイト広告を含む場合があります。</p>
 </section>
 <section id="offer-panel" class="catalog-panel" hidden aria-labelledby="offer-title">

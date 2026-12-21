@@ -121,3 +121,11 @@ Deno.test("card-specific Mercari ads accept only exact generated search links", 
   assert(data.cardLinks.mercari[id]===exact);
   assert(Object.keys(data.cardLinks.mercari).length===1);
 });
+Deno.test("Amazon affiliate URLs only come from allowed Amazon hosts", async () => {
+  const handler=createHandler(name=>name==="AMAZON_CATEGORY_AFFILIATE_LINKS"
+    ?JSON.stringify({all:"https://www.amazon.co.jp/s?k=cards&tag=example-22",packs:"https://amzn.to/example",cards:"https://example.com"}) : undefined);
+  const data=await (await handler(request("status=1"))).json();
+  assert(data.categoryLinks.amazon.all.includes("tag=example-22"));
+  assert(data.categoryLinks.amazon.packs==="https://amzn.to/example");
+  assert(!data.categoryLinks.amazon.cards);
+});

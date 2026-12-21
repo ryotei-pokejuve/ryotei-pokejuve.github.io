@@ -5,21 +5,21 @@
   const categories={all:"サプライ",sleeves:"デッキシールド",cases:"デッキケース",mats:"プレイマット",binders:"カードファイル",storage:"ストレージボックス",counters:"ダメカン",other:"カード サプライ"};
   const labels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング"};
   const ready={rakuten:false,yahoo:false};
-  let categoryLinks={rakuten:{},yahoo:{},mercari:{},surugaya:{}};
+  let categoryLinks={rakuten:{},yahoo:{},mercari:{},surugaya:{},amazon:{}};
   let productLinks={rakuten:{},yahoo:{}};
   let provider="rakuten",page=1,pageCount=1,sequence=0,controller=null,configured=false,selectedProduct=null,view="catalog";
   function term(){
     return ["ポケモンカード",categories[$("category").value],$("query").value.normalize("NFKC").trim()].filter(Boolean).join(" ");
   }
   function updateLinks(){
-    for(const store of ["rakuten","mercari","surugaya"]){
+    for(const store of ["rakuten","mercari","surugaya","amazon"]){
       const generalLink=$(store+"-all-link"),generalAffiliate=safeUrl(categoryLinks[store]?.all);
       generalLink.hidden=!generalAffiliate;
       if(generalAffiliate)generalLink.href=generalAffiliate;
       else generalLink.removeAttribute("href");
     }
     const keyword=term()||"ポケモンカード サプライ";
-    for(const store of ["rakuten","yahoo","mercari","surugaya"]){
+    for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
       const link=$(store+"-link"),affiliate=!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
       link.href=affiliate||window.ShopLinks.searchUrl(store,keyword);
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
@@ -165,7 +165,7 @@
   }).then(data=>{
     ready.rakuten=data.providers?.rakuten===true;
     ready.yahoo=data.providers?.yahoo===true;
-    categoryLinks=data.categoryLinks||{rakuten:{},yahoo:{},mercari:{},surugaya:{}};updateLinks();
+    categoryLinks=data.categoryLinks||{rakuten:{},yahoo:{},mercari:{},surugaya:{},amazon:{}};updateLinks();
     productLinks=data.productLinks||{rakuten:{},yahoo:{}};updateProductLinks();
     configured=ready.rakuten||ready.yahoo;
     if(configured){
