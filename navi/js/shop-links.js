@@ -37,7 +37,7 @@
   }
   function addProviderOffers(box, sponsored, query, store){
     const button=document.createElement("button");
-    button.type="button";button.className="shop-link";button.textContent=storeLabels[store]+"の商品候補（広告）";
+    button.type="button";button.className="shop-link";button.textContent=storeLabels[store]+"の商品候補";
     sponsored.append(button);
     const panel=document.createElement("div");panel.className="shop-market-offers";panel.hidden=true;
     const message=document.createElement("p");message.className="shop-link-note";message.setAttribute("role","status");
@@ -70,7 +70,7 @@
           price.textContent=offer.price===null?"販売店で価格を確認":Number(offer.price).toLocaleString("ja-JP")+"円";
           row.append(product,price);list.append(row);
         }
-        message.textContent=offers.length?"商品候補（広告） · 型番・内容・状態を確認してください。":"該当する広告商品が見つかりませんでした。販売店検索をご利用ください。";
+        message.textContent=offers.length?"PR：商品候補のリンクはアフィリエイトリンクです。型番・内容・状態をご確認ください。":"該当する広告商品が見つかりませんでした。販売店検索をご利用ください。";
         loaded=true;
       }catch{message.textContent="商品候補を取得できませんでした。販売店検索をご利用ください。";}
       finally{button.disabled=false;}
@@ -89,10 +89,10 @@
     const actions=document.createElement("div");actions.className="shop-link-actions";
     for(const [store,label] of Object.entries(storeLabels)){
       const affiliate=store==="amazon";
-      const search=link(label+"で探す"+(affiliate?"（広告）":"")+" ↗",searchUrl(store,query),affiliate);
+      const search=link(label+"で探す ↗",searchUrl(store,query),affiliate);
       search.dataset.shop=store;actions.append(search);
     }
-    box.append(actions);
+    const pr=document.createElement("small");pr.className="shop-link-note";pr.textContent="PR：Amazonの検索リンクはアフィリエイトリンクです。";box.append(pr,actions);
     const sponsored=document.createElement("div");sponsored.className="shop-link-actions shop-sponsored";sponsored.hidden=true;
     box.append(sponsored);
     const note=document.createElement("small");note.className="shop-link-note";note.textContent="商品の型番・状態・販売価格は購入先でご確認ください。";box.append(note);
@@ -101,19 +101,14 @@
     status().then(data=>{
       if(!box.isConnected)return;
       const noun=kind==="cards"?"シングルカード":"拡張パック";
-      const cardAffiliate=kind==="cards"&&item.id?safeAffiliate(data.cardLinks?.mercari?.[item.id],"mercari"):"";
-      if(cardAffiliate){
-        const exactLink=link("メルカリでこのカードを探す（広告） ↗",cardAffiliate,true);
-        exactLink.dataset.shop="mercari";
-        actions.querySelector('[data-shop="mercari"]').replaceWith(exactLink);
-      }
       for(const [store,label] of Object.entries(storeLabels)){
-        if(store==="amazon"||(store==="mercari"&&cardAffiliate))continue;
+        if(store==="amazon"||store==="mercari")continue;
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
-        if(href)sponsored.append(link(label+"の"+noun+"全般（広告） ↗",href,true));
+        if(href)sponsored.append(link(label+"の"+noun+"全般 ↗",href,true));
       }
       for(const store of ["rakuten","yahoo"])if(data.affiliates?.[store]===true)addProviderOffers(box,sponsored,query,store);
       sponsored.hidden=!sponsored.children.length;
+      if(!sponsored.hidden)pr.textContent="PR：Amazonの検索リンクと販売店別の一覧・商品候補はアフィリエイトリンクです。";
     });
   }
   function mountBuyback(container){
@@ -121,7 +116,7 @@
     status().then(data=>{
       const href=safeAffiliate(data.categoryLinks?.surugaya?.buyback,"surugaya");
       if(!href)return;
-      container.replaceChildren(link("駿河屋の宅配買取（広告） ↗",href,true));
+      container.replaceChildren(link("駿河屋の宅配買取（PR） ↗",href,true));
       container.hidden=false;
     });
   }

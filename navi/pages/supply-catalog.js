@@ -23,7 +23,7 @@
       link.href=linkFor(store,item.name);
       const affiliate=store==="amazon";
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
-      link.querySelector("span").textContent="この商品を探す"+(affiliate?"（広告）":"")+" ↗";
+      link.querySelector("span").textContent="この商品を探す ↗";
     }
     $("catalog-detail").hidden=false;
     $("catalog-detail").scrollIntoView({block:"start",behavior:"smooth"});

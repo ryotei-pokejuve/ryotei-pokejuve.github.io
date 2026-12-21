@@ -12,7 +12,7 @@
     return ["ポケモンカード",categories[$("category").value],$("query").value.normalize("NFKC").trim()].filter(Boolean).join(" ");
   }
   function updateLinks(){
-    for(const store of ["rakuten","mercari","surugaya","amazon"]){
+    for(const store of ["rakuten","surugaya","amazon"]){
       const generalLink=$(store+"-all-link"),generalAffiliate=safeUrl(categoryLinks[store]?.all);
       generalLink.hidden=!generalAffiliate;
       if(generalAffiliate)generalLink.href=generalAffiliate;
@@ -21,10 +21,10 @@
     const keyword=term()||"ポケモンカード サプライ";
     for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
       const link=$(store+"-link");
-      const affiliate=store==="amazon"?window.ShopLinks.searchUrl(store,keyword):!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
+      const affiliate=store==="amazon"?window.ShopLinks.searchUrl(store,keyword):store!=="mercari"&&!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
       link.href=affiliate||window.ShopLinks.searchUrl(store,keyword);
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
-      link.querySelector("span").textContent=affiliate?(store==="amazon"?"販売店で探す（広告） ↗":"カテゴリの商品を見る（広告） ↗"):"販売店で探す ↗";
+      link.querySelector("span").textContent=affiliate&&store!=="amazon"?"カテゴリの商品を見る ↗":"販売店で探す ↗";
     }
   }
   function updateProductLinks(){
@@ -34,7 +34,7 @@
       if(!url)continue;
       const link=$("detail-"+store);
       link.href=url;link.rel="nofollow sponsored noopener noreferrer";
-      link.querySelector("span").textContent="この商品を見る（広告） ↗";
+      link.querySelector("span").textContent="この商品を見る ↗";
     }
   }
   function text(tag,value,cls){
@@ -85,13 +85,13 @@
     $("offer-panel").hidden=!configured||(view==="catalog"&&!selectedProduct);
     document.querySelector(".supply-tabs").hidden=!configured;
     $("status").textContent="現在は販売店の検索ページから商品を確認できます。上のリンクを押してください。";
-    $("offers").replaceChildren();$("pagination").hidden=true;$("result-info").textContent="";
+    $("offers").replaceChildren();$("offer-pr").hidden=true;$("pagination").hidden=true;$("result-info").textContent="";
   }
   async function search(){
     updateLinks();updateTabs();
     const current=++sequence;
     if(controller)controller.abort();
-    $("offers").replaceChildren();$("pagination").hidden=true;$("result-info").textContent="";
+    $("offers").replaceChildren();$("offer-pr").hidden=true;$("pagination").hidden=true;$("result-info").textContent="";
     if(!ready[provider]){unavailable();return;}
     $("offer-panel").hidden=false;
     const requestController=new AbortController();
@@ -114,6 +114,7 @@
       if(current!==sequence)return;
       const items=Array.isArray(data.items)?data.items.filter(isSupplyOffer).map(offerRow).filter(Boolean):[];
       $("offers").replaceChildren(...items);
+      $("offer-pr").hidden=!items.some(item=>item.querySelector("a")?.relList.contains("sponsored"));
       $("status").textContent=items.length?"": "このページにサプライの商品はありません。種類や検索語を変えるか、次のページへ進んでください。";
       $("result-info").textContent=Number(data.total||items.length).toLocaleString("ja-JP")+"件の検索候補";
       pageCount=Math.max(1,Number(data.pageCount)||1);
@@ -127,7 +128,7 @@
   function changeFilters(){
     updateLinks();page=1;sequence++;
     if(controller)controller.abort();
-    $("offers").replaceChildren();$("pagination").hidden=true;$("result-info").textContent="";
+    $("offers").replaceChildren();$("offer-pr").hidden=true;$("pagination").hidden=true;$("result-info").textContent="";
     if(ready[provider])$("status").textContent="検索を押すと販売商品が表示されます。";
     else unavailable();
   }
