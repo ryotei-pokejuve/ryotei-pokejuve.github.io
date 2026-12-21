@@ -29,19 +29,20 @@
   }
   function term(kind,item){
     const parts=["ポケモンカード",item.name];
-    if(kind==="cards")parts.push(item.number,item.code);
-    return parts.map(value=>String(value||"").trim()).filter(Boolean).join(" ");
+    if(kind==="cards")parts.push(item.number,item.rarity,item.code);
+    return parts.map(value=>String(value||"").trim()).filter(value=>value&&!["—","ー","-","未登録","未設定","なし"].includes(value)).join(" ");
   }
-  function addYahooOffers(box, sponsored, query){
+  function addProviderOffers(box, sponsored, query, store){
     const button=document.createElement("button");
-    button.type="button";button.className="shop-link";button.textContent="Yahoo!ショッピングの商品候補（広告）";
+    button.type="button";button.className="shop-link";button.textContent=storeLabels[store]+"の商品候補（広告）";
     sponsored.append(button);
-    const panel=document.createElement("div");panel.className="shop-yahoo-offers";panel.hidden=true;
+    const panel=document.createElement("div");panel.className="shop-market-offers";panel.hidden=true;
     const message=document.createElement("p");message.className="shop-link-note";message.setAttribute("role","status");
     const list=document.createElement("ul");
     panel.append(message,list);
-    const credit=document.createElement("span");credit.className="shop-yahoo-credit";
-    const source=document.createElement("a");source.href="https://developer.yahoo.co.jp/sitemap/";source.textContent="Webサービス by Yahoo! JAPAN";
+    const credit=document.createElement("span");credit.className="shop-market-credit";
+    const source=document.createElement("a");source.href=store==="yahoo"?"https://developer.yahoo.co.jp/sitemap/":"https://developers.rakuten.com/";
+    source.textContent=store==="yahoo"?"Webサービス by Yahoo! JAPAN":"Supported by Rakuten Developers";
     credit.append(source);panel.append(credit);
     box.append(panel);
     let loaded=false;
@@ -52,16 +53,16 @@
       button.disabled=true;message.textContent="商品候補を検索中…";
       try{
         const keyword=query.replace(/^ポケモンカード\s*/,"").slice(0,60);
-        const url=endpoint+"?"+new URLSearchParams({provider:"yahoo",category:"all",q:keyword,page:"1"});
+        const url=endpoint+"?"+new URLSearchParams({provider:store,category:"all",q:keyword,page:"1"});
         let response=await fetch(url,{cache:"no-store"});
         if(response.status===429){await new Promise(resolve=>setTimeout(resolve,2200));response=await fetch(url,{cache:"no-store"});}
         if(!response.ok)throw new Error("search");
         const data=await response.json();
         if(!box.isConnected)return;
-        const offers=Array.isArray(data.items)?data.items.filter(offer=>offer.affiliate&&safeAffiliate(offer.url,"yahoo")).slice(0,6):[];
+        const offers=Array.isArray(data.items)?data.items.filter(offer=>offer.affiliate&&safeAffiliate(offer.url,store)).slice(0,6):[];
         for(const offer of offers){
           const row=document.createElement("li");
-          const product=link(offer.name,safeAffiliate(offer.url,"yahoo"),true);
+          const product=link(offer.name,safeAffiliate(offer.url,store),true);
           const price=document.createElement("small");
           price.textContent=offer.price===null?"販売店で価格を確認":Number(offer.price).toLocaleString("ja-JP")+"円";
           row.append(product,price);list.append(row);
@@ -81,6 +82,7 @@
     const title=document.createElement(compact?"summary":"strong");
     title.textContent="購入先を探す";
     box.append(title);
+    const condition=document.createElement("small");condition.className="shop-link-note";condition.textContent="検索条件　"+query;box.append(condition);
     const actions=document.createElement("div");actions.className="shop-link-actions";
     for(const [store,label] of Object.entries(storeLabels))actions.append(link(label+"で探す ↗",searchUrl(store,query)));
     box.append(actions);
@@ -93,9 +95,9 @@
       const noun=kind==="cards"?"シングルカード":"拡張パック";
       for(const [store,label] of Object.entries(storeLabels)){
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
-        if(href)sponsored.append(link(label+"の"+noun+"一覧（広告） ↗",href,true));
+        if(href)sponsored.append(link(label+"の"+noun+"全般（広告） ↗",href,true));
       }
-      if(data.affiliates?.yahoo===true)addYahooOffers(box,sponsored,query);
+      for(const store of ["rakuten","yahoo"])if(data.affiliates?.[store]===true)addProviderOffers(box,sponsored,query,store);
       sponsored.hidden=!sponsored.children.length;
     });
   }
@@ -110,7 +112,7 @@
   }
   window.ShopLinks={mount,mountBuyback,searchUrl,safeAffiliate,status};
   function init(){
-    document.querySelectorAll("[data-shop-kind]").forEach(container=>mount(container,container.dataset.shopKind,{name:container.dataset.shopName,number:container.dataset.shopNumber,code:container.dataset.shopCode}));
+    document.querySelectorAll("[data-shop-kind]").forEach(container=>mount(container,container.dataset.shopKind,{name:container.dataset.shopName,number:container.dataset.shopNumber,code:container.dataset.shopCode,rarity:container.dataset.shopRarity}));
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
