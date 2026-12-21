@@ -39,3 +39,5 @@ APIが使えない期間も公式のアフィリエイトリンクを作成で�
 各商品への公式アフィリエイトリンクを手動で追加する場合は、RAKUTEN_PRODUCT_AFFILIATE_LINKS または YAHOO_PRODUCT_AFFILIATE_LINKS に JSON オブジェクトを設定する。キーは supply-catalog.json の id、値は公式リンク作成ツールで生成したURL。API有効化前でも商品詳細のリンクに反映される。
 
 カード・パック詳細の総合広告リンクにもカテゴリ設定を利用できる。キーは cards（シングルカード一覧）と packs（拡張パック一覧）。商品名・型番の個別検索とは分けて表示する。
+
+メルカリおよび駿河屋の公式リンクは MERCARI_CATEGORY_AFFILIATE_LINKS / SURUGAYA_CATEGORY_AFFILIATE_LINKS に設定します。all（サプライ）、cards、packs、および駿河屋の buyback（宅配買取）のキーを利用できます。未設定のリンクは通常検索に遷移します。

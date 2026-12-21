@@ -2,6 +2,7 @@
   "use strict";
   const $=id=>document.getElementById(id), M=window.BUYBACK_DATA, D=window.RN_DATA;
   const KEY="ryotei-buyback-memo-v1";
+  window.ShopLinks?.mountBuyback($("buyback-affiliate"));
   let state;
   try{state=M.clean(JSON.parse(localStorage.getItem(KEY)||"null"));}catch{state=M.clean(null);}
   const money=value=>Number(value).toLocaleString("ja-JP")+"円";
@@ -62,6 +63,11 @@
     }
     if(store.id==="hare"){
       return "https://www.hare2buy.com/product-list?keyword="+encodeURIComponent([row.name,row.setCode,row.number.split("/")[0]].filter(Boolean).join(" "));
+    }
+    if(store.id==="surugaya"){
+      const url=new URL(store.url);
+      url.searchParams.set("search_word",["ポケモンカード",row.name,row.number,row.setCode].filter(Boolean).join(" "));
+      return url.href;
     }
     return store.url;
   }

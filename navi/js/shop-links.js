@@ -10,9 +10,16 @@
   function safeAffiliate(value,store){
     try{
       const url=new URL(value);
-      const domain=store==="rakuten"?"afl.rakuten.co.jp":"valuecommerce.com";
+      const domain={rakuten:"afl.rakuten.co.jp",yahoo:"valuecommerce.com",mercari:"jp.mercari.com",surugaya:"suruga-ya.jp"}[store];
       return url.protocol==="https:"&&!url.username&&!url.password&&(url.hostname===domain||url.hostname.endsWith("."+domain))?url.href:"";
     }catch{return "";}
+  }
+  const storeLabels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋"};
+  function searchUrl(store,query){
+    if(store==="rakuten")return "https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(query)+"/";
+    if(store==="yahoo")return "https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:query});
+    if(store==="mercari")return "https://jp.mercari.com/search?"+new URLSearchParams({keyword:query,status:"on_sale"});
+    return "https://www.suruga-ya.jp/search?"+new URLSearchParams({search_word:query});
   }
   function link(label,href,affiliate=false){
     const a=document.createElement("a");a.className="shop-link";
@@ -34,8 +41,7 @@
     title.textContent="購入先を探す";
     box.append(title);
     const actions=document.createElement("div");actions.className="shop-link-actions";
-    actions.append(link("楽天市場で探す ↗","https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(query)+"/"),
-      link("Yahoo!ショッピングで探す ↗","https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:query})));
+    for(const [store,label] of Object.entries(storeLabels))actions.append(link(label+"で探す ↗",searchUrl(store,query)));
     box.append(actions);
     const sponsored=document.createElement("div");sponsored.className="shop-link-actions shop-sponsored";sponsored.hidden=true;
     box.append(sponsored);
@@ -44,14 +50,23 @@
     status().then(data=>{
       if(!box.isConnected)return;
       const noun=kind==="cards"?"シングルカード":"拡張パック";
-      for(const store of ["rakuten","yahoo"]){
+      for(const [store,label] of Object.entries(storeLabels)){
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
-        if(href)sponsored.append(link((store==="rakuten"?"楽天市場":"Yahoo!ショッピング")+"の"+noun+"一覧（広告） ↗",href,true));
+        if(href)sponsored.append(link(label+"の"+noun+"一覧（広告） ↗",href,true));
       }
       sponsored.hidden=!sponsored.children.length;
     });
   }
-  window.ShopLinks={mount};
+  function mountBuyback(container){
+    if(!container)return;
+    status().then(data=>{
+      const href=safeAffiliate(data.categoryLinks?.surugaya?.buyback,"surugaya");
+      if(!href)return;
+      container.replaceChildren(link("駿河屋の宅配買取（広告） ↗",href,true));
+      container.hidden=false;
+    });
+  }
+  window.ShopLinks={mount,mountBuyback,searchUrl,safeAffiliate,status};
   function init(){
     document.querySelectorAll("[data-shop-kind]").forEach(container=>mount(container,container.dataset.shopKind,{name:container.dataset.shopName,number:container.dataset.shopNumber,code:container.dataset.shopCode}));
   }

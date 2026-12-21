@@ -2,7 +2,8 @@
   "use strict";
   const defaults = [
     {id:"rush",name:"カードラッシュ",url:"https://cardrush.media/pokemon/buying_prices"},
-    {id:"hare",name:"晴れる屋2",url:"https://www.hare2buy.com/"}
+    {id:"hare",name:"晴れる屋2",url:"https://www.hare2buy.com/"},
+    {id:"surugaya",name:"駿河屋",url:"https://www.suruga-ya.jp/kaitori/search_buy?category=50108&search_word="}
   ];
   const normalize = value => String(value || "").normalize("NFKC").toLowerCase().replace(/\s+/g,"").replace(/[ぁ-ゖ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+96));
   const numberKey = value => normalize(value).replace(/^0+(?=\d)/,"").replace(/\/0+(?=\d)/,"/");
@@ -16,7 +17,7 @@
   }
   function clean(data){
     const custom = Array.isArray(data?.stores) ? data.stores.filter(s => s && /^custom-[\w-]+$/.test(s.id) && typeof s.name === "string" && s.name.trim()).map(s=>({id:s.id,name:s.name.slice(0,40),url:safeUrl(s.url)})) : [];
-    const stores = [...defaults.map(s=>({...s})),...custom.filter((s,i)=>custom.findIndex(t=>t.id===s.id)===i)];
+    const stores = [...defaults.filter(s=>s.id!=="surugaya"||!custom.some(c=>c.name===s.name)).map(s=>({...s})),...custom.filter((s,i)=>custom.findIndex(t=>t.id===s.id)===i)];
     const entries = [];
     for(const row of Array.isArray(data?.entries) ? data.entries : []){
       if(!row?.id || typeof row.name !== "string" || entries.some(r=>r.id===row.id)) continue;

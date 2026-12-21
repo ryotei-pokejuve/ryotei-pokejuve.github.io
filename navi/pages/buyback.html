@@ -15,13 +15,15 @@
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/buyback.css?v=3">
-<script src="../js/navi-page.js?v=18"></script>
+<script src="../js/navi-page.js?v=19"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
 <script defer src="../../market.js?v=catalog-price-1"></script>
 <script defer src="../js/data.js?v=15"></script>
 <script defer src="cardcorpus.js?v=4"></script>
-<script defer src="buyback-data.js?v=2"></script>
-<script defer src="buyback.js?v=4"></script>
+<link rel="stylesheet" href="../css/shop-links.css?v=1">
+<script defer src="../js/shop-links.js?v=2"></script>
+<script defer src="buyback-data.js?v=3"></script>
+<script defer src="buyback.js?v=5"></script>
 </head>
 <body>
 <main class="memo">
@@ -32,6 +34,7 @@
     <div id="totals" class="totals"></div>
     <div class="best-total"><span>カードごとの最高額の合計</span><strong id="best-total">―</strong><small id="best-coverage"></small></div>
     <p class="muted">入力済みの金額のみ集計。未確認の価格は空欄のままにできます。</p>
+    <div id="buyback-affiliate" class="shop-link-actions" hidden></div>
     <details class="stores">
       <summary>＋ 店舗を追加・管理 <span id="store-count" class="muted"></span></summary>
       <p class="muted">お好きな買取店を追加できます。登録後は全カードの価格欄と合計に反映されます。</p>

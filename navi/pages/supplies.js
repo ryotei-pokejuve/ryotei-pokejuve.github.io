@@ -2,25 +2,26 @@
   "use strict";
   const $=id=>document.getElementById(id);
   const endpoint="https://idnhamxtwxfcxflenxko.supabase.co/functions/v1/supply-search";
-  const categories={all:"",sleeves:"デッキシールド",cases:"デッキケース",mats:"プレイマット",binders:"カードファイル",storage:"ストレージボックス",counters:"ダメカン",other:"カード サプライ"};
+  const categories={all:"サプライ",sleeves:"デッキシールド",cases:"デッキケース",mats:"プレイマット",binders:"カードファイル",storage:"ストレージボックス",counters:"ダメカン",other:"カード サプライ"};
   const labels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング"};
   const ready={rakuten:false,yahoo:false};
-  let categoryLinks={rakuten:{},yahoo:{}};
+  let categoryLinks={rakuten:{},yahoo:{},mercari:{},surugaya:{}};
   let productLinks={rakuten:{},yahoo:{}};
   let provider="rakuten",page=1,pageCount=1,sequence=0,controller=null,configured=false,selectedProduct=null,view="catalog";
   function term(){
     return ["ポケモンカード",categories[$("category").value],$("query").value.normalize("NFKC").trim()].filter(Boolean).join(" ");
   }
   function updateLinks(){
-    const generalLink=$("rakuten-all-link"), generalAffiliate=safeUrl(categoryLinks.rakuten?.all);
-    generalLink.hidden=!generalAffiliate;
-    if(generalAffiliate)generalLink.href=generalAffiliate;
-    else generalLink.removeAttribute("href");
-    const keyword=term();
-    const direct={rakuten:"https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(keyword)+"/",yahoo:"https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:keyword})};
-    for(const store of ["rakuten","yahoo"]){
+    for(const store of ["rakuten","mercari","surugaya"]){
+      const generalLink=$(store+"-all-link"),generalAffiliate=safeUrl(categoryLinks[store]?.all);
+      generalLink.hidden=!generalAffiliate;
+      if(generalAffiliate)generalLink.href=generalAffiliate;
+      else generalLink.removeAttribute("href");
+    }
+    const keyword=term()||"ポケモンカード サプライ";
+    for(const store of ["rakuten","yahoo","mercari","surugaya"]){
       const link=$(store+"-link"),affiliate=!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
-      link.href=affiliate||direct[store];
+      link.href=affiliate||window.ShopLinks.searchUrl(store,keyword);
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
       link.querySelector("span").textContent=affiliate?"カテゴリの商品を見る（広告） ↗":"販売店で探す ↗";
     }
@@ -164,7 +165,7 @@
   }).then(data=>{
     ready.rakuten=data.providers?.rakuten===true;
     ready.yahoo=data.providers?.yahoo===true;
-    categoryLinks=data.categoryLinks||{rakuten:{},yahoo:{}};updateLinks();
+    categoryLinks=data.categoryLinks||{rakuten:{},yahoo:{},mercari:{},surugaya:{}};updateLinks();
     productLinks=data.productLinks||{rakuten:{},yahoo:{}};updateProductLinks();
     configured=ready.rakuten||ready.yahoo;
     if(configured){

@@ -26,13 +26,21 @@ export function providerReady(provider: Provider, env: Config): boolean {
   return names.every((name) => Boolean(env(name)?.trim()));
 }
 
-function categoryLinks(provider: Provider, env: Config): Record<string, string> {
-  const name = provider === "rakuten" ? "RAKUTEN_CATEGORY_AFFILIATE_LINKS" : "YAHOO_CATEGORY_AFFILIATE_LINKS";
-  const hosts = provider === "rakuten" ? ["afl.rakuten.co.jp"] : ["valuecommerce.com"];
+type Merchant = Provider | "mercari" | "surugaya";
+const merchantHosts: Record<Merchant, string[]> = {
+  rakuten: ["afl.rakuten.co.jp"],
+  yahoo: ["valuecommerce.com"],
+  mercari: ["jp.mercari.com"],
+  surugaya: ["suruga-ya.jp"],
+};
+
+function categoryLinks(provider: Merchant, env: Config): Record<string, string> {
+  const name = provider.toUpperCase() + "_CATEGORY_AFFILIATE_LINKS";
+  const hosts = merchantHosts[provider];
   try {
     const raw = JSON.parse(env(name) || "{}");
     const result: Record<string, string> = {};
-    for (const category of [...Object.keys(categories), "cards", "packs"]) {
+    for (const category of [...Object.keys(categories), "cards", "packs", "buyback"]) {
       const link = validUrl(raw?.[category], hosts);
       if (link) result[category] = link;
     }
@@ -216,7 +224,7 @@ export function createHandler(env: Config, fetcher: Fetcher = fetch, now = Date.
     const params = new URL(request.url).searchParams;
     if (params.get("status") === "1") {
       return json({ providers: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) },
-        categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env) },
+        categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env), mercari: categoryLinks("mercari", env), surugaya: categoryLinks("surugaya", env) },
         productLinks: { rakuten: productLinks("rakuten", env), yahoo: productLinks("yahoo", env) } });
     }
     const provider = params.get("provider");

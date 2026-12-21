@@ -90,3 +90,14 @@ Deno.test("card and pack affiliate category links do not become supply search ca
   assert(!data.categoryLinks.rakuten.invalid);
   assert((await handler(request("provider=rakuten&category=cards"))).status===400);
 });
+Deno.test("Mercari and Surugaya links are only accepted on their own domains", async () => {
+  const env: Record<string,string> = {
+    MERCARI_CATEGORY_AFFILIATE_LINKS: JSON.stringify({cards:"https://jp.mercari.com/search?keyword=card&afid=123",packs:"https://example.com"}),
+    SURUGAYA_CATEGORY_AFFILIATE_LINKS: JSON.stringify({buyback:"https://affiliate.suruga-ya.jp/example",all:"https://example.com"}),
+  };
+  const data=await (await createHandler(name=>env[name])(request("status=1"))).json();
+  assert(data.categoryLinks.mercari.cards.includes("afid=123"));
+  assert(!data.categoryLinks.mercari.packs);
+  assert(data.categoryLinks.surugaya.buyback.includes("affiliate.suruga-ya.jp"));
+  assert(!data.categoryLinks.surugaya.all);
+});
