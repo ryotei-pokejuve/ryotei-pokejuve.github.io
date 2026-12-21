@@ -112,3 +112,12 @@ Deno.test("the pending affiliate ID does not enable public affiliate links", asy
   assert(status.providers.yahoo===true&&status.affiliates.yahoo===false);
   assert((await handler(request("provider=yahoo&category=all&q=test"))).status===200);
 });
+Deno.test("card-specific Mercari ads accept only exact generated search links", async () => {
+  const id="779b88be-151c-408b-a491-89a9ef3b3b38";
+  const exact="https://jp.mercari.com/search?afid=123&keyword=Pikachu+AR";
+  const handler=createHandler(name=>name==="MERCARI_CARD_AFFILIATE_LINKS"
+    ? JSON.stringify({[id]:exact,invalid:"https://example.com/search?afid=123&keyword=test",untracked:"https://jp.mercari.com/search?keyword=test"}) : undefined);
+  const data=await (await handler(request("status=1"))).json();
+  assert(data.cardLinks.mercari[id]===exact);
+  assert(Object.keys(data.cardLinks.mercari).length===1);
+});

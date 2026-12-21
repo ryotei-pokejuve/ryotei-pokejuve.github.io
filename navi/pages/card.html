@@ -147,7 +147,7 @@
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/market-page.css?v=1">
 <link rel="stylesheet" href="../css/shop-links.css?v=3">
-<script src="../js/shop-links.js?v=4"></script>
+<script src="../js/shop-links.js?v=5"></script>
 <script src="../js/navi-page.js?v=19"></script>
 </head>
 <body class="market-detail">
@@ -736,7 +736,7 @@
     }).catch(function(){ /* The primary card details remain available. */ });
     document.getElementById("deck-add-link").href = "deck.html?" + new URLSearchParams({add:id});
     setupShopSearchLinks(card);
-    window.ShopLinks?.mount(document.getElementById("card-shop-links"),"cards",{name:card.name,number:card.card_number,rarity:card.rarity,code:card.set_code});
+    window.ShopLinks?.mount(document.getElementById("card-shop-links"),"cards",{id:card.id||id,name:card.name,number:card.card_number,rarity:card.rarity,code:card.set_code});
     setupPrintSections(card);
     addImage(card); renderPrices(prices);
     loading.style.display="none"; content.style.display="block";

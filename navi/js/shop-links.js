@@ -84,7 +84,10 @@
     box.append(title);
     const condition=document.createElement("small");condition.className="shop-link-note";condition.textContent="検索条件　"+query;box.append(condition);
     const actions=document.createElement("div");actions.className="shop-link-actions";
-    for(const [store,label] of Object.entries(storeLabels))actions.append(link(label+"で探す ↗",searchUrl(store,query)));
+    for(const [store,label] of Object.entries(storeLabels)){
+      const search=link(label+"で探す ↗",searchUrl(store,query));
+      search.dataset.shop=store;actions.append(search);
+    }
     box.append(actions);
     const sponsored=document.createElement("div");sponsored.className="shop-link-actions shop-sponsored";sponsored.hidden=true;
     box.append(sponsored);
@@ -93,7 +96,14 @@
     status().then(data=>{
       if(!box.isConnected)return;
       const noun=kind==="cards"?"シングルカード":"拡張パック";
+      const cardAffiliate=kind==="cards"&&item.id?safeAffiliate(data.cardLinks?.mercari?.[item.id],"mercari"):"";
+      if(cardAffiliate){
+        const exactLink=link("メルカリでこのカードを探す（広告） ↗",cardAffiliate,true);
+        exactLink.dataset.shop="mercari";
+        actions.querySelector('[data-shop="mercari"]').replaceWith(exactLink);
+      }
       for(const [store,label] of Object.entries(storeLabels)){
+        if(store==="mercari"&&cardAffiliate)continue;
         const href=safeAffiliate(data.categoryLinks?.[store]?.[kind],store);
         if(href)sponsored.append(link(label+"の"+noun+"全般（広告） ↗",href,true));
       }

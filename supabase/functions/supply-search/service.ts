@@ -67,6 +67,25 @@ function productLinks(provider: Provider, env: Config): Record<string, string> {
   }
 }
 
+function mercariCardLinks(env: Config): Record<string, string> {
+  try {
+    const raw = JSON.parse(env("MERCARI_CARD_AFFILIATE_LINKS") || "{}");
+    const result: Record<string, string> = {};
+    for (const [id, value] of Object.entries(raw)) {
+      if (!/^[a-zA-Z0-9:_-]{1,160}$/.test(id)) continue;
+      const href = validUrl(value, ["jp.mercari.com"]);
+      if (!href) continue;
+      const url = new URL(href);
+      if (url.hostname !== "jp.mercari.com" || url.pathname !== "/search" ||
+          !/^\d+$/.test(url.searchParams.get("afid") || "") || !url.searchParams.get("keyword")) continue;
+      result[id] = href;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
 export function searchTerm(category: Category, query: string): string {
   return ["ポケモンカード", categories[category], query.normalize("NFKC").trim()].filter(Boolean).join(" ");
 }
@@ -226,7 +245,8 @@ export function createHandler(env: Config, fetcher: Fetcher = fetch, now = Date.
       return json({ providers: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) },
         affiliates: { rakuten: providerReady("rakuten", env), yahoo: providerReady("yahoo", env) && Boolean(env("YAHOO_VC_AFFILIATE_ID")?.trim()) },
         categoryLinks: { rakuten: categoryLinks("rakuten", env), yahoo: categoryLinks("yahoo", env), mercari: categoryLinks("mercari", env), surugaya: categoryLinks("surugaya", env) },
-        productLinks: { rakuten: productLinks("rakuten", env), yahoo: productLinks("yahoo", env) } });
+        productLinks: { rakuten: productLinks("rakuten", env), yahoo: productLinks("yahoo", env) },
+        cardLinks: { mercari: mercariCardLinks(env) } });
     }
     const provider = params.get("provider");
     const category = params.get("category");

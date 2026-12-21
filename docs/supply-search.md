@@ -43,3 +43,5 @@ APIが使えない期間も公式のアフィリエイトリンクを作成で�
 メルカリおよび駿河屋の公式リンクは MERCARI_CATEGORY_AFFILIATE_LINKS / SURUGAYA_CATEGORY_AFFILIATE_LINKS に設定します。all（サプライ）、cards、packs、および駿河屋の buyback（宅配買取）のキーを利用できます。未設定のリンクは通常検索に遷移します。
 
 Yahoo!のサイト審査中は発行済みIDを YAHOO_VC_AFFILIATE_ID_PENDING に保存する。承認後に YAHOO_VC_AFFILIATE_ID に設定することで商品一覧のアフィリエイトURLとカード・パック詳細の商品候補を有効にする。承認前は通常検索リンクのみを利用する。
+
+メルカリのカード個別広告を登録するには、公式アンバサダーツールで発行したカードの検索結果URLを MERCARI_CARD_AFFILIATE_LINKS の JSON マップに追加する。キーはカードID、値は afid と keyword を含む公式生成URL。該当するカード詳細のメルカリ検索ボタンが広告リンクに変わる。未登録カードの検索条件は維持される。公式発行URLの編集や自動改変は行わない。

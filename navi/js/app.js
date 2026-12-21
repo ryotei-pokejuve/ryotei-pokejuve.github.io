@@ -1224,7 +1224,7 @@
     $("d-link").target = external ? "_blank" : "_self";
     $("d-link").rel = "noopener";
     $("d-link").textContent = t(external ? "出典のカード情報 ↗" : overseas ? "英語版の詳細" : "価格・カード情報");
-    window.ShopLinks?.mount($("d-shop-links"),"cards",{name:card.name,number:card.number,rarity:card.rarity,code:card.set.code},{compact:true});
+    window.ShopLinks?.mount($("d-shop-links"),"cards",{id:card.id,name:card.name,number:card.number,rarity:card.rarity,code:card.set.code},{compact:true});
     detail.shown = card;
     updateJapaneseLink(card);
     document.getElementById("detail").classList.toggle("is-browsing", Boolean(browsing) && card !== detail.card);
