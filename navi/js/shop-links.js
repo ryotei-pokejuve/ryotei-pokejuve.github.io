@@ -16,7 +16,7 @@
   }
   const AMAZON_TRACKING_ID="ryoteinavi-22";
   const AMAZON_DISCLOSURE="Amazonのアソシエイトとして、りょていナビは適格販売により収入を得ています。";
-  const storeLabels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋",amazon:"Amazon"};
+  const storeLabels={amazon:"Amazon",rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋"};
   function searchUrl(store,query){
     if(store==="rakuten")return "https://search.rakuten.co.jp/search/mall/"+encodeURIComponent(query)+"/";
     if(store==="yahoo")return "https://shopping.yahoo.co.jp/search?"+new URLSearchParams({p:query});
