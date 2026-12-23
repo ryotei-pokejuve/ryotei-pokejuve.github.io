@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const endpoint="https://idnhamxtwxfcxflenxko.supabase.co/functions/v1/supply-search";
   const categories={all:"サプライ",sleeves:"デッキシールド",cases:"デッキケース",mats:"プレイマット",binders:"カードファイル",storage:"ストレージボックス",counters:"ダメカン",other:"カード サプライ"};
-  const labels={rakuten:"楽天市場",yahoo:"Yahoo!ショッピング"};
+  const {ui,shopName}=window.ShopLinks;
   const ready={rakuten:false,yahoo:false};
   let categoryLinks={rakuten:{},yahoo:{},mercari:{},surugaya:{},amazon:{}};
   let productLinks={rakuten:{},yahoo:{}};
@@ -25,7 +25,7 @@
       const affiliate=store==="amazon"?window.ShopLinks.searchUrl(store,keyword):store!=="mercari"&&!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
       link.href=affiliate||window.ShopLinks.searchUrl(store,keyword);
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
-      link.querySelector("span").textContent=affiliate&&store!=="amazon"?"カテゴリの商品を見る ↗":"販売店で探す ↗";
+      link.querySelector("span").textContent=affiliate&&store!=="amazon"?ui("カテゴリの商品を見る ↗","Browse category ↗"):ui("販売店で探す ↗","Search store ↗");
     }
   }
   function updateProductLinks(){
@@ -36,7 +36,7 @@
       const link=$("detail-"+store);
       delete link.dataset.yahooSearch;link.setAttribute("data-nodal","");
       link.href=url;link.rel="nofollow sponsored noopener noreferrer";
-      link.querySelector("span").textContent="この商品を見る ↗";
+      link.querySelector("span").textContent=ui("この商品を見る ↗","View product ↗");
     }
   }
   function text(tag,value,cls){
@@ -57,11 +57,11 @@
     const image=safeUrl(offer.image);
     if(image){
       const img=document.createElement("img");img.src=image;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
-      img.addEventListener("error",()=>img.replaceWith(text("div","画像なし","offer-placeholder")),{once:true});
+      img.addEventListener("error",()=>img.replaceWith(text("div",ui("画像なし","No image"),"offer-placeholder")),{once:true});
       element.append(img);
-    }else element.append(text("div","画像なし","offer-placeholder"));
-    element.append(text("strong",offer.name,"offer-name"),text("span",offer.price===null?"価格は販売店で確認":Number(offer.price).toLocaleString("ja-JP")+"円","offer-price"),text("span",offer.shop,"offer-shop"));
-    const link=text("a",labels[provider]+"で見る ↗");
+    }else element.append(text("div",ui("画像なし","No image"),"offer-placeholder"));
+    element.append(text("strong",offer.name,"offer-name"),text("span",offer.price===null?ui("価格は販売店で確認","Check price at store"):ui(Number(offer.price).toLocaleString("ja-JP")+"円","¥"+Number(offer.price).toLocaleString("en")),"offer-price"),text("span",offer.shop,"offer-shop"));
+    const link=text("a",ui(shopName(provider)+"で見る ↗","View on "+shopName(provider)+" ↗"));
     link.href=url;link.target="_blank";link.rel=offer.affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
     element.append(link);return element;
   }
@@ -86,7 +86,7 @@
   function unavailable(){
     $("offer-panel").hidden=!configured||(view==="catalog"&&!selectedProduct);
     document.querySelector(".supply-tabs").hidden=!configured;
-    $("status").textContent="現在は販売店の検索ページから商品を確認できます。上のリンクを押してください。";
+    $("status").textContent=ui("現在は販売店の検索ページから商品を確認できます。上のリンクを押してください。","Use the store search links above to find products.");
     $("offers").replaceChildren();$("offer-pr").hidden=true;$("pagination").hidden=true;$("result-info").textContent="";
   }
   async function search(){
@@ -99,7 +99,7 @@
     const requestController=new AbortController();
     controller=requestController;
     const timeout=setTimeout(()=>requestController.abort(),15000);
-    $("status").textContent=labels[provider]+"の商品を検索中…";
+    $("status").textContent=ui(shopName(provider)+"の商品を検索中…","Searching "+shopName(provider)+"…");
     try{
       const category=selectedProduct?.category||$("category").value;
       const query=selectedProduct?.name||[category==="all"?"サプライ":"",$("query").value].filter(Boolean).join(" ");
@@ -117,21 +117,21 @@
       const items=Array.isArray(data.items)?data.items.filter(isSupplyOffer).map(offerRow).filter(Boolean):[];
       $("offers").replaceChildren(...items);
       $("offer-pr").hidden=!items.some(item=>item.querySelector("a")?.relList.contains("sponsored"));
-      $("status").textContent=items.length?"": "このページにサプライの商品はありません。種類や検索語を変えるか、次のページへ進んでください。";
-      $("result-info").textContent=Number(data.total||items.length).toLocaleString("ja-JP")+"件の検索候補";
+      $("status").textContent=items.length?"": ui("このページにサプライの商品はありません。種類や検索語を変えるか、次のページへ進んでください。","No accessories on this page. Change the category or search terms, or try the next page.");
+      $("result-info").textContent=Number(data.total||items.length).toLocaleString(window.ShopLinks.english()?"en":"ja-JP")+ui("件の検索候補"," results");
       pageCount=Math.max(1,Number(data.pageCount)||1);
       $("page-count").textContent=page+" / "+pageCount;
       $("previous").disabled=page<=1;$("next").disabled=page>=pageCount;
       $("pagination").hidden=pageCount<=1;
     }catch{
-      if(current===sequence)$("status").textContent="商品一覧を取得できませんでした。上の販売店リンクから検索できます。";
+      if(current===sequence)$("status").textContent=ui("商品一覧を取得できませんでした。上の販売店リンクから検索できます。","Could not load products. Use the store search links above.");
     }finally{clearTimeout(timeout);}
   }
   function changeFilters(){
     updateLinks();page=1;sequence++;
     if(controller)controller.abort();
     $("offers").replaceChildren();$("offer-pr").hidden=true;$("pagination").hidden=true;$("result-info").textContent="";
-    if(ready[provider])$("status").textContent="検索を押すと販売商品が表示されます。";
+    if(ready[provider])$("status").textContent=ui("検索を押すと販売商品が表示されます。","Select Search to view products.");
     else unavailable();
   }
   $("category").addEventListener("change",changeFilters);

@@ -456,7 +456,7 @@
         pageItem("相場を調べる","search.html","カード名や 型番から 参考価格を さがします。","search"),
         pageItem("ショート価格","price.html","ショート動画で のせた カードの 価格です。","market"),
         pageItem("買取メモ","buyback.html?v=6","売りたいカードと店舗の買取価格を記録して比較します。","market"),
-        pageItem("サプライ図鑑","supplies.html?v=10","デッキシールドやプレイマットなどを販売店から探します。","search"),
+        pageItem("サプライ図鑑","supplies.html?v=11","デッキシールドやプレイマットなどを販売店から探します。","search"),
       ]),
       sub("GUIDE","カードガイド","guide","カードの 調べ方を まとめた 記事です。",[
         pageItem("一人回しで初手をチェック","solo-practice-opening-hand-guide.html","サンプルデッキで 初手7枚を たしかめる 方法です。","guide"),
@@ -495,7 +495,7 @@
     const cycle = (key, values) => dir => {
       const i = values.indexOf(S.settings[key]);
       S.set(key, values[(i + (dir || 1) + values.length) % values.length]);
-      if(key === "language"){ applyLanguage(); return; }
+      if(key === "language"){ applyLanguage(); window.ShopLinks?.refreshLanguage(); return; }
       applyTheme();
       if(binder){ binder.setAnimate(S.settings.anim); binder.setPockets(S.settings.pockets); binder.setSpread(S.settings.spread); }
     };

@@ -18,81 +18,81 @@
 <link rel="stylesheet" href="../css/discovery.css?v=1">
 <link rel="stylesheet" href="../css/supplies.css?v=4">
 <script src="../js/navi-page.js?v=19"></script>
-<script defer src="../js/shop-links.js?v=11"></script>
-<script defer src="supply-catalog.js?v=6"></script>
-<script defer src="supplies.js?v=9"></script>
+<script defer src="../js/shop-links.js?v=12"></script>
+<script defer src="supply-catalog.js?v=7"></script>
+<script defer src="supplies.js?v=10"></script>
 </head>
 <body>
 <main class="discovery supply-page">
-<nav class="site-nav"><a href="/" data-navi-top>← りょていナビ</a><a href="/tools.html">無料ツール一覧</a></nav>
+<nav class="site-nav"><a href="/" data-navi-top data-shop-en="← Ryotei NAVI">← りょていナビ</a><a href="/tools.html" data-shop-en="Free tools">無料ツール一覧</a></nav>
 <header class="supply-header">
-<h1>サプライコレクションファイル</h1>
-<p>デッキシールドやプレイマットを商品名・ポケモン名から探せます。</p>
+<h1 data-shop-en="Accessories collection">サプライコレクションファイル</h1>
+<p data-shop-en="Find sleeves, playmats and more by product or Pokémon name.">デッキシールドやプレイマットを商品名・ポケモン名から探せます。</p>
 </header>
 <section class="catalog-panel">
-<h2>サプライを探す</h2>
+<h2 data-shop-en="Find accessories">サプライを探す</h2>
 <form id="supply-search" class="supply-search">
-<label>種類<select id="category">
-<option value="all">すべての種類</option>
-<option value="sleeves">デッキシールド・スリーブ</option>
-<option value="cases">デッキケース</option>
-<option value="mats">プレイマット</option>
-<option value="binders">カードファイル</option>
-<option value="storage">ストレージボックス</option>
-<option value="counters">ダメカン・ケース</option>
-<option value="other">その他のサプライ</option>
+<label><span data-shop-en="Category">種類</span><select id="category">
+<option value="all" data-shop-en="All categories">すべての種類</option>
+<option value="sleeves" data-shop-en="Card sleeves">デッキシールド・スリーブ</option>
+<option value="cases" data-shop-en="Deck boxes">デッキケース</option>
+<option value="mats" data-shop-en="Playmats">プレイマット</option>
+<option value="binders" data-shop-en="Binders">カードファイル</option>
+<option value="storage" data-shop-en="Storage boxes">ストレージボックス</option>
+<option value="counters" data-shop-en="Damage counters and cases">ダメカン・ケース</option>
+<option value="other" data-shop-en="Other accessories">その他のサプライ</option>
 </select></label>
-<label>商品名・ポケモン名<input id="query" type="search" maxlength="60" placeholder="例：ピカチュウ"></label>
-<button class="supply-button primary" type="submit" id="search-button" disabled>検索</button>
+<label><span data-shop-en="Product or Pokémon name">商品名・ポケモン名</span><input id="query" type="search" maxlength="60" placeholder="例：ピカチュウ"></label>
+<button class="supply-button primary" type="submit" id="search-button" disabled data-shop-en="Search">検索</button>
 </form>
-<p class="supply-note">PR：Amazon・Yahoo!ショッピングの検索リンクと販売店別のサプライ一覧にはアフィリエイトリンクを使用しています。</p>
-<a id="amazon-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>Amazonのサプライ一覧 ↗</a>
+<p class="supply-note" data-shop-en="Ad: Amazon and Yahoo! Shopping searches and store accessory listings use affiliate links.">PR：Amazon・Yahoo!ショッピングの検索リンクと販売店別のサプライ一覧にはアフィリエイトリンクを使用しています。</p>
+<a id="amazon-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden data-shop-en="Browse accessories on Amazon ↗">Amazonのサプライ一覧 ↗</a>
 <p class="supply-note" data-amazon-disclosure hidden></p>
-<a id="surugaya-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>駿河屋のサプライ一覧 ↗</a>
-<a id="rakuten-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden>楽天市場のサプライ一覧 ↗</a>
-<details class="external-shops"><summary>販売店でキーワード検索</summary>
+<a id="surugaya-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden data-shop-en="Browse accessories on Surugaya ↗">駿河屋のサプライ一覧 ↗</a>
+<a id="rakuten-all-link" class="supply-market-link" target="_blank" rel="nofollow sponsored noopener noreferrer" hidden data-shop-en="Browse accessories on Rakuten ↗">楽天市場のサプライ一覧 ↗</a>
+<details class="external-shops"><summary data-shop-en="Search stores by keyword">販売店でキーワード検索</summary>
 <div class="supply-shops" aria-label="販売店">
-<a id="amazon-link" class="supply-shop" href="https://www.amazon.co.jp/s?k=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>Amazon</strong><span>販売店で探す ↗</span></a>
-<a id="rakuten-link" class="supply-shop" href="https://search.rakuten.co.jp/search/mall/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89/" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>販売店で探す ↗</span></a>
-<a id="yahoo-link" class="supply-shop" href="https://shopping.yahoo.co.jp/search?p=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>販売店で探す ↗</span></a>
-<a id="mercari-link" class="supply-shop" href="https://jp.mercari.com/search?keyword=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>メルカリ</strong><span>販売店で探す ↗</span></a>
-<a id="surugaya-link" class="supply-shop" href="https://www.suruga-ya.jp/search?search_word=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>駿河屋</strong><span>販売店で探す ↗</span></a>
+<a id="amazon-link" class="supply-shop" href="https://www.amazon.co.jp/s?k=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong>Amazon</strong><span data-shop-en="Search store ↗">販売店で探す ↗</span></a>
+<a id="rakuten-link" class="supply-shop" href="https://search.rakuten.co.jp/search/mall/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89/" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Rakuten">楽天市場</strong><span data-shop-en="Search store ↗">販売店で探す ↗</span></a>
+<a id="yahoo-link" class="supply-shop" href="https://shopping.yahoo.co.jp/search?p=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%20%E3%83%87%E3%83%83%E3%82%AD%E3%82%B7%E3%83%BC%E3%83%AB%E3%83%89" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Yahoo! Shopping">Yahoo!ショッピング</strong><span data-shop-en="Search store ↗">販売店で探す ↗</span></a>
+<a id="mercari-link" class="supply-shop" href="https://jp.mercari.com/search?keyword=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Mercari">メルカリ</strong><span data-shop-en="Search store ↗">販売店で探す ↗</span></a>
+<a id="surugaya-link" class="supply-shop" href="https://www.suruga-ya.jp/search?search_word=ポケモンカード+サプライ" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Surugaya">駿河屋</strong><span data-shop-en="Search store ↗">販売店で探す ↗</span></a>
 </div>
-<p class="supply-note">PR：Amazon・Yahoo!ショッピングへのリンクやカテゴリ別の広告リンクから購入すると報酬が発生する場合があります。価格・在庫・送料は購入先でご確認ください。</p>
+<p class="supply-note" data-shop-en="Ad: We may earn commissions from Amazon, Yahoo! Shopping or category affiliate links. Check price, stock and shipping at the store.">PR：Amazon・Yahoo!ショッピングへのリンクやカテゴリ別の広告リンクから購入すると報酬が発生する場合があります。価格・在庫・送料は購入先でご確認ください。</p>
 </details>
 </section>
 <nav id="supply-view" class="supply-view" aria-label="表示切り替え" hidden>
-<button id="view-offers" type="button" class="supply-button" aria-pressed="true">販売商品・画像一覧</button>
-<button id="view-catalog" type="button" class="supply-button" aria-pressed="false">発売情報ファイル</button>
+<button id="view-offers" type="button" class="supply-button" aria-pressed="true" data-shop-en="Products and photos">販売商品・画像一覧</button>
+<button id="view-catalog" type="button" class="supply-button" aria-pressed="false" data-shop-en="Release catalog">発売情報ファイル</button>
 </nav>
 <section id="catalog-panel" class="catalog-panel supply-file" aria-labelledby="file-title">
-<div class="supply-results-heading"><h2 id="file-title">サプライ図鑑</h2><span id="catalog-count" class="supply-note" role="status">読み込み中…</span></div>
+<div class="supply-results-heading"><h2 id="file-title" data-shop-en="Accessories catalog">サプライ図鑑</h2><span id="catalog-count" class="supply-note" role="status" data-shop-en="Loading…">読み込み中…</span></div>
 <div class="supply-file-cover"><div id="catalog-grid" class="supply-file-grid"></div></div>
-<div id="catalog-pagination" class="supply-pagination" hidden><button id="catalog-prev" class="supply-button" type="button">◀ まえ</button><span id="catalog-page"></span><button id="catalog-next" class="supply-button" type="button">つぎ ▶</button></div>
-<p class="supply-note">登録済み商品の一覧です。商品写真と販売価格は「販売商品・画像一覧」で確認できます。</p>
+<div id="catalog-pagination" class="supply-pagination" hidden><button id="catalog-prev" class="supply-button" type="button" data-shop-en="◀ Previous">◀ まえ</button><span id="catalog-page"></span><button id="catalog-next" class="supply-button" type="button" data-shop-en="Next ▶">つぎ ▶</button></div>
+<p class="supply-note" data-shop-en="Browse registered products. Find photos and prices under Products and photos.">登録済み商品の一覧です。商品写真と販売価格は「販売商品・画像一覧」で確認できます。</p>
 </section>
 <section id="catalog-detail" class="catalog-panel supply-detail" hidden aria-labelledby="detail-title">
-<button id="detail-close" type="button" class="supply-button">◀ ファイルにもどる</button>
-<h2 id="detail-title"></h2><p id="detail-meta"></p><a id="detail-source" target="_blank" rel="noopener noreferrer">公式の商品情報 ↗</a>
-<div class="supply-shops" aria-label="選択した商品の購入先"><a id="detail-amazon" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Amazon</strong><span>この商品を探す ↗</span></a><a id="detail-rakuten" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>楽天市場</strong><span>この商品を探す ↗</span></a><a id="detail-yahoo" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Yahoo!ショッピング</strong><span>この商品を探す ↗</span></a><a id="detail-mercari" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>メルカリ</strong><span>この商品を探す ↗</span></a><a id="detail-surugaya" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>駿河屋</strong><span>この商品を探す ↗</span></a></div>
+<button id="detail-close" type="button" class="supply-button" data-shop-en="◀ Back to catalog">◀ ファイルにもどる</button>
+<h2 id="detail-title"></h2><p id="detail-meta"></p><a id="detail-source" target="_blank" rel="noopener noreferrer" data-shop-en="Official product information ↗">公式の商品情報 ↗</a>
+<div class="supply-shops" aria-label="選択した商品の購入先"><a id="detail-amazon" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong>Amazon</strong><span data-shop-en="Search for this product ↗">この商品を探す ↗</span></a><a id="detail-rakuten" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Rakuten">楽天市場</strong><span data-shop-en="Search for this product ↗">この商品を探す ↗</span></a><a id="detail-yahoo" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Yahoo! Shopping">Yahoo!ショッピング</strong><span data-shop-en="Search for this product ↗">この商品を探す ↗</span></a><a id="detail-mercari" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Mercari">メルカリ</strong><span data-shop-en="Search for this product ↗">この商品を探す ↗</span></a><a id="detail-surugaya" class="supply-shop" target="_blank" rel="noopener noreferrer"><strong data-shop-en="Surugaya">駿河屋</strong><span data-shop-en="Search for this product ↗">この商品を探す ↗</span></a></div>
 <p class="supply-note" data-amazon-disclosure hidden></p>
-<p class="supply-note">PR：購入先にはアフィリエイトリンクを含みます。</p>
+<p class="supply-note" data-shop-en="Ad: Purchase links include affiliate links.">PR：購入先にはアフィリエイトリンクを含みます。</p>
 </section>
 <section id="offer-panel" class="catalog-panel" hidden aria-labelledby="offer-title">
-<div class="supply-results-heading"><h2 id="offer-title">販売商品</h2><span id="result-info" class="supply-note"></span></div>
+<div class="supply-results-heading"><h2 id="offer-title" data-shop-en="Products for sale">販売商品</h2><span id="result-info" class="supply-note"></span></div>
 <div class="supply-tabs" hidden role="group" aria-label="商品一覧の取得元">
-<button type="button" data-provider="rakuten" class="supply-button" aria-pressed="true">楽天市場</button>
-<button type="button" data-provider="yahoo" class="supply-button" aria-pressed="false">Yahoo!ショッピング</button>
+<button type="button" data-provider="rakuten" class="supply-button" aria-pressed="true" data-shop-en="Rakuten">楽天市場</button>
+<button type="button" data-provider="yahoo" class="supply-button" aria-pressed="false" data-shop-en="Yahoo! Shopping">Yahoo!ショッピング</button>
 </div>
-<p id="offer-pr" class="supply-note" hidden>PR：商品一覧にはアフィリエイトリンクを含みます。</p>
-<p id="status" role="status" class="supply-status">販売店の商品一覧を読み込み中です。</p>
+<p id="offer-pr" class="supply-note" hidden data-shop-en="Ad: Product listings include affiliate links.">PR：商品一覧にはアフィリエイトリンクを含みます。</p>
+<p id="status" role="status" class="supply-status" data-shop-en="Loading store products…">販売店の商品一覧を読み込み中です。</p>
 <div class="supply-file-cover"><div id="offers" class="offer-grid supply-file-grid"></div></div>
-<div id="pagination" class="supply-pagination" hidden><button id="previous" class="supply-button" type="button">前へ</button><span id="page-count"></span><button id="next" class="supply-button" type="button">次へ</button></div>
+<div id="pagination" class="supply-pagination" hidden><button id="previous" class="supply-button" type="button" data-shop-en="Previous">前へ</button><span id="page-count"></span><button id="next" class="supply-button" type="button" data-shop-en="Next">次へ</button></div>
 </section>
 <section class="catalog-panel supply-guide">
-<h2>探したい商品の種類</h2>
-<dl><dt>デッキシールド</dt><dd>カードを包んで傷を防ぐスリーブ。商品名やキャラクター名で探せます。</dd><dt>デッキケース・ストレージ</dt><dd>デッキやまとめたカードを保管するケース。対応枚数や寸法を確認してください。</dd><dt>プレイマット・カードファイル</dt><dd>対戦用のマットやコレクション用のファイル。サイズや仕様には種類があります。</dd></dl>
-<a href="https://www.pokemon-card.com/products/index.html?productType=peripheral" target="_blank" rel="noopener noreferrer">公式の周辺グッズ一覧 ↗</a>
+<h2 data-shop-en="Accessory types">探したい商品の種類</h2>
+<dl><dt data-shop-en="Card sleeves">デッキシールド</dt><dd data-shop-en="Protect your cards with sleeves. Search by product or character name.">カードを包んで傷を防ぐスリーブ。商品名やキャラクター名で探せます。</dd><dt data-shop-en="Deck and storage boxes">デッキケース・ストレージ</dt><dd data-shop-en="Store decks and card collections. Check the capacity and dimensions.">デッキやまとめたカードを保管するケース。対応枚数や寸法を確認してください。</dd><dt data-shop-en="Playmats and binders">プレイマット・カードファイル</dt><dd data-shop-en="Playmats for games and binders for collections. Check sizes and specifications.">対戦用のマットやコレクション用のファイル。サイズや仕様には種類があります。</dd></dl>
+<a href="https://www.pokemon-card.com/products/index.html?productType=peripheral" target="_blank" rel="noopener noreferrer" data-shop-en="Official accessories list ↗">公式の周辺グッズ一覧 ↗</a>
 </section>
 <div id="rakuten-credit" class="provider-credit" hidden><!-- Rakuten Web Services Attribution Snippet FROM HERE -->
 <a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a>
@@ -100,7 +100,7 @@
 <div id="yahoo-credit" class="provider-credit" hidden><!-- Begin Yahoo! JAPAN Web Services Attribution Snippet -->
 <span style="margin:15px 15px 15px 15px"><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a></span>
 <!-- End Yahoo! JAPAN Web Services Attribution Snippet --></div>
-<footer class="discovery-footer"><a href="/privacy.html">プライバシー</a> · <a href="/terms.html">免責事項</a> · <a href="/contact.html">お問い合わせ</a></footer>
+<footer class="discovery-footer"><a href="/privacy.html" data-shop-en="Privacy">プライバシー</a> · <a href="/terms.html" data-shop-en="Disclaimer">免責事項</a> · <a href="/contact.html" data-shop-en="Contact">お問い合わせ</a></footer>
 </main>
 </body>
 </html>
