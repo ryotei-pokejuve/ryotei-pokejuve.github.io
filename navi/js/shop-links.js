@@ -24,6 +24,40 @@
     if(store==="amazon")return "https://www.amazon.co.jp/s?"+new URLSearchParams({k:query,tag:AMAZON_TRACKING_ID});
     return "https://www.suruga-ya.jp/search?"+new URLSearchParams({search_word:query});
   }
+  // LinkSwitch is loaded only when a Yahoo search link is displayed.
+  // Its documented data-nodal attribute preserves the other stores' existing links.
+  let linkSwitchLoaded=false;
+  const sponsoredRel="nofollow sponsored noopener noreferrer";
+  function enableLinkSwitch(){
+    if(linkSwitchLoaded)return;
+    linkSwitchLoaded=true;
+    function blockOtherLinks(root){
+      if(root.matches?.("a:not([data-yahoo-search])"))root.setAttribute("data-nodal","");
+      root.querySelectorAll?.("a:not([data-yahoo-search])").forEach(link=>link.setAttribute("data-nodal",""));
+    }
+    blockOtherLinks(document);
+    const observer=new MutationObserver(records=>{
+      for(const record of records){
+        if(record.type==="childList")for(const node of record.addedNodes)blockOtherLinks(node);
+        else if(record.target.matches("a[data-yahoo-search]")&&record.target.rel!==sponsoredRel)record.target.rel=sponsoredRel;
+      }
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["rel"]});
+    window.vc_pid="892785061";
+    const script=document.createElement("script");
+    script.src="https://aml.valuecommerce.com/vcdal.js";script.async=true;
+    document.head.append(script);
+  }
+  function setYahooSearchLink(anchor,query){
+    const url=searchUrl("yahoo",query);
+    if(anchor.dataset.yahooSearch===url)return anchor;
+    // Replacing an updated search anchor lets LinkSwitch treat it as a new link.
+    const next=document.createElement("a");
+    next.id=anchor.id;next.className=anchor.className;next.target=anchor.target;
+    next.href=url;next.rel=sponsoredRel;next.dataset.yahooSearch=url;
+    next.append(...anchor.childNodes);anchor.replaceWith(next);
+    enableLinkSwitch();return next;
+  }
   function link(label,href,affiliate=false){
     const a=document.createElement("a");a.className="shop-link";
     a.textContent=label;a.href=href;a.target="_blank";
@@ -88,16 +122,19 @@
     const condition=document.createElement("small");condition.className="shop-link-note";condition.textContent="検索条件　"+query;box.append(condition);
     const actions=document.createElement("div");actions.className="shop-link-actions";
     for(const [store,label] of Object.entries(storeLabels)){
-      const affiliate=store==="amazon";
+      const affiliate=store==="amazon"||store==="yahoo";
       const search=link(label+"で探す ↗",searchUrl(store,query),affiliate);
-      search.dataset.shop=store;actions.append(search);
+      search.dataset.shop=store;
+      if(store==="yahoo")search.dataset.yahooSearch=search.href;
+      actions.append(search);
     }
-    const pr=document.createElement("small");pr.className="shop-link-note";pr.textContent="PR：Amazonの検索リンクはアフィリエイトリンクです。";box.append(pr,actions);
+    const pr=document.createElement("small");pr.className="shop-link-note";pr.textContent="PR：Amazon・Yahoo!ショッピングの検索リンクはアフィリエイトリンクです。";box.append(pr,actions);
     const sponsored=document.createElement("div");sponsored.className="shop-link-actions shop-sponsored";sponsored.hidden=true;
     box.append(sponsored);
     const note=document.createElement("small");note.className="shop-link-note";note.textContent="商品の型番・状態・販売価格は購入先でご確認ください。";box.append(note);
     const disclosure=document.createElement("small");disclosure.className="shop-link-note";disclosure.textContent=AMAZON_DISCLOSURE;box.append(disclosure);
     container.replaceChildren(box);
+    enableLinkSwitch();
     status().then(data=>{
       if(!box.isConnected)return;
       const noun=kind==="cards"?"シングルカード":"拡張パック";
@@ -108,7 +145,7 @@
       }
       for(const store of ["rakuten","yahoo"])if(data.affiliates?.[store]===true)addProviderOffers(box,sponsored,query,store);
       sponsored.hidden=!sponsored.children.length;
-      if(!sponsored.hidden)pr.textContent="PR：Amazonの検索リンクと販売店別の一覧・商品候補はアフィリエイトリンクです。";
+      if(!sponsored.hidden)pr.textContent="PR：Amazon・Yahoo!ショッピングの検索リンクと販売店別の一覧・商品候補はアフィリエイトリンクです。";
     });
   }
   function mountBuyback(container){
@@ -120,7 +157,7 @@
       container.hidden=false;
     });
   }
-  window.ShopLinks={mount,mountBuyback,searchUrl,safeAffiliate,status};
+  window.ShopLinks={mount,mountBuyback,searchUrl,safeAffiliate,status,setYahooSearchLink};
   function init(){
     const homeLink=document.getElementById("amazon-home-link");
     if(homeLink)status().then(data=>{

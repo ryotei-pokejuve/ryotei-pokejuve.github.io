@@ -21,6 +21,7 @@
     const keyword=term()||"ポケモンカード サプライ";
     for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
       const link=$(store+"-link");
+      if(store==="yahoo"){window.ShopLinks.setYahooSearchLink(link,keyword);continue;}
       const affiliate=store==="amazon"?window.ShopLinks.searchUrl(store,keyword):store!=="mercari"&&!$("query").value.trim()&&safeUrl(categoryLinks[store]?.[$("category").value]);
       link.href=affiliate||window.ShopLinks.searchUrl(store,keyword);
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
@@ -33,6 +34,7 @@
       const url=safeUrl(productLinks[store]?.[selectedProduct.id]);
       if(!url)continue;
       const link=$("detail-"+store);
+      delete link.dataset.yahooSearch;link.setAttribute("data-nodal","");
       link.href=url;link.rel="nofollow sponsored noopener noreferrer";
       link.querySelector("span").textContent="この商品を見る ↗";
     }

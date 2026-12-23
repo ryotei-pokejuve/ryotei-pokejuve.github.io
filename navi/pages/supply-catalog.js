@@ -20,6 +20,10 @@
     $("detail-source").href=item.source;
     for(const store of ["rakuten","yahoo","mercari","surugaya","amazon"]){
       const link=$("detail-"+store);
+      if(store==="yahoo"){
+        window.ShopLinks.setYahooSearchLink(link,"ポケモンカード "+item.name).querySelector("span").textContent="この商品を探す ↗";
+        continue;
+      }
       link.href=linkFor(store,item.name);
       const affiliate=store==="amazon";
       link.rel=affiliate?"nofollow sponsored noopener noreferrer":"noopener noreferrer";
