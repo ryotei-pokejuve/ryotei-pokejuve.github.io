@@ -1,5 +1,6 @@
 (function(){
   const root = document.documentElement;
+  root.lang = window.RN_LANG?.current() || root.lang;
   try {
     const saved = JSON.parse(localStorage.getItem("ryotei-navi-settings-v1"));
     root.dataset.theme = saved?.theme || "digital";

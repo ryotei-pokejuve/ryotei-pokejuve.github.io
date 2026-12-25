@@ -62,7 +62,9 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="stylesheet" href="/navi/css/themes.css?v=15">
 <link rel="stylesheet" href="/navi/css/discovery.css?v=1">
 <link rel="stylesheet" href="/navi/css/shop-links.css?v=3">
-<script defer src="/navi/js/shop-links.js?v=12"></script>
+<script defer src="/navi/js/languages.js?v=1"></script>
+<script defer src="/navi/js/page-copy.js?v=1"></script>
+<script defer src="/navi/js/shop-links.js?v=13"></script>
 <script defer src="/navi/js/discovery.js?v=2"></script>
 <script defer src="/navi/js/analytics.js?v=3"></script>
 </head>
@@ -77,7 +79,7 @@ def footer() -> str:
 <footer class="discovery-footer">
   <p>りょていナビは非公式のポケモンカード図鑑です。収録情報は公開カタログの登録内容に基づきます。</p>
   <p>一部のカードデータ・画像配信 <a href="https://www.cardcorpus.com/">CardCorpus</a>（データは <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、表示用に項目を調整）</p>
-  <a href="/about.html">運営者情報</a> · <a href="/privacy.html">プライバシー</a> · <a href="/terms.html">免責事項</a> · <a href="/contact.html">お問い合わせ</a>
+  <a href="/navi/pages/about.html">運営者情報</a> · <a href="/navi/pages/privacy.html">プライバシー</a> · <a href="/navi/pages/terms.html">免責事項</a> · <a href="/navi/pages/contact.html">お問い合わせ</a>
 </footer></main></body></html>
 """
 
@@ -109,9 +111,9 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
     extra_link = ""
     if code.upper() == "M7":
         live_link = "/navi/pages/pack-m7.html"
-        extra_link = ' <a href="/aura-seeker-lucario-guide.html">メガルカリオZex 4種の違い</a>'
+        extra_link = ' <a href="/navi/pages/aura-seeker-lucario-guide.html">メガルカリオZex 4種の違い</a>'
     elif code.upper() == "SV2A":
-        extra_link = ' <a href="/pikachu-151-guide.html">日本語版と海外版の違い</a>'
+        extra_link = ' <a href="/navi/pages/pikachu-151-guide.html">日本語版と海外版の違い</a>'
     lead = f"""<header class="catalog-heading">
 <p class="eyebrow">{esc(group.get("series"))}</p>
 <h1>{esc(label)} 収録カード一覧</h1>

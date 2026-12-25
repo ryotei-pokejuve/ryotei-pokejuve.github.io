@@ -13,7 +13,7 @@
 
   const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const settings = Object.assign({}, defaults, reduceMotion ? {anim:false} : {}, read(SETTINGS_KEY) || {});
-  if(!["ja","en"].includes(settings.language)) settings.language = defaults.language;
+  if(!(root.RN_LANG?.codes || ["ja","en"]).includes(settings.language)) settings.language = defaults.language;
   if(![4,9,12].includes(settings.pockets)) settings.pockets = 9;
   if(!["binder","gba","digital"].includes(settings.theme)) settings.theme = "digital";
   if(!["black","theme"].includes(settings.refill)) settings.refill = "black";

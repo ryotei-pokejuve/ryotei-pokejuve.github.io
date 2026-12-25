@@ -22,7 +22,9 @@
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/market-page.css?v=1">
-<script src="../js/navi-page.js?v=18"></script>
+<script src="../js/languages.js?v=1"></script>
+<script src="../js/page-copy.js?v=1"></script>
+<script src="../js/navi-page.js?v=20"></script>
 </head>
 <body class="market-search">
 
@@ -204,6 +206,8 @@
 <script>
 (function(){
   "use strict";
+  const t=window.RN_PAGE_TEXT;
+  const ui=window.RN_LANG.text;
 
     var state = MARKET.loadSearchState() || { query: "", rarity: "", setId: "", offset: 0, limit: 20, sort: "default", mode: "card", seriesName: "" };
   state.limit = Number(state.limit) || 20;
@@ -435,7 +439,7 @@
   function setSearchPanelOpen(open){
     els.searchPanel.classList.toggle("closed", !open);
     els.searchPanelToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    els.searchPanelToggle.textContent = open ? "検索を閉じる ▲" : "検索を開く ▼";
+    els.searchPanelToggle.textContent = open ? t("検索を閉じる ▲") : t("検索を開く ▼");
   }
 
   setSearchPanelOpen(false);
@@ -484,7 +488,7 @@
     if(!(rows || []).length){
       var empty = document.createElement("span");
       empty.className = "tag-filter-title";
-      empty.textContent = "タグはまだ登録されていません";
+      empty.textContent = t("タグはまだ登録されていません");
       container.appendChild(empty);
     }
   }
@@ -588,7 +592,7 @@
       state.seriesName = "";
       state.illustrator = "";
       if(!state.tagNames.length){
-        els.status.textContent = "タグを1つ以上選択してください。";
+        els.status.textContent = t("タグを1つ以上選択してください。");
         return;
       }
     }else if(state.mode === "illustrator"){
@@ -597,7 +601,7 @@
       state.illustrator = els.illustrator.value || "";
       state.seriesName = els.series.value || "";
       if(!state.illustrator){
-        els.status.textContent = "イラストレーターを選択してください。";
+        els.status.textContent = t("イラストレーターを選択してください。");
         return;
       }
     }else if(state.mode === "pack"){
@@ -605,7 +609,7 @@
       state.seriesName = els.series.value || "";
       state.setId = els.pack.value || "";
       if(!state.setId){
-        els.status.textContent = "パックを選択してください。";
+        els.status.textContent = t("パックを選択してください。");
         return;
       }
     }else if(state.mode === "series"){
@@ -704,7 +708,7 @@
 
     var rarityEl = document.createElement("div");
     rarityEl.className = "card-rarity";
-    rarityEl.textContent = card.rarity ? "レアリティ：" + card.rarity : "レアリティ：ー";
+    rarityEl.textContent = ui("レアリティ：","Rarity: ") + (card.rarity || "—");
     a.appendChild(rarityEl);
 
     if(Array.isArray(card.tag_names) && card.tag_names.length){
@@ -721,7 +725,7 @@
 
     var action = document.createElement("span");
     action.className = "market-card-action";
-    action.textContent = "相場・詳細を見る ›";
+    action.textContent = t("相場・詳細を見る ›");
     a.appendChild(action);
     return a;
   }
@@ -738,7 +742,7 @@
     MARKET.saveSearchState(state);
     var seq = ++searchSeq;
     setLoadingUI(true);
-    els.status.textContent = "検索中…";
+    els.status.textContent = t("検索中…");
     els.empty.style.display = "none";
     els.error.style.display = "none";
 
@@ -766,10 +770,10 @@
       }
 
       var total = rows.length > 0 ? rows[0].total_count : 0;
-      els.status.textContent = total ? Number(total).toLocaleString("ja-JP") + " 件のカード" : "0 件のカード";
+      els.status.textContent = Number(total || 0).toLocaleString(window.RN_LANG.current()) + ui(" 件のカード"," cards");
       var currentPage = Math.floor(state.offset / state.limit) + 1;
       var totalPages = Math.max(1, Math.ceil(total / state.limit));
-      els.pageInfo.textContent = total > 0 ? (currentPage + " / " + totalPages + " ページ（全" + total + "件）") : "";
+      els.pageInfo.textContent = total > 0 ? (currentPage + " / " + totalPages + ui(" ページ（全" + total + "件）"," pages (" + total + " cards)")) : "";
       els.prev.disabled = state.offset <= 0;
       els.next.disabled = state.offset + state.limit >= total;
 

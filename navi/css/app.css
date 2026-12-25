@@ -874,3 +874,6 @@ button{cursor:pointer}
 }
 .home-shortcuts nav a{font-size:11px}
 @media(max-width:480px){.home-shortcuts{padding:4px 3px 0}.home-shortcuts p{font-size:11px}.home-shortcuts nav{gap:0 9px}.home-shortcuts nav a{padding:2px 0}}
+
+.language-picker{max-width:8rem;min-width:0;max-height:2rem;padding:.2rem;color:var(--ink);background:var(--panel);border:1px solid var(--panel-edge,var(--line));border-radius:.35rem;font:inherit;font-size:.75rem}
+@media(max-width:480px){.language-picker{max-width:5.75rem}}

@@ -16,10 +16,11 @@
   }
   const AMAZON_TRACKING_ID="ryoteinavi-22";
   function english(){
+    if(window.RN_LANG)return window.RN_LANG.current()!=="ja";
     if(window.RN_I18N)return window.RN_I18N.english();
     try{return JSON.parse(localStorage.getItem("ryotei-navi-settings-v1"))?.language==="en";}catch{return false;}
   }
-  const ui=(ja,en)=>english()?en:ja;
+  const ui=(ja,en)=>window.RN_LANG?window.RN_LANG.text(ja,en):english()?en:ja;
   const AMAZON_DISCLOSURE="Amazonのアソシエイトとして、りょていナビは適格販売により収入を得ています。";
   const storeLabels={amazon:"Amazon",rakuten:"楽天市場",yahoo:"Yahoo!ショッピング",mercari:"メルカリ",surugaya:"駿河屋"};
   const englishStoreLabels={amazon:"Amazon",rakuten:"Rakuten",yahoo:"Yahoo! Shopping",mercari:"Mercari",surugaya:"Surugaya"};
@@ -173,7 +174,7 @@
     if(home)home.textContent=ui("Amazonで買い物（PR） ↗","Shop on Amazon (Ad) ↗");
   }
   function init(){
-    if(!window.RN_I18N)document.documentElement.lang=english()?"en":"ja";
+    if(!window.RN_I18N)document.documentElement.lang=window.RN_LANG?.current()||(english()?"en":"ja");
     refreshLanguage();
     if(english()){
       document.querySelectorAll("[data-shop-en]").forEach(node=>{node.textContent=node.dataset.shopEn;});

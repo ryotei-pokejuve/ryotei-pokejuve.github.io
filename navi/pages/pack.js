@@ -1,5 +1,6 @@
 (function(){
   "use strict";
+  const t=window.RN_PAGE_TEXT;
 
   const root = document.querySelector(".pack-shell");
   const initial = new URLSearchParams(location.search);
@@ -83,7 +84,7 @@
 
   function createCardTile(card){
     const link = tile("card.html?" + new URLSearchParams({id:card.id}));
-    const placeholder = el("span","画像なし");
+    const placeholder = el("span",t("画像なし"));
     placeholder.className = "image-empty";
     const image = market.sanitizeImageUrl(card.image_url);
     if(image){
@@ -119,7 +120,7 @@
     byId("pack-intro").hidden = true;
     byId("pack-name").textContent = pack.name;
     byId("pack-label").textContent = [pack.series_name,pack.code].filter(Boolean).join(" · ");
-    byId("results-title").textContent = "収録カード";
+    byId("results-title").textContent = t("収録カード");
     const release = byId("pack-release");
     if(pack.release_date){
       const time = el("time", summaryDate(pack.release_date));
@@ -160,7 +161,7 @@
   async function openPack(sets){
     const pack = sets.find(item => (item.code || "").toUpperCase() === setCode);
     if(!pack){
-      status.textContent = "指定されたパックが見つかりませんでした。";
+      status.textContent = t("指定されたパックが見つかりませんでした。");
       byId("pack-back").hidden = false;
       return false;
     }
@@ -189,8 +190,8 @@
       .sort((a,b) => compareRank(a) - compareRank(b) || a.localeCompare(b))
       .map(rarity => new Option(rarity,rarity)));
     byId("rarity-filter").hidden = false;
-    byId("query-label").textContent = "カード名・型番";
-    queryInput.placeholder = "カード名や番号";
+    byId("query-label").textContent = t("カード名・型番");
+    queryInput.placeholder = t("カード名や番号");
     search = function(query, rarity){
       const term = label(query);
       const number = /^#?[a-z]*\d[a-z0-9]*(?:\/[a-z0-9-]+)?$/i.test(term)
@@ -255,7 +256,7 @@
 
   async function start(){
     retry.hidden = true;
-    status.textContent = "読み込み中…";
+    status.textContent = t("読み込み中…");
     try{
       const sets = await market.listCardSets();
       if(setCode){
@@ -266,7 +267,7 @@
       form.hidden = false;
       syncFromLocation();
     }catch{
-      status.textContent = "図鑑データを取得できませんでした。";
+      status.textContent = t("図鑑データを取得できませんでした。");
       retry.hidden = false;
     }
   }

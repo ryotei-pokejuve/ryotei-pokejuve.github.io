@@ -64,7 +64,9 @@ h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4
 <link rel="stylesheet" href="../css/themes.css?v=15">
 <link rel="stylesheet" href="../css/navi-page.css?v=15">
 <link rel="stylesheet" href="../css/market-page.css?v=1">
-<script src="../js/navi-page.js?v=18"></script>
+<script src="../js/languages.js?v=1"></script>
+<script src="../js/page-copy.js?v=1"></script>
+<script src="../js/navi-page.js?v=20"></script>
 </head>
 <body class="market-shorts">
 <main class="page">
@@ -129,6 +131,7 @@ h1{font-family:'Press Start 2P','DotGothic16',sans-serif;font-size:20px;margin:4
 <script>
 (function(){
 "use strict";
+  const t=window.RN_PAGE_TEXT;
 var PAGE=20,offset=0,total=0,loading=false;
 var grid=document.getElementById("grid"),status=document.getElementById("status"),summary=document.getElementById("summary");
 var count=document.getElementById("count"),moreWrap=document.getElementById("more-wrap"),more=document.getElementById("more");
@@ -169,19 +172,19 @@ function cardEl(card){
   var pack=document.createElement("div");pack.className="pack-box";
   var pt=document.createElement("div");pt.className="pack-title";pt.textContent="PACK";pack.appendChild(pt);
   var pd=document.createElement("div");pd.className="pack-detail";
-  pd.textContent=(card.set_name||"不明")+(card.set_code?" ["+card.set_code+"]":"");pack.appendChild(pd);
-  var rd=document.createElement("div");rd.className="pack-detail";rd.textContent="発売日："+fmtDate(card.release_date);pack.appendChild(rd);
+  pd.textContent=(card.set_name||t("不明"))+(card.set_code?" ["+card.set_code+"]":"");pack.appendChild(pd);
+  var rd=document.createElement("div");rd.className="pack-detail";rd.textContent=t("発売日：")+fmtDate(card.release_date);pack.appendChild(rd);
   info.appendChild(pack);
   top.appendChild(info);el.appendChild(top);
 
   var prices=document.createElement("div");prices.className="short-prices";
   source(prices,"カードラッシュ",[["販売",card.cardrush_sell],["買取",card.cardrush_buy]]);
   source(prices,"晴れる屋2",[["販売",card.hareruya_sell],["買取",card.hareruya_buy]]);
-  source(prices,"メルカリ",[["相場",card.mercari_market]]);
+  source(prices,"メルカリ",[[t("相場"),card.mercari_market]]);
   if(prices.children.length)el.appendChild(prices);
 
   if(card.youtube_url){
-    try{var u=new URL(card.youtube_url);if(u.protocol==="https:"){var y=document.createElement("a");y.className="youtube";y.href=u.href;y.target="_blank";y.rel="noopener noreferrer";y.textContent="ショート動画を見る";el.appendChild(y)}}catch(e){}
+    try{var u=new URL(card.youtube_url);if(u.protocol==="https:"){var y=document.createElement("a");y.className="youtube";y.href=u.href;y.target="_blank";y.rel="noopener noreferrer";y.textContent=t("ショート動画を見る");el.appendChild(y)}}catch(e){}
   }
   return el;
 }
@@ -191,18 +194,18 @@ function opts(){
 function load(append){
   if(loading)return;
   loading=true;more.disabled=true;
-  if(!append){offset=0;total=0;grid.innerHTML="";status.textContent="読み込み中…";count.textContent="";summary.textContent=""}
+  if(!append){offset=0;total=0;grid.innerHTML="";status.textContent=t("読み込み中…");count.textContent="";summary.textContent=""}
   MARKET.listShortPriceCards(opts()).then(function(rows){
     rows=rows||[];rows.forEach(function(r){grid.appendChild(cardEl(r))});
     if(rows.length&&rows[0].total_count!=null)total=Number(rows[0].total_count)||0;
     offset+=rows.length;
-    status.textContent=total?"":"条件に合うカードはありません。";
+    status.textContent=total?"":t("条件に合うカードはありません。");
     summary.textContent=total?total+"件":"";
     count.textContent=total?(offset+" / "+total+"件表示"):"";
     moreWrap.style.display=offset<total?"block":"none";
     more.disabled=false;loading=false;
   }).catch(function(err){
-    console.error(err);status.textContent="読み込みに失敗しました。";more.disabled=false;loading=false;
+    console.error(err);status.textContent=t("読み込みに失敗しました。");more.disabled=false;loading=false;
   });
 }
 function reload(){load(false)}

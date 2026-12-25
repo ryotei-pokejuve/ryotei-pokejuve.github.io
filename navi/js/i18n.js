@@ -2,7 +2,7 @@
   "use strict";
   const messages = {
     "表示言語":"Display language",
-    "日本語・英語を切り替えます。":"Choose Japanese or English for the interface.",
+    "表示する言語を選びます。":"Choose the site display language.",
     "ポケカ図鑑":"Pokémon TCG Catalog",
     "りょていナビ":"Ryotei NAVI",
     "りょてい":"Ryotei",
@@ -222,9 +222,9 @@
     "悪":"Darkness", "鋼":"Metal", "竜":"Dragon", "無":"Colorless", "妖":"Fairy",
   };
 
-  const english = () => root.RN_STORE.settings.language === "en";
-  const text = japanese => english() && Object.hasOwn(messages,japanese) ? messages[japanese] : japanese;
-  const choose = (japanese,translation) => english() ? translation : japanese;
+  const english = () => root.RN_LANG.current() !== "ja";
+  const text = japanese => root.RN_LANG.text(japanese,Object.hasOwn(messages,japanese)?messages[japanese]:japanese);
+  const choose = root.RN_LANG.text;
   const count = (value, japanese, singular, plural = singular + "s") =>
     english() ? value.toLocaleString("en") + " " + (value === 1 ? singular : plural) : value.toLocaleString("ja") + japanese;
   const staticCopy = [];
@@ -245,7 +245,7 @@
   }
   const originalTitle = document.title;
   function apply(){
-    document.documentElement.lang = english() ? "en" : "ja";
+    document.documentElement.lang = root.RN_LANG.current();
     document.title = choose(originalTitle,"Ryotei NAVI | Pokémon TCG Catalog");
     staticCopy.forEach(update => update());
   }

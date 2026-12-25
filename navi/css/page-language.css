@@ -1,0 +1,18 @@
+.page-language {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: .25rem 0;
+  font-size: .85rem;
+}
+.page-language select {
+  max-width: 100%;
+  width: auto;
+  color: var(--ink, CanvasText);
+  background: var(--panel, Canvas);
+  border: 1px solid var(--line, GrayText);
+  border-radius: .35rem;
+  font: inherit;
+  padding: .25rem .4rem;
+}

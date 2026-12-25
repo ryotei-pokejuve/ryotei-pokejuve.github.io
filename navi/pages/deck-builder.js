@@ -1,5 +1,7 @@
 (function(){
   "use strict";
+  const t=window.RN_PAGE_TEXT;
+  const ui=window.RN_LANG.text;
   const data = window.RYOTEI_DECK;
   const market = window.MARKET;
   const byId = id => document.getElementById(id);
@@ -15,9 +17,9 @@
   const historyLimit = 100;
   const tableHistory = [];
   const buttons = [...document.querySelectorAll("[data-move]")];
-  const zones = {hand:"手札", field:"場", discard:"トラッシュ", reserve:"サイド・取り置き", pile:"山札を見る"};
+  const zones = {hand:t("手札"), field:t("場"), discard:t("トラッシュ"), reserve:t("サイド・取り置き"), pile:t("山札を見る")};
   const limit = 20;
-  const emptyDeck = (title = "マイデッキ") => ({title,cards:[]});
+  const emptyDeck = (title = t("マイデッキ")) => ({title,cards:[]});
   const makeId = () => crypto.randomUUID();
   let library, activeId, deck, pendingDelete;
   let practiceDeckName = "";
@@ -103,7 +105,7 @@
         localStorage.setItem(storageKey,JSON.stringify(next));
         output.textContent = message;
       }catch{
-        output.textContent = "このブラウザに保存できませんでした。必要なデッキをファイルに保存してください。";
+        output.textContent = t("このブラウザに保存できませんでした。必要なデッキをファイルに保存してください。");
       }
       openLibrary(next,next.activeId,focusId,step);
       return true;
@@ -148,7 +150,7 @@
 
   function renderDeck(focusId,step){
     const count = total();
-    byId("deck-count").textContent = count + " / " + data.limit + "枚";
+    byId("deck-count").textContent = count + " / " + data.limit + ui("枚"," cards");
     byId("deck-empty").hidden = count > 0;
     byId("start").disabled = count < 7;
     byId("export-csv").disabled = count === 0;
@@ -190,24 +192,24 @@
     results.replaceChildren();
     pager.hidden = true;
     if(!query){
-      note.textContent = "カード名を入れてください。";
+      note.textContent = t("カード名を入れてください。");
       return;
     }
-    note.textContent = "検索中…";
+    note.textContent = t("検索中…");
     try{
       const rows = await market.searchCardsV6({query,limit,offset});
       if(seq !== searchSequence) return;
       results.replaceChildren(...rows.map(row=>{
         const card = cardInfo(row);
-        return cardRow(card,button("追加",() => {change(card,1);},card.name+"をデッキに追加"));
+        return cardRow(card,button(t("追加"),() => {change(card,1);},card.name+"をデッキに追加"));
       }));
       const count = Number(rows[0]?.total_count || 0);
-      note.textContent = count ? count + "件 · " + (offset+1) + "〜" + (offset+rows.length) + "件目" : "一致するカードがありません。";
+      note.textContent = count ? count + "件 · " + (offset+1) + "〜" + (offset+rows.length) + "件目" : t("一致するカードがありません。");
       pager.hidden = count <= limit;
       byId("search-prev").disabled = offset <= 0;
       byId("search-next").disabled = offset + rows.length >= count;
     }catch{
-      if(seq === searchSequence) note.textContent = "検索できませんでした。もう一度お試しください。";
+      if(seq === searchSequence) note.textContent = t("検索できませんでした。もう一度お試しください。");
     }
   }
 
@@ -230,11 +232,11 @@
   }
 
   function paintTable(){
-    byId("practice-deck").textContent = "練習中のデッキ " + practiceDeckName;
+    byId("practice-deck").textContent = ui("練習中のデッキ ","Practice deck: ") + practiceDeckName;
     byId("practice-deck").hidden = false;
     for(const [zone,label] of Object.entries(zones)){
       const rows = table[zone];
-      byId(zone+"-title").textContent = label + "（" + rows.length + "枚）";
+      byId(zone+"-title").textContent = label + ui("（" + rows.length + "枚）"," (" + rows.length + ")");
       const zoneList = byId("zone-"+zone);
       const scrollLeft = zoneList.scrollLeft;
       const scrollTop = zoneList.scrollTop;
@@ -287,7 +289,7 @@
       prizesDealt = false;
     }, "初手を7枚引きました。");
     byId("table").hidden = false;
-    byId("start").textContent = "初手からやり直す";
+    byId("start").textContent = t("初手からやり直す");
   }
 
   byId("card-search").addEventListener("submit",event => {
@@ -360,12 +362,12 @@
       staged = data.deserialize(text);
       const count = staged.cards.reduce((sum,row) => sum + row.count,0);
       status.textContent = "";
-      byId("import-info").textContent = (staged.title || "マイデッキ") + " · " + count + "枚";
+      byId("import-info").textContent = (staged.title || t("マイデッキ")) + " · " + count + ui("枚"," cards");
       byId("import-preview").hidden = false;
     }catch(error){
       if(sequence !== fileSequence) return;
       clearImport();
-      status.textContent = error.message || "デッキを読み込めませんでした。";
+      status.textContent = error.message || t("デッキを読み込めませんでした。");
     }
   });
   byId("apply-import").addEventListener("click",() => {
@@ -380,7 +382,7 @@
     if(!selection) return;
     const {zone,index} = selection;
     selection = null;
-    tableStatus.textContent = "カードの選択を解除しました。";
+    tableStatus.textContent = t("カードの選択を解除しました。");
     paintTable();
     byId("zone-"+zone).children[index]?.firstElementChild.focus({preventScroll:true});
   }
@@ -400,7 +402,7 @@
     prizesDealt = previous.prizesDealt;
     practiceDeckName = previous.practiceDeckName;
     selection = null;
-    tableStatus.textContent = "1手前に戻しました。";
+    tableStatus.textContent = t("1手前に戻しました。");
     paintTable();
   });
   byId("draw").addEventListener("click",() => {
@@ -439,7 +441,7 @@
     initial = data.restoreLibrary(saved, saved === null ? localStorage.getItem(legacyKey) : null, makeId);
     if(saved === null) localStorage.setItem(storageKey,JSON.stringify(initial));
   }catch{
-    libraryStatus.textContent = "保存したデッキを開けませんでした。ブラウザの保存設定も確認してください。";
+    libraryStatus.textContent = t("保存したデッキを開けませんでした。ブラウザの保存設定も確認してください。");
     initial ||= data.restoreLibrary(null,null,makeId);
   }
   openLibrary(initial,initial.activeId);
@@ -449,7 +451,7 @@
     try{
       openLibrary(data.normalizeLibrary(JSON.parse(event.newValue)),activeId);
     }catch{
-      libraryStatus.textContent = "別のタブで保存したデッキ一覧を開けませんでした。";
+      libraryStatus.textContent = t("別のタブで保存したデッキ一覧を開けませんでした。");
     }
   });
 
@@ -462,6 +464,6 @@
     Promise.resolve().then(() => market.getCard(pending)).then(row => {
       if(!row) throw new Error("Card not found");
       return change(cardInfo({...row,id:pending.toLowerCase()}),1,false,targetId);
-    }).catch(() => {status.textContent = "カードを追加できませんでした。検索からもう一度お試しください。";});
+    }).catch(() => {status.textContent = t("カードを追加できませんでした。検索からもう一度お試しください。");});
   }
 })();

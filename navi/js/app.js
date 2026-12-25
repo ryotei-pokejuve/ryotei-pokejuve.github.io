@@ -173,6 +173,7 @@
     }
     document.querySelectorAll(".scr").forEach(node => { node.hidden = true; });
     current = desc;
+    languagePicker.hidden=desc.type!=="list";
     if($("home-shortcuts")) $("home-shortcuts").hidden = desc.type !== "list" || Boolean(desc.items);
     $("overseas-credit").hidden = !desc.edition;
     $("screen-name").textContent = desc.name || "MENU";
@@ -489,19 +490,37 @@
     ];
   }
 
+  const languagePicker=$("display-language");
+  function setLanguage(code){
+    S.set("language",code);
+    languagePicker.value=code;
+    applyLanguage();
+    window.ShopLinks?.refreshLanguage();
+    if(current?.type==="list")renderList(current);
+  }
+  function openLanguageMenu(){
+    push({type:"list",name:"LANGUAGE",items:()=>window.RN_LANG.codes.map(code=>({
+      label:window.RN_LANG.names[code],icon:"globe",desc:"表示する言語を選びます。",
+      action:()=>setLanguage(code),
+    }))});
+  }
+  languagePicker.replaceChildren(...window.RN_LANG.codes.map(code=>new Option(window.RN_LANG.names[code],code)));
+  languagePicker.value=S.settings.language;
+  languagePicker.hidden=false;
+  languagePicker.addEventListener("change",()=>setLanguage(languagePicker.value));
+
   let resetArmed = false;
   function settingsItems(){
     const onOff = v => v ? "ON" : "OFF";
     const cycle = (key, values) => dir => {
       const i = values.indexOf(S.settings[key]);
       S.set(key, values[(i + (dir || 1) + values.length) % values.length]);
-      if(key === "language"){ applyLanguage(); window.ShopLinks?.refreshLanguage(); return; }
       applyTheme();
       if(binder){ binder.setAnimate(S.settings.anim); binder.setPockets(S.settings.pockets); binder.setSpread(S.settings.spread); }
     };
     const theme = THEMES.find(t => t.id === S.settings.theme);
     return [
-      {label:"表示言語", icon:"globe", value:ui("日本語","English"), desc:"日本語・英語を切り替えます。", change:cycle("language",["ja","en"])},
+      {label:"表示言語", icon:"globe", value:window.RN_LANG.names[S.settings.language], desc:"表示する言語を選びます。", action:openLanguageMenu},
       {label:"テーマ", icon:"theme", value:theme.label, desc:theme.desc, change:cycle("theme",THEMES.map(t => t.id))},
       {label:"リフィル", icon:"shelf", value:S.settings.refill === "black" ? "黒" : "テーマ色", desc:"ファイルの 台紙の 色です。黒は どのテーマでも 黒い リフィルに なります。", change:cycle("refill",["black","theme"])},
       {label:"ファイルの色", icon:"theme", value:FILE_COLORS[S.settings.fileColor][0], desc:"カードファイルの 表紙の 色です。シリーズ色は パックの シリーズごとに 色が かわります。",
