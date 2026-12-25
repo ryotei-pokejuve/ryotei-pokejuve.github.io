@@ -12,8 +12,11 @@
   }
 
   const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const settings = Object.assign({}, defaults, reduceMotion ? {anim:false} : {}, read(SETTINGS_KEY) || {});
-  if(!(root.RN_LANG?.codes || ["ja","en"]).includes(settings.language)) settings.language = defaults.language;
+  const savedSettings = read(SETTINGS_KEY) || {};
+  const settings = Object.assign({}, defaults, reduceMotion ? {anim:false} : {}, savedSettings);
+  const languageCodes = root.RN_LANG?.codes || ["ja","en"];
+  settings.language = root.RN_LANG?.resolve(savedSettings.language) ||
+    (languageCodes.includes(savedSettings.language) ? savedSettings.language : defaults.language);
   if(![4,9,12].includes(settings.pockets)) settings.pockets = 9;
   if(!["binder","gba","digital"].includes(settings.theme)) settings.theme = "digital";
   if(!["black","theme"].includes(settings.refill)) settings.refill = "black";
@@ -30,7 +33,17 @@
 
   root.RN_STORE = {
     settings,
-    set(key,value){ settings[key] = value; write(SETTINGS_KEY,settings); },
+    set(key,value){
+      settings[key] = value;
+      const saved = {...settings};
+      if(key !== "language"){
+        // Other settings must not turn a browser-detected language into a manual preference.
+        const language = read(SETTINGS_KEY)?.language;
+        if(languageCodes.includes(language))saved.language=language;
+        else delete saved.language;
+      }
+      write(SETTINGS_KEY,saved);
+    },
     owned: id => Math.max(0, Number(collection.owned[id]) || 0),
     setOwned(id,count){
       const value = Math.max(0, Math.min(99, Math.floor(count)));

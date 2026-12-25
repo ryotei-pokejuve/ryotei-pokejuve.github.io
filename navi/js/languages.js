@@ -21,10 +21,28 @@
   };
   const codes=Object.keys(languages);
   const names=Object.fromEntries(codes.map(code=>[code,languages[code][0]]));
+  const latinAmericanSpanish=new Set([
+    "419","AR","BO","BZ","CL","CO","CR","CU","DO","EC","GT","HN","MX","NI","PA","PE","PR","PY","SV","US","UY","VE",
+  ]);
+  function resolve(saved){
+    if(codes.includes(saved))return saved;
+    for(const tag of [...(navigator.languages || []),navigator.language]){
+      if(!tag)continue;
+      try{
+        const locale=new Intl.Locale(tag);
+        if(codes.includes(locale.baseName))return locale.baseName;
+        if(locale.language==="zh")return locale.maximize().script==="Hant"?"zh-Hant":"zh-Hans";
+        if(locale.language==="es"&&latinAmericanSpanish.has(locale.region))return "es-419";
+        if(codes.includes(locale.language))return locale.language;
+      }catch{continue;}
+    }
+    return "ja";
+  }
   function current(){
-    let code=root.RN_STORE?.settings.language;
-    if(!code)try{code=JSON.parse(localStorage.getItem(settingsKey))?.language;}catch{}
-    return Object.hasOwn(languages,code)?code:"ja";
+    const code=root.RN_STORE?.settings.language;
+    if(code)return resolve(code);
+    try{return resolve(JSON.parse(localStorage.getItem(settingsKey))?.language);}
+    catch{return resolve();}
   }
   function text(japanese,english=japanese){
     const code=current();
@@ -40,5 +58,5 @@
       return true;
     }catch{return false;}
   }
-  root.RN_LANG={codes,names,current,text,save};
+  root.RN_LANG={codes,names,resolve,current,text,save};
 })(window);
