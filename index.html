@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <link rel="stylesheet" href="navi/css/themes.css?v=15">
-<link rel="stylesheet" href="navi/css/app.css?v=26">
+<link rel="stylesheet" href="navi/css/app.css?v=27">
 <link rel="stylesheet" href="navi/css/shop-links.css?v=3">
 <script>
   (() => {
@@ -47,7 +47,20 @@
     <main id="screen" aria-labelledby="navi-title" aria-live="polite">
       <h1 class="sr-only" id="navi-title">りょていナビ</h1>
       <!-- menu / sub menus / settings -->
-      <section class="scr" id="scr-list" hidden>
+      <section class="scr" id="scr-list">
+        <section class="home-guides" id="home-guides" aria-labelledby="home-guides-title">
+          <h2 id="home-guides-title">検証・比較ガイド</h2>
+          <div class="home-guide-grid">
+            <article class="home-guide">
+              <a href="navi/pages/solo-practice-opening-hand-guide.html" data-navi-shortcut>一人回しで初手を1万回検証</a>
+              <p>メガルカリオZexのデッキで、たねポケモンを引けなかった割合は34.4%でした。</p>
+            </article>
+            <article class="home-guide">
+              <a href="navi/pages/card-buyback-guide.html" data-navi-shortcut>同じ型番の加工違いを見分ける</a>
+              <p>ピカチュウ025/165の通常版・モンスターボール柄・マスターボール柄を比較します。</p>
+            </article>
+          </div>
+        </section>
         <div class="menu-wrap">
           <div class="win menu-win">
             <div class="win-title"><span id="menu-title">MENU</span><span class="win-page" id="menu-page"></span></div>
@@ -297,7 +310,7 @@
 <script src="navi/js/icons.js?v=13"></script>
 <script src="navi/js/languages.js?v=2"></script>
 <script src="navi/js/store.js?v=16"></script>
-<script src="navi/js/i18n.js?v=6"></script>
+<script src="navi/js/i18n.js?v=7"></script>
 <script src="navi/js/data.js?v=15"></script>
 <script src="navi/js/binder.js?v=17"></script>
 <script src="navi/pages/cardcorpus.js?v=navi-overseas-1"></script>
@@ -306,6 +319,6 @@
 <script src="content.js?v=navi-video-1"></script>
 <script src="navi/js/analytics.js?v=3"></script>
 <script src="navi/js/shop-links.js?v=13"></script>
-<script src="navi/js/app.js?v=46"></script>
+<script src="navi/js/app.js?v=47"></script>
 </body>
 </html>

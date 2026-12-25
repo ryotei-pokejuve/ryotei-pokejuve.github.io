@@ -174,7 +174,9 @@
     document.querySelectorAll(".scr").forEach(node => { node.hidden = true; });
     current = desc;
     languagePicker.hidden=desc.type!=="list";
-    if($("home-shortcuts")) $("home-shortcuts").hidden = desc.type !== "list" || Boolean(desc.items);
+    const isHome = desc.type === "list" && !desc.items;
+    $("home-shortcuts").hidden = !isHome;
+    $("home-guides").hidden = !isHome;
     $("overseas-credit").hidden = !desc.edition;
     $("screen-name").textContent = desc.name || "MENU";
     screen.dataset.screen = desc.type;
