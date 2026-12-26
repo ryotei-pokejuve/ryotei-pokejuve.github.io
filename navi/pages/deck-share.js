@@ -18,12 +18,15 @@
     return count <= 12 ? 6 : count <= 21 ? 7 : 8;
   }
 
-  // hosts known to refuse canvas use: skip the request and draw a name tile right away
-  const NO_CORS = /^https:\/\/www\.pokemon-card\.com\//;
+  // pokemon-card.com refuses canvas use. The same printing is usually on scrydex (which allows it),
+  // named by the set folder and number; scrydex answers a missing card with a card back of this exact size.
+  const OFFICIAL = /^https:\/\/www\.pokemon-card\.com\/assets\/images\/card_images\/large\/([0-9A-Za-z-]{1,20})\//;
+  const SCRYDEX_BACK_BYTES = 368235;
+  let blobUrls = [];
 
   function loadImage(src){
     return new Promise(resolve => {
-      if(!src || NO_CORS.test(src)){ resolve(null); return; }
+      if(!src){ resolve(null); return; }
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
@@ -32,6 +35,28 @@
       img.onerror = () => { clearTimeout(timer); resolve(null); };
       img.src = src;
     });
+  }
+
+  async function scrydexImage(card){
+    const folder = OFFICIAL.exec(card.image || "")?.[1];
+    const number = /^0*(\d{1,4})/.exec(card.number || "")?.[1];
+    if(!folder || !number) return null;
+    const url = "https://images.scrydex.com/pokemon/" + folder.toLowerCase().replace(/-/g,"") + "_ja-" + number + "/large";
+    try{
+      const response = await fetch(url,{mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)});
+      if(!response.ok) return null;
+      const data = await response.blob();
+      if(data.size === SCRYDEX_BACK_BYTES || !data.type.startsWith("image/")) return null;
+      const local = URL.createObjectURL(data);
+      blobUrls.push(local);
+      return loadImage(local);
+    }catch{
+      return null;
+    }
+  }
+
+  function cardImage(card){
+    return OFFICIAL.test(card.image || "") ? scrydexImage(card) : loadImage(card.image);
   }
 
   function roundRect(ctx,x,y,w,h,r){
@@ -100,7 +125,7 @@
     saveButton.hidden = shareButton.hidden = true;
     status.textContent = ui("カード画像を読み込み中…","Loading card images…");
     const cards = deck.cards;
-    const images = await Promise.all(cards.map(card => loadImage(card.image)));
+    const images = await Promise.all(cards.map(cardImage));
     if(run !== building) return;
     const cols = columns(cards.length);
     const rows = Math.ceil(cards.length / cols);
@@ -151,6 +176,8 @@
     ctx.fillText("りょていナビ  ryotei.blog",canvas.width - PAD,canvas.height - PAD + 4);
     ctx.textAlign = "start";
 
+    for(const url of blobUrls) URL.revokeObjectURL(url);
+    blobUrls = [];
     canvas.toBlob(result => {
       if(run !== building) return;
       makeButton.disabled = false;

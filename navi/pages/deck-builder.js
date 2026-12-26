@@ -352,7 +352,10 @@
     // trainers and energy with the same name play the same: take the newest printing we have
     const same = index.byName.get(index.norm(row.label)) || [];
     if(!same.length) return null;
-    const newest = same.reduce((best,card) => (card.set.date || "") > (best.set.date || "") ? card : best);
+    // prefer printings whose image can go into the deck picture, then the newest
+    const drawable = card => /^https:\/\/(images\.scrydex\.com|img\.cardcorpus\.com|assets\.tcgdex\.net)\//.test(card.image || "");
+    const pool = same.some(drawable) ? same.filter(drawable) : same;
+    const newest = pool.reduce((best,card) => (card.set.date || "") > (best.set.date || "") ? card : best);
     return {card:newest,guessed:true};
   }
 
