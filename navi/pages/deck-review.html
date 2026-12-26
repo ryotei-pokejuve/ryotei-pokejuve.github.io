@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja" data-navi-page="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="シティリーグのカード採用率と順位を確認し、マイデッキの購入費用を見積もれます。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' blob: https: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://raw.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src 'none';">
+  <title>ポケカの採用率・デッキ費用見積もり｜りょていナビ</title>
+<link rel="canonical" href="https://ryotei.blog/navi/pages/deck-review.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ポケカの採用率・デッキ費用見積もり｜りょていナビ">
+<meta property="og:description" content="シティリーグのカード採用率と順位を確認し、マイデッキの購入費用を見積もれます。">
+<meta property="og:url" content="https://ryotei.blog/navi/pages/deck-review.html">
+<meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
+  <link rel="icon" type="image/jpg" href="ryotei.jpg">
+  <link rel="stylesheet" href="deck.css?v=14">
+  <script defer src="deck-data.js?v=6"></script>
+  <script defer src="../js/data.js?v=15"></script>
+  <script defer src="deck-usage.js?v=4"></script>
+  <script defer src="deck-cost.js?v=9"></script>
+  <script defer src="deck-share.js?v=3"></script>
+  <script defer src="deck-view.js?v=5"></script>
+<link rel="stylesheet" href="../css/themes.css?v=15">
+<link rel="stylesheet" href="../css/navi-page.css?v=15">
+<script src="../js/languages.js?v=2"></script>
+<script src="../js/page-copy.js?v=2"></script>
+<script src="../js/navi-page.js?v=20"></script>
+</head>
+<body>
+<main class="deck-shell deck-review-shell">
+  <nav class="actions deck-nav" aria-label="デッキのツール">
+    <a href="../" data-navi-top>トップ</a>
+    <a href="deck.html" data-deck-link>デッキ作成</a>
+    <a href="deck-review.html" data-deck-link aria-current="page">採用率・費用見積もり</a>
+    <a href="deck-practice.html" data-deck-link>一人回し</a>
+  </nav>
+  <h1>採用率・費用見積もり</h1>
+  <nav class="actions deck-review-jumps" aria-label="採用率・費用見積もり">
+    <a href="#deck-usage" data-review-jump>ランキングへ</a>
+    <a href="#deck-cost" data-review-jump>見積もりへ</a>
+  </nav>
+  <section class="panel deck-library" aria-labelledby="library-title">
+    <h2 id="library-title">マイデッキ</h2>
+    <label class="search-field">デッキを選ぶ<select id="deck-picker" disabled></select></label>
+    <p id="deck-view-status" class="notice" role="status"></p>
+    <div class="deck-share">
+      <div class="deck-share-actions">
+        <button id="deck-share-make" type="button" disabled>デッキを画像にする</button>
+        <button id="deck-share-save" type="button" hidden>画像を保存</button>
+        <button id="deck-share-send" type="button" hidden>共有する</button>
+      </div>
+      <p id="deck-share-status" class="notice" role="status"></p>
+      <img id="deck-share-preview" class="deck-share-preview" alt="デッキの画像" hidden>
+    </div>
+  </section>
+  <div class="deck-review-grid">
+    <section id="deck-usage" class="panel deck-usage" aria-labelledby="deck-usage-title">
+      <h2 id="deck-usage-title">カード採用率ランキング</h2>
+      <p id="deck-usage-status" class="notice" role="status"></p>
+      <p id="deck-usage-note" class="notice" hidden></p>
+      <label id="deck-usage-filter-label" hidden><span>ランキングをカード名で検索</span><input id="deck-usage-filter" type="search" maxlength="100"></label>
+      <p id="deck-usage-empty" class="notice" hidden></p>
+      <table id="deck-usage-ranking" class="deck-usage-ranking" aria-labelledby="deck-usage-title" hidden>
+        <thead><tr><th scope="col"></th><th scope="col"></th><th scope="col"></th><th scope="col"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <a id="deck-usage-source" href="https://limitlesstcg.com/tournaments/jp">集計元の大会一覧（Limitless）</a>
+    </section>
+    <section id="deck-cost" class="panel deck-cost" aria-labelledby="deck-cost-title">
+      <h2 id="deck-cost-title">デッキ費用見積もり</h2>
+      <p id="deck-cost-total" class="deck-cost-total" role="status"></p>
+      <p id="deck-cost-note" class="notice"></p>
+      <p id="deck-cost-status" class="notice" role="status"></p>
+      <ul id="deck-cost-rows" class="card-list deck-cost-rows"></ul>
+      <div id="deck-cost-assumption" class="deck-cost-assumption" hidden>
+        <label>
+          <span id="deck-cost-fallback-label"></span>
+          <input id="deck-cost-fallback" type="number" min="0" max="1000000000" step="1" inputmode="numeric" aria-describedby="deck-cost-fallback-note">
+        </label>
+        <p id="deck-cost-fallback-note" class="notice"></p>
+        <p id="deck-cost-bottom-total" class="deck-cost-total"></p>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

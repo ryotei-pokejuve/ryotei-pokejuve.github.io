@@ -209,7 +209,9 @@
   const t=window.RN_PAGE_TEXT;
   const ui=window.RN_LANG.text;
 
-    var state = MARKET.loadSearchState() || { query: "", rarity: "", setId: "", offset: 0, limit: 20, sort: "default", mode: "card", seriesName: "" };
+  var defaultState = {query:"",rarity:"",setId:"",offset:0,limit:20,sort:"default",mode:"card",seriesName:""};
+  var linkedQuery = (new URLSearchParams(location.search).get("q") || "").trim().slice(0,100);
+  var state = linkedQuery ? {...defaultState,query:linkedQuery} : (MARKET.loadSearchState() || defaultState);
   state.limit = Number(state.limit) || 20;
   state.sort = state.sort || "default";
   state.mode = ["card","series","pack","illustrator","tag"].indexOf(state.mode) !== -1 ? state.mode : "card";

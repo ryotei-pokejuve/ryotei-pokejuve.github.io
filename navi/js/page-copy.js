@@ -13,6 +13,17 @@
 海外版カード一覧|International Cards
 カード検索|Search cards
 デッキ作成|Deck Builder
+デッキのツール|Deck tools
+採用率・費用見積もり|Card usage and deck cost
+デッキを選ぶ|Select a deck
+カード採用率ランキング|Card usage rankings
+ランキングをカード名で検索|Search the rankings by card name
+デッキ費用見積もり|Deck cost estimate
+ポケカの採用率・デッキ費用見積もり｜りょていナビ|Pokémon TCG Card Usage and Deck Cost | Ryotei NAVI
+ポケカ 一人回し｜りょていナビ|Pokémon TCG Solo Practice | Ryotei NAVI
+集計元の大会一覧（Limitless）|Tournament results (Limitless)
+見積もりへ|Go to estimate
+ランキングへ|Go to rankings
 買取メモ|Sell List
 パック図鑑|Set Catalog
 パック|Set

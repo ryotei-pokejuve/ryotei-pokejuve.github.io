@@ -47,6 +47,10 @@ git push
 
 新しい日本語拡張パックは GitHub Actions で定期同期します。手動実行、履歴の確認、画像を登録する場合の手順は [カードデータ同期](docs/card-catalog-sync.md) を参照してください。
 
+## デッキ画面のカード採用率
+
+`python tools/build_deck_usage.py` で直近8大会の公開レシピを集計し、`navi/data/deck-usage.json` を更新します。GitHub Actionsは日本時間の毎朝5時32分ごろに集計し、結果だけを `deck-usage-data` ブランチに保存します。サイトはこのブランチから読み込み、取得できない場合は同梱のJSONを表示します。ワークフローの手動実行では「集計だけを実行する」を選べます。
+
 ## Google検索とアクセス解析
 
 トップページから利用できる主要ツールのリンクと検索用タイトルを設定しています。公開サイトのサイトマップは `https://ryotei.blog/sitemap.xml` です。Google Search Consoleでサイトを確認した後、このサイトマップを送信できます。

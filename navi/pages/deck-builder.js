@@ -5,27 +5,17 @@
   const data = window.RYOTEI_DECK;
   const market = window.MARKET;
   const byId = id => document.getElementById(id);
-  const storageKey = "ryotei-deck-library-v2";
-  const legacyKey = "ryotei-deck-v1";
+  const storageKey = data.storageKey;
   const picker = byId("deck-picker");
   const libraryStatus = byId("library-status");
   const name = byId("deck-name");
   const list = byId("deck-list");
   const status = byId("deck-status");
-  const tableStatus = byId("table-status");
-  const undo = byId("undo");
-  const historyLimit = 100;
-  const tableHistory = [];
-  const buttons = [...document.querySelectorAll("[data-move]")];
-  const zones = {hand:t("手札"), field:t("場"), discard:t("トラッシュ"), reserve:t("サイド・取り置き"), pile:t("山札を見る")};
   const limit = 20;
   const emptyDeck = (title = t("マイデッキ")) => ({title,cards:[]});
-  const makeId = () => crypto.randomUUID();
+  const makeId = data.makeId;
   let library, activeId, deck, pendingDelete;
-  let practiceDeckName = "";
   let staged = null, fileSequence = 0, searchSequence = 0, query = "", offset = 0;
-  let table, selection, prizesDealt = false;
-
   function el(tag,text,className){
     const node = document.createElement(tag);
     if(text) node.textContent = text;
@@ -43,7 +33,9 @@
 
   function cardInfo(card){
     return {id:card.id,name:String(card.name || ""),set:String(card.set_name || ""),number:String(card.card_number || ""),
-      image:market.sanitizeImageUrl(card.image_url) || ""};
+      image:market.sanitizeImageUrl(card.image_url) || "",
+      // display only (not saved in the deck file): tells printings with the same name apart
+      code:String(card.set_code || ""),rarity:String(card.rarity || "")};
   }
 
   function thumb(row, className){
@@ -74,6 +66,14 @@
     )));
     picker.value = activeId;
     renderDeck(focusId,step);
+    data.linkDeckTools(document,activeId);
+    if(switched){
+      const url = new URL(location.href);
+      if(url.searchParams.has("deck")){
+        url.searchParams.set("deck",activeId);
+        history.replaceState(null,"",url);
+      }
+    }
   }
 
   function requireEntry(current,id){
@@ -128,8 +128,10 @@
     const info = el("div");
     const title = el("a",card.name);
     title.href = "card.html?" + new URLSearchParams({id:card.id});
-    const meta = el("small",[card.set,card.number].filter(Boolean).join(" · "));
-    info.append(title,meta);
+    const meta = el("small",[card.set,[card.code,card.number].filter(Boolean).join(" "),card.rarity].filter(Boolean).join(" · "));
+    const usageBadge = el("small","","deck-usage-badge");
+    window.RYOTEI_DECK_USAGE.badge(usageBadge,card.name);
+    info.append(title,meta,usageBadge);
     row.append(thumb(card,"card-thumb"),info,controls);
     return row;
   }
@@ -152,7 +154,6 @@
     const count = total();
     byId("deck-count").textContent = count + " / " + data.limit + ui("枚"," cards");
     byId("deck-empty").hidden = count > 0;
-    byId("start").disabled = count < 7;
     byId("export-csv").disabled = count === 0;
     byId("export-txt").disabled = count === 0;
     let focus;
@@ -229,67 +230,6 @@
     staged = null;
     byId("import-preview").hidden = true;
     byId("deck-file").value = "";
-  }
-
-  function paintTable(){
-    byId("practice-deck").textContent = ui("練習中のデッキ ","Practice deck: ") + practiceDeckName;
-    byId("practice-deck").hidden = false;
-    for(const [zone,label] of Object.entries(zones)){
-      const rows = table[zone];
-      byId(zone+"-title").textContent = label + ui("（" + rows.length + "枚）"," (" + rows.length + ")");
-      const zoneList = byId("zone-"+zone);
-      const scrollLeft = zoneList.scrollLeft;
-      const scrollTop = zoneList.scrollTop;
-      zoneList.replaceChildren(...rows.map((card,index) => {
-        const li = el("li");
-        const action = button(card.name,event => {
-          selection = {zone,index};
-          tableStatus.textContent = card.name + "を選択中";
-          paintTable();
-          const target = event.detail === 0
-            ? buttons.find(control => !control.disabled)
-            : zoneList.children[index].firstElementChild;
-          target?.focus({preventScroll:true});
-        },card.name + (zone === "pile" ? "　山札の上から" + (index+1) + "枚目" : ""));
-        action.setAttribute("aria-pressed",String(selection?.zone === zone && selection.index === index));
-        action.prepend(thumb(card));
-        li.append(action);
-        return li;
-      }));
-      zoneList.scrollLeft = scrollLeft;
-      zoneList.scrollTop = scrollTop;
-    }
-    byId("move-actions").hidden = !selection;
-    buttons.forEach(action => {
-      action.disabled = !selection || selection.zone === action.dataset.move;
-    });
-    byId("draw").disabled = !table.pile.length;
-    byId("shuffle").disabled = table.pile.length < 2;
-    byId("place-prizes").disabled = table.pile.length < 6 || prizesDealt || table.reserve.length > 0;
-    byId("take-prize").disabled = !table.reserve.length;
-    undo.disabled = tableHistory.length === 0;
-  }
-
-  function updateTable(change, message){
-    const previous = table && {table:data.copyTable(table), prizesDealt, practiceDeckName};
-    change();
-    if(previous){
-      tableHistory.push(previous);
-      if(tableHistory.length > historyLimit) tableHistory.shift();
-    }
-    selection = null;
-    tableStatus.textContent = message;
-    paintTable();
-  }
-
-  function start(){
-    updateTable(() => {
-      table = data.createTable(deck);
-      practiceDeckName = displayName(deck);
-      prizesDealt = false;
-    }, "初手を7枚引きました。");
-    byId("table").hidden = false;
-    byId("start").textContent = t("初手からやり直す");
   }
 
   byId("card-search").addEventListener("submit",event => {
@@ -375,76 +315,218 @@
     const current = staged;
     cancelDelete();
     clearImport();
-    addDeck(current,"ファイルのデッキを一覧に追加しました。");
+    addDeck(current,"読み込んだデッキを一覧に追加しました。");
   });
   byId("cancel-import").addEventListener("click",clearImport);
-  function clearSelection(){
-    if(!selection) return;
-    const {zone,index} = selection;
-    selection = null;
-    tableStatus.textContent = t("カードの選択を解除しました。");
-    paintTable();
-    byId("zone-"+zone).children[index]?.firstElementChild.focus({preventScroll:true});
+
+  // official deck codes: the server reads the public pokemon-card.com deck page (browsers may not read it directly),
+  // and the cards are matched to the Japanese catalog here
+  const deckCodeEndpoint = ["8793","8795"].includes(location.port) ? "/api/deck-code"
+    : "https://idnhamxtwxfcxflenxko.supabase.co/functions/v1/deck-tools";
+  const officialLabel = /^(.+)\((\S+) (\S+)\)$/;
+
+  function catalogIndex(db){
+    if(db.deckCodeIndex) return db.deckCodeIndex;
+    const norm = window.RN_DATA.normalize;
+    const num = value => norm(String(value).split("/")[0]).replace(/^0+(?=\d)/,"");
+    const byPrint = new Map(), bySetName = new Map(), byName = new Map();
+    const add = (map,key,card) => { if(!map.has(key)) map.set(key,[]); map.get(key).push(card); };
+    for(const card of db.cards){
+      const name = norm(card.name), code = norm(card.set.code);
+      add(byPrint,name + "|" + code + "|" + num(card.number),card);
+      add(bySetName,name + "|" + code,card);
+      add(byName,name,card);
+    }
+    return db.deckCodeIndex = {norm,num,byPrint,bySetName,byName};
   }
 
-  byId("clear-selection").addEventListener("click",clearSelection);
-  byId("table").addEventListener("keydown", event => {
-    if(event.key === "Escape" && selection){
-      event.preventDefault();
-      clearSelection();
+  function matchOfficial(index,row){
+    const named = officialLabel.exec(row.label);
+    if(named){
+      const [,name,code,number] = named;
+      const hits = index.byPrint.get(index.norm(name) + "|" + index.norm(code) + "|" + index.num(number)) || [];
+      return hits.length === 1 ? {card:hits[0]} : null;
+    }
+    const hits = index.bySetName.get(index.norm(row.label) + "|" + index.norm(row.folder)) || [];
+    if(hits.length === 1) return {card:hits[0]};
+    // trainers and energy with the same name play the same: take the newest printing we have
+    const same = index.byName.get(index.norm(row.label)) || [];
+    if(!same.length) return null;
+    const newest = same.reduce((best,card) => (card.set.date || "") > (best.set.date || "") ? card : best);
+    return {card:newest,guessed:true};
+  }
+
+  byId("deck-code-form").hidden = byId("deck-code-note").hidden = false;
+  byId("deck-code-form").addEventListener("submit",async event => {
+    event.preventDefault();
+    const code = byId("deck-code").value.trim();
+    const sequence = ++fileSequence;
+    staged = null;
+    byId("import-preview").hidden = true;
+    if(!/^[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6}$/.test(code)){
+      status.textContent = t("デッキコードは「xxxxxx-xxxxxx-xxxxxx」の形で入れてください。");
+      return;
+    }
+    status.textContent = t("公式サイトのデッキを読み込み中…");
+    try{
+      const [response,db] = await Promise.all([
+        fetch(deckCodeEndpoint + "?" + new URLSearchParams({code}),{cache:"no-store"}),
+        window.RN_DATA.load(),
+      ]);
+      if(sequence !== fileSequence) return;
+      if(response.status === 404 || response.status === 400) throw new Error(t("このコードのデッキが見つかりませんでした。"));
+      if(response.status === 429) throw new Error(t("読み込みが混み合っています。少し待ってからもう一度お試しください。"));
+      if(!response.ok) throw new Error(t("公式サイトのデッキを読み込めませんでした。"));
+      const result = await response.json();
+      const rows = Array.isArray(result.rows) ? result.rows.filter(row =>
+        row && typeof row.label === "string" && Number.isInteger(row.count) && row.count > 0 && typeof row.folder === "string") : [];
+      if(!rows.length) throw new Error(t("このコードのデッキが見つかりませんでした。"));
+      const index = catalogIndex(db);
+      const cards = new Map(), unresolved = [];
+      let guessed = 0;
+      for(const row of rows){
+        const found = matchOfficial(index,row);
+        if(!found){ unresolved.push(row); continue; }
+        const card = found.card;
+        if(found.guessed) guessed++;
+        const entry = cards.get(card.id) || {id:card.id,name:card.name,set:card.set.name,number:card.number,image:card.image,count:0};
+        entry.count += row.count;
+        cards.set(card.id,entry);
+      }
+      if(!cards.size) throw new Error(t("図鑑のカードと結び付けられませんでした。"));
+      staged = data.normalize({title:("デッキコード " + code).slice(0,80),cards:[...cards.values()]});
+      const count = staged.cards.reduce((sum,row) => sum + row.count,0);
+      const notes = [staged.title + " · " + count + ui("枚"," cards")];
+      if(guessed) notes.push(ui("収録パックの指定がない" + guessed + "種類は、同じ名前の新しい版を選びました。",guessed + " card(s) without a set were matched to the newest printing."));
+      if(unresolved.length) notes.push(ui("図鑑で見つからなかったカード：","Not found in the catalog: ") +
+        unresolved.map(row => row.label + " ×" + row.count).join("、"));
+      status.textContent = "";
+      byId("import-info").textContent = notes.join(" / ");
+      byId("import-preview").hidden = false;
+    }catch(error){
+      if(sequence !== fileSequence) return;
+      clearImport();
+      status.textContent = error.message || t("公式サイトのデッキを読み込めませんでした。");
     }
   });
-  byId("start").addEventListener("click",start);
-  undo.addEventListener("click",() => {
-    const previous = tableHistory.pop();
-    if(!previous) return;
-    table = previous.table;
-    prizesDealt = previous.prizesDealt;
-    practiceDeckName = previous.practiceDeckName;
-    selection = null;
-    tableStatus.textContent = t("1手前に戻しました。");
-    paintTable();
-  });
-  byId("draw").addEventListener("click",() => {
-    updateTable(() => table.hand.push(table.pile.shift()), "山札から1枚引きました。");
-  });
-  byId("shuffle").addEventListener("click",() => {
-    updateTable(() => data.shuffle(table.pile), "山札をシャッフルしました。");
-  });
-  byId("place-prizes").addEventListener("click",() => {
-    updateTable(() => {
-      table.reserve.push(...table.pile.splice(0,6));
-      prizesDealt = true;
-    }, "山札の上から6枚をサイドに置きました。");
-  });
-  byId("take-prize").addEventListener("click",() => {
-    updateTable(() => table.hand.push(table.reserve.shift()), "サイドを1枚手札に加えました。");
-  });
-  for(const action of buttons){
-    action.addEventListener("click",event => {
-      if(!selection) return;
-      const {zone,index} = selection;
-      const target = action.dataset.move;
-      const card = table[zone][index];
-      updateTable(() => data.move(table,zone,index,target), card.name + "を移動しました。");
-      if(event.detail === 0){
-        const items = byId("zone-"+zone).children;
-        const next = items[Math.min(index,items.length-1)]?.firstElementChild || undo;
-        next.focus();
-      }
-    });
+  // ----- whole-library backup -----
+  let stagedBackup = null, backupSequence = 0;
+  const backupNameKey = "ryotei-deck-backup-name";
+  // characters that file systems refuse become "_"; an empty name falls back to the default
+  function backupFileName(name){
+    const clean = String(name || "").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").replace(/^[\s.]+|[\s.]+$/g,"").slice(0,40);
+    return clean || "ryotei-decks";
   }
+  try{ byId("backup-name").value = localStorage.getItem(backupNameKey) || ""; }catch{}
+  function clearBackup(){
+    stagedBackup = null;
+    byId("backup-preview").hidden = true;
+    byId("backup-file").value = "";
+  }
+  function backupNameNote(){
+    byId("backup-name-note").textContent = ui("保存されるファイル：","File: ") +
+      backupFileName(byId("backup-name").value) + "_" + new Date().toISOString().slice(0,10) + ".json";
+  }
+  byId("backup-save").addEventListener("click",() => {
+    clearBackup();
+    byId("backup-name-box").hidden = false;
+    backupNameNote();
+    byId("backup-name").focus();
+    byId("backup-name").select();
+  });
+  byId("backup-name").addEventListener("input",backupNameNote);
+  byId("backup-name-cancel").addEventListener("click",() => {
+    byId("backup-name-box").hidden = true;
+    byId("backup-save").focus();
+  });
+  byId("backup-name-box").addEventListener("submit",event => {
+    event.preventDefault();
+    let backup;
+    try{
+      const saved = localStorage.getItem(storageKey);
+      backup = data.makeBackup(saved !== null ? JSON.parse(saved) : library,localStorage);
+    }catch{
+      libraryStatus.textContent = t("バックアップを作れませんでした。");
+      return;
+    }
+    const name = byId("backup-name").value.trim();
+    const blob = new Blob([JSON.stringify(backup,null,1)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const anchor = el("a");
+    anchor.href = url;
+    anchor.download = backupFileName(name) + "_" + backup.savedAt.slice(0,10) + ".json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+    try{ localStorage.setItem(backupNameKey,name); }catch{}
+    byId("backup-name-box").hidden = true;
+    libraryStatus.textContent = ui(backup.decks.length + "個のデッキを「" + anchor.download + "」に保存しました。",
+      backup.decks.length + " deck(s) were saved to " + anchor.download + ".");
+  });
+  byId("backup-file").addEventListener("change",async event => {
+    const sequence = ++backupSequence;
+    const file = event.target.files[0];
+    stagedBackup = null;
+    byId("backup-preview").hidden = true;
+    if(!file) return;
+    try{
+      if(file.size > 3000000) throw new Error(t("3MB以下のバックアップファイルを選んでください。"));
+      const entries = data.readBackup(await file.text());
+      if(sequence !== backupSequence) return;
+      const saved = localStorage.getItem(storageKey);
+      const current = data.normalizeLibrary(saved !== null ? JSON.parse(saved) : library);
+      const fresh = entries.filter(entry => !current.decks.some(row => data.sameDeck(row.deck,entry.deck))).length;
+      if(!fresh){
+        clearBackup();
+        libraryStatus.textContent = t("バックアップのデッキはすべて保存済みです。");
+        return;
+      }
+      stagedBackup = entries;
+      libraryStatus.textContent = "";
+      byId("backup-info").textContent = ui(fresh + "個のデッキを追加します。" + (entries.length - fresh ? "（保存済みの" + (entries.length - fresh) + "個は飛ばします）" : "") + "今のデッキはそのまま残ります。",
+        fresh + " deck(s) will be added." + (entries.length - fresh ? " (" + (entries.length - fresh) + " already saved will be skipped)" : "") + " Your current decks stay as they are.");
+      byId("backup-preview").hidden = false;
+    }catch(error){
+      if(sequence !== backupSequence) return;
+      clearBackup();
+      libraryStatus.textContent = error.message || t("バックアップファイルを読めませんでした。");
+    }
+  });
+  byId("backup-apply").addEventListener("click",async () => {
+    const entries = stagedBackup;
+    if(!entries) return;
+    cancelDelete();
+    clearBackup();
+    let result = null;
+    const ok = await updateLibrary(next => {
+      result = data.restoreBackup(next,entries,localStorage,makeId);
+      next.decks = result.library.decks;
+      return result.library.activeId;
+    },"");
+    if(ok && result && libraryStatus.textContent === ""){
+      libraryStatus.textContent = ui(result.added + "個のデッキを戻しました。" + (result.skipped ? "（保存済みの" + result.skipped + "個は飛ばしました）" : ""),
+        result.added + " deck(s) restored." + (result.skipped ? " (" + result.skipped + " already saved were skipped)" : ""));
+    }
+  });
+  byId("backup-cancel").addEventListener("click",clearBackup);
 
   let initial;
   try{
-    const saved = localStorage.getItem(storageKey);
-    initial = data.restoreLibrary(saved, saved === null ? localStorage.getItem(legacyKey) : null, makeId);
-    if(saved === null) localStorage.setItem(storageKey,JSON.stringify(initial));
+    initial = data.readBrowserLibrary(localStorage,makeId);
   }catch{
     libraryStatus.textContent = t("保存したデッキを開けませんでした。ブラウザの保存設定も確認してください。");
     initial ||= data.restoreLibrary(null,null,makeId);
   }
-  openLibrary(initial,initial.activeId);
+  const requested = new URLSearchParams(location.search).get("deck");
+  openLibrary(initial,requested || initial.activeId);
+  function openLegacyPractice(){
+    if(location.hash !== "#practice-title") return false;
+    location.replace(byId("deck-practice-link").href);
+    return true;
+  }
+  if(openLegacyPractice()) return;
+  window.addEventListener("hashchange",openLegacyPractice);
   byId("deck-library").hidden = false;
   window.addEventListener("storage",event => {
     if(event.key !== storageKey || !event.newValue) return;

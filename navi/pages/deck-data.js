@@ -2,6 +2,8 @@
   "use strict";
 
   const limit = 60;
+  const storageKey = "ryotei-deck-library-v2";
+  const legacyKey = "ryotei-deck-v1";
   const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   const columns = ["id","name","set","number","image","count"];
   const fileHeader = ["ryotei-deck","1"];
@@ -57,6 +59,31 @@
     const deck = legacy === null ? {title:"マイデッキ",cards:[]} : normalize(JSON.parse(legacy));
     const id = makeId();
     return normalizeLibrary({activeId:id,decks:[{id,deck}]});
+  }
+
+  function makeId(){
+    if(root.crypto.randomUUID) return root.crypto.randomUUID();
+    // randomUUID is unavailable on ordinary HTTP previews on a local network.
+    const bytes = root.crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes,value => value.toString(16).padStart(2,"0")).join("");
+    return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+  }
+
+  function readBrowserLibrary(storage,makeId){
+    const saved = storage.getItem(storageKey);
+    const library = restoreLibrary(saved,saved === null ? storage.getItem(legacyKey) : null,makeId);
+    if(saved === null){
+      try{storage.setItem(storageKey,JSON.stringify(library));}catch{}
+    }
+    return library;
+  }
+
+  function linkDeckTools(document,deckId){
+    for(const link of document.querySelectorAll("[data-deck-link]")){
+      link.href = link.getAttribute("href").split("?")[0] + "?" + new URLSearchParams({deck:deckId});
+    }
   }
 
   function shield(value){
@@ -154,5 +181,80 @@
     else table[target].push(card);
   }
 
-  root.RYOTEI_DECK = {idPattern,limit,normalize,normalizeLibrary,restoreLibrary,serialize,deserialize,shuffle,createTable,copyTable,move};
+  // ----- whole-library backup: every deck plus the unit prices typed on the cost page -----
+  const backupFormat = "ryotei-deck-backup";
+  const pricePrefix = "ryotei-deck-cost-v1:";
+  const maxBackupDecks = 200;
+
+  function deckPrices(storage,deckId){
+    const prices = {};
+    const prefix = pricePrefix + deckId + ":";
+    for(let i = 0; i < storage.length; i++){
+      const key = storage.key(i);
+      if(!key || !key.startsWith(prefix)) continue;
+      try{ prices[key.slice(prefix.length)] = JSON.parse(storage.getItem(key)); }catch{}
+    }
+    return prices;
+  }
+
+  function makeBackup(library,storage,now = new Date()){
+    const valid = normalizeLibrary(library);
+    return {format:backupFormat,version:1,savedAt:now.toISOString(),
+      decks:valid.decks.map(entry => ({deck:entry.deck,prices:deckPrices(storage,entry.id)}))};
+  }
+
+  function validPriceKey(key){
+    return key === "fallback" || idPattern.test(key);
+  }
+
+  function validPriceValue(value){
+    if(Number.isSafeInteger(value)) return value >= 0 && value <= 1000000000;
+    if(!value || typeof value !== "object" || Array.isArray(value)) return false;
+    return JSON.stringify(value).length <= 2000 && Number.isSafeInteger(value.price) && value.price > 0 && value.price <= 1000000000;
+  }
+
+  function readBackup(text){
+    let file;
+    try{ file = JSON.parse(String(text).replace(/^\uFEFF/,"")); }
+    catch{ fail("バックアップファイルを読めませんでした。"); }
+    if(!file || file.format !== backupFormat) fail("りょていナビのバックアップファイルではありません。");
+    if(file.version !== 1) fail("このバックアップファイルの版には対応していません。");
+    if(!Array.isArray(file.decks) || !file.decks.length) fail("バックアップにデッキが入っていません。");
+    if(file.decks.length > maxBackupDecks) fail("一度に戻せるデッキは" + maxBackupDecks + "個までです。");
+    return file.decks.map(entry => {
+      const deck = normalize(entry?.deck);
+      const prices = {};
+      const raw = entry?.prices && typeof entry.prices === "object" && !Array.isArray(entry.prices) ? entry.prices : {};
+      for(const [key,value] of Object.entries(raw)){
+        if(validPriceKey(key) && validPriceValue(value)) prices[key.toLowerCase()] = value;
+      }
+      return {deck,prices};
+    });
+  }
+
+  function sameDeck(a,b){
+    if(a.title !== b.title || a.cards.length !== b.cards.length) return false;
+    const counts = new Map(a.cards.map(card => [card.id,card.count]));
+    return b.cards.every(card => counts.get(card.id) === card.count);
+  }
+
+  // adds the backup's decks next to the saved ones (nothing is replaced); identical decks are skipped
+  function restoreBackup(library,entries,storage,makeIdFn){
+    const next = normalizeLibrary(library);
+    let added = 0, skipped = 0, lastId = null;
+    for(const entry of entries){
+      if(next.decks.some(saved => sameDeck(saved.deck,entry.deck))){ skipped++; continue; }
+      const id = makeIdFn();
+      next.decks.push({id,deck:entry.deck});
+      for(const [key,value] of Object.entries(entry.prices)){
+        try{ storage.setItem(pricePrefix + id + ":" + key,JSON.stringify(value)); }catch{}
+      }
+      added++;
+      lastId = id;
+    }
+    if(lastId) next.activeId = lastId;
+    return {library:next,added,skipped};
+  }
+
+  root.RYOTEI_DECK = {makeBackup,readBackup,restoreBackup,sameDeck,idPattern,limit,storageKey,makeId,readBrowserLibrary,linkDeckTools,normalize,normalizeLibrary,restoreLibrary,serialize,deserialize,shuffle,createTable,copyTable,move};
 })(typeof window === "undefined" ? globalThis : window);
