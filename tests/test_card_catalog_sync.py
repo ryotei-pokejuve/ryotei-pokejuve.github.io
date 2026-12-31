@@ -95,6 +95,19 @@ class CatalogSyncTest(unittest.TestCase):
         self.assertEqual([card["card_number"] for card in rolls[0]["cards"]], ["001"])
         self.assertEqual(sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None), [])
 
+    def test_promo_set_marker_is_preserved_as_the_collector_number(self):
+        self.entry.update(type="promo", code="M-P")
+        self.detail.update(type="promo", code="M-P")
+        self.detail["cards"][1] = {
+            "language": "ja", "name": "パラダイスリゾート", "number": {"short": "Ｍ－Ｐ"},
+            "released": self.entry["released"],
+        }
+        self.card["released"] = self.entry["released"]
+        release = sync.get_releases(self.fetch, sync.DEFAULT_SINCE, None,
+                                    product_since=sync.PRODUCT_SINCE)[0]
+        self.assertEqual([card["card_number"] for card in release["cards"]], ["001", "M-P"])
+        self.assertNotIn("set_order", release["cards"][1])
+
     def test_metadata_only_preview(self):
         self.entry["cardCount"] = self.detail["cardCount"] = 0
         self.detail["cards"] = []

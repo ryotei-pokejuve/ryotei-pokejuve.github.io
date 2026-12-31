@@ -26,7 +26,8 @@ SUPPORTED_PRODUCTS = {"expansion", "special_expansion", "deck", "promo"}
 EXPANSION_TYPES = {"expansion", "special_expansion"}
 SET_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,23}")
 SET_SLUG = re.compile(r"japanese/[a-z0-9][a-z0-9-]*")
-COLLECTOR_NUMBER = re.compile(r"[A-Za-z0-9]{1,16}")
+# Some unnumbered promos print only the set marker, such as M-P.
+COLLECTOR_NUMBER = re.compile(r"(?:[A-Z0-9]{1,16}|[A-Z0-9]{1,14}-P)")
 CARD_CORPUS_PICTURE_ID = re.compile(r"[a-f0-9]{32}")
 CARD_CORPUS_IMAGE_ROOT = "https://img.cardcorpus.com/s1/480/"
 CARD_CORPUS_IMAGE_NOTE = "CardCorpus CDN (direct display)"
