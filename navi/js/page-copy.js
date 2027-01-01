@@ -661,7 +661,7 @@ HISTORYを読み込んでいます……|Loading the site history…
     if(!main)return;
     const label=document.createElement("label");
     label.className="page-language";
-    label.append("Language ");
+    label.append(language.text("表示言語","Display language") + " ");
     const select=document.createElement("select");
     select.replaceChildren(...language.codes.map(code=>new Option(language.names[code],code)));
     select.value=language.current();

@@ -48,7 +48,8 @@
     const code=current();
     if(code==="ja")return japanese;
     const index=keys.indexOf(japanese);
-    return index<0?english:languages[code][index+1]||english;
+    const shared=index<0?undefined:languages[code][index+1];
+    return shared || root.RN_LOCALE_COPY?.(code,japanese) || english;
   }
   function save(code){
     if(!Object.hasOwn(languages,code))return false;

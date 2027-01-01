@@ -35,13 +35,15 @@
   const share = byId("odds-share"), shareField = byId("odds-link-field"), shareLink = byId("odds-link");
   const shareStatus = byId("odds-share-status");
   const url = new URL(location.href);
-  const percent = new Intl.NumberFormat(document.documentElement.lang,{style:"percent",minimumFractionDigits:2,maximumFractionDigits:2});
+  const locale = root.RN_LANG.current();
+  const percent = new Intl.NumberFormat(locale,{style:"percent",minimumFractionDigits:2,maximumFractionDigits:2});
+  const integer = new Intl.NumberFormat(locale);
   let entries = [], settings = null;
 
   function format(value){
     if(value === null) return "—";
-    if(value > 0 && value < 0.00005) return ui("0.01%未満","<0.01%");
-    if(value < 1 && value > 0.99995) return ui("99.99%超",">99.99%");
+    if(value > 0 && value < 0.00005) return "<" + percent.format(0.0001);
+    if(value < 1 && value > 0.99995) return ">" + percent.format(0.9999);
     return percent.format(value);
   }
 
@@ -51,7 +53,7 @@
     if(count === current) row.dataset.current = "";
     const heading = document.createElement("th");
     heading.scope = "row";
-    heading.textContent = ui(count + "枚",count + (count === 1 ? " copy" : " copies"));
+    heading.textContent = integer.format(count);
     row.append(heading);
     for(const value of [values.hit,values.anyPrize]){
       const cell = row.insertCell();
@@ -106,7 +108,7 @@
     copies.value = 0;
     if(drawn.valueAsNumber > total.valueAsNumber) drawn.value = total.value;
     for(const card of entry.deck.cards){
-      cardPicker.add(new Option([card.name,card.set,card.number,ui(card.count + "枚",card.count + " copies")].filter(Boolean).join(" · "),card.id));
+      cardPicker.add(new Option([card.name,card.set,card.number,"×" + integer.format(card.count)].filter(Boolean).join(" · "),card.id));
     }
     render();
   }
