@@ -44,6 +44,9 @@ def date_label(value: str) -> str:
 
 
 def head(title: str, description: str, path: str) -> str:
+    comparison = path == "/packs/sv2a.html"
+    feature_css = '<link rel="stylesheet" href="/navi/css/pack-comparison.css?v=1">\n' if comparison else ""
+    page_copy = 5 if comparison else 1
     return f"""<!doctype html>
 {MARKER}
 <html lang="ja" data-theme="digital" data-navi-page>
@@ -62,8 +65,8 @@ def head(title: str, description: str, path: str) -> str:
 <link rel="stylesheet" href="/navi/css/themes.css?v=15">
 <link rel="stylesheet" href="/navi/css/discovery.css?v=1">
 <link rel="stylesheet" href="/navi/css/shop-links.css?v=3">
-<script defer src="/navi/js/languages.js?v=2"></script>
-<script defer src="/navi/js/page-copy.js?v=1"></script>
+{feature_css}<script defer src="/navi/js/languages.js?v=2"></script>
+<script defer src="/navi/js/page-copy.js?v={page_copy}"></script>
 <script defer src="/navi/js/shop-links.js?v=13"></script>
 <script defer src="/navi/js/discovery.js?v=2"></script>
 <script defer src="/navi/js/analytics.js?v=3"></script>
@@ -99,6 +102,45 @@ def card_row(row: list, prefixes: list[str]) -> str:
     )
 
 
+def pikachu_151_comparison(rows: list) -> str:
+    card = next((row for row in rows if row[1] == "ピカチュウ" and row[3] in {"025", "025/165"}), None)
+    if not card:
+        return ""
+    # CardCorpus Pokémon Card 151, 025/165. Use each finish's own front image.
+    finishes = [
+        ("通常版", "文字欄の背景にボール柄がありません。", "6599421a2c5f4570cd06d2f5be8c46e4"),
+        ("モンスターボール柄ミラー", "ボール柄があり、上半分に「M」がありません。", "5483522b64517b8383c024bffe77d194"),
+        ("マスターボール柄ミラー", "ボール柄の上半分に「M」があります。", "8afa138f977d624d4705b60b106c25dc"),
+    ]
+    figures = []
+    for name, clue, picture in finishes:
+        picture_base = "https://img.cardcorpus.com/s1/"
+        thumbnail = f"{picture_base}480/{picture}.avif"
+        full = f"{picture_base}960/{picture}.avif"
+        zoom = f"{name}の画像を拡大"
+        figures.append(f"""<figure>
+<a href="{full}" aria-label="{zoom}"><img src="{thumbnail}" alt="" width="240" height="336" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>
+<figcaption><strong>{name}</strong><small>{clue}</small></figcaption>
+</figure>""")
+    gallery = "\n".join(figures)
+    detail = "/navi/pages/card.html?" + urlencode({"id": card[0]})
+    rush = "https://cardrush.media/pokemon/buying_prices?" + urlencode({"name": "ピカチュウ", "model_number": "025/165"})
+    hare = "https://www.hare2buy.com/product-list?" + urlencode({"keyword": "ピカチュウ 025/165"})
+    return f"""<section id="pikachu-finishes" class="catalog-panel pack-comparison" aria-labelledby="pikachu-finishes-title">
+<h2 id="pikachu-finishes-title">ピカチュウ 025/165の加工違い</h2>
+<p>3種類とも左下の型番は <strong>SV2a 025/165</strong> です。イラストの下にある文字欄のボール柄を見比べてください。画像を押すと拡大できます。</p>
+<div class="finish-gallery">{gallery}</div>
+<p>店の買取表では、画像や商品名を見て、手元のカードと同じ加工の行を選んでください。柄が見えにくいときは、カードを光にかざして角度を変えると確認しやすくなります。</p>
+<div class="finish-links">
+<a href="{esc(detail)}" class="action-link">図鑑でピカチュウの詳細を見る</a>
+<a href="{esc(rush)}">カードラッシュの買取表</a>
+<a href="{esc(hare)}">晴れる屋2の買取表</a>
+</div>
+<p class="finish-credit">画像出典 <a href="https://pennysleeve.app/sets/japanese/pokemon-card-151/025">CardCorpus</a></p>
+</section>
+"""
+
+
 def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
     slug = pack_slug(group)
     name, code = group["name"], group["code"]
@@ -109,11 +151,16 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
     rarity_html = "".join(f'<span>{esc(rarity)} {count}件</span>' for rarity, count in rarities.most_common())
     live_link = "/navi/pages/pack.html?" + urlencode({"set": code}) if code else "/navi/pages/search.html"
     extra_link = ""
+    comparison = ""
     if code.upper() == "M7":
         live_link = "/navi/pages/pack-m7.html"
         extra_link = ' <a href="/navi/pages/aura-seeker-lucario-guide.html">メガルカリオZex 4種の違い</a>'
     elif code.upper() == "SV2A":
+        comparison = pikachu_151_comparison(rows)
         extra_link = ' <a href="/navi/pages/pikachu-151-guide.html">日本語版と海外版の違い</a>'
+        if comparison:
+            description += "ピカチュウ025/165の通常版・モンスターボール柄・マスターボール柄を画像で比較できます。"
+            extra_link = ' <a href="#pikachu-finishes">ピカチュウの加工違いを比較</a>' + extra_link
     lead = f"""<header class="catalog-heading">
 <p class="eyebrow">{esc(group.get("series"))}</p>
 <h1>{esc(label)} 収録カード一覧</h1>
@@ -123,7 +170,7 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
 <a class="action-link" href="{esc(live_link)}">ナビのパック図鑑で見る</a>{extra_link}
 <div data-shop-kind="packs" data-shop-name="{esc(name)}" data-shop-code="{esc(code)}"></div>
 </header>
-<section class="catalog-panel" aria-labelledby="cards-title">
+{comparison}<section class="catalog-panel" aria-labelledby="cards-title">
 <div class="filter-heading"><h2 id="cards-title">収録カード</h2><label class="filter-label">カード名・型番・レアリティで絞り込み<input type="search" data-catalog-filter disabled placeholder="例：ピカチュウ、173、AR"></label></div>
 <p class="result-count" data-catalog-count role="status">{len(rows):,}件</p>
 <ul class="catalog-grid">

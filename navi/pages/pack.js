@@ -5,6 +5,8 @@
   const root = document.querySelector(".pack-shell");
   const initial = new URLSearchParams(location.search);
   const setCode = (root.dataset.pack || initial.get("set") || "").trim().toUpperCase();
+  const comparison = document.getElementById("pack-pikachu-finishes");
+  if(comparison) comparison.hidden = setCode !== "SV2A";
   const market = window.MARKET;
   const corpus = window.CARD_CORPUS;
   const byId = id => document.getElementById(id);

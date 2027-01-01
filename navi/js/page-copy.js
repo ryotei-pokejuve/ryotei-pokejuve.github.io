@@ -606,6 +606,24 @@ HISTORYを読み込んでいます……|Loading the site history…
 ポケモンカード 収録パック一覧・発売日｜りょていナビ|Pokémon TCG Sets and Release Dates — Ryotei NAVI
 例：SV2a、151、MEGA|e.g. SV2a, 151, MEGA
 購入先を探す|Where to buy
+ピカチュウの加工違いを比較|Compare Pikachu finishes
+ピカチュウ 025/165の加工違い|Pikachu 025/165 card finishes
+3種類とも左下の型番は|All three versions show
+です。イラストの下にある文字欄のボール柄を見比べてください。画像を押すと拡大できます。|at the lower left. Look for the ball pattern in the text area below the artwork. Tap an image to enlarge it.
+通常版|Standard
+モンスターボール柄ミラー|Poké Ball reverse holo
+マスターボール柄ミラー|Master Ball reverse holo
+文字欄の背景にボール柄がありません。|No ball pattern behind the text.
+ボール柄があり、上半分に「M」がありません。|The ball pattern has no M in its upper half.
+ボール柄の上半分に「M」があります。|Look for the M in the upper half of the ball pattern.
+通常版の画像を拡大|Enlarge the standard card image
+モンスターボール柄ミラーの画像を拡大|Enlarge the Poké Ball reverse holo image
+マスターボール柄ミラーの画像を拡大|Enlarge the Master Ball reverse holo image
+店の買取表では、画像や商品名を見て、手元のカードと同じ加工の行を選んでください。柄が見えにくいときは、カードを光にかざして角度を変えると確認しやすくなります。|On each buylist, use the product name or image to find the same finish as your card. If the pattern is faint, tilt the card under a light.
+図鑑でピカチュウの詳細を見る|View Pikachu in the catalog
+カードラッシュの買取表|Card Rush buylist
+晴れる屋2の買取表|Hareruya 2 buylist
+画像出典|Image source
 初手確率|Opening Hand Odds
 初手確率・サイド落ち計算|Opening Hand and Prize Odds
 ポケカ初手確率・サイド落ち計算ツール｜りょていナビ|Pokémon TCG Opening Hand and Prize Odds — Ryotei NAVI
