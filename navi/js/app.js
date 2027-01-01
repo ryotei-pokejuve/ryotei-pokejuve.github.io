@@ -1047,7 +1047,7 @@
     const overseas = Boolean(binderSource.edition);
     const mode = $("q-mode").value;
     $("q-text-wrap").hidden = overseas || !(mode === "card" || mode === "illustrator");
-    $("q-text").placeholder = t(mode === "illustrator" ? "例: Mitsuhiro Arita" : "例: ピカチュウ");
+    $("q-text").placeholder = mode === "illustrator" ? t("例: Mitsuhiro Arita") : "ピカチュウ / Pikachu / Dracaufeu";
     $("q-series-wrap").hidden = overseas || mode !== "series";
     $("q-pack-wrap").hidden = overseas || mode !== "pack";
   }

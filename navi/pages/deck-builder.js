@@ -198,7 +198,8 @@
     }
     note.textContent = t("検索中…");
     try{
-      const rows = await market.searchCardsV6({query,limit,offset});
+      const japaneseQuery = window.RN_POKEMON_NAMES?.japaneseQuery(query) ?? query;
+      const rows = await market.searchCardsV6({query:japaneseQuery,limit,offset});
       if(seq !== searchSequence) return;
       results.replaceChildren(...rows.map(row=>{
         const card = cardInfo(row);

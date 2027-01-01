@@ -56,7 +56,9 @@
   };
 
   function search(query){
-    const q = normalize(query.text);
+    const text = query.mode === "card" && root.RN_POKEMON_NAMES
+      ? root.RN_POKEMON_NAMES.japaneseQuery(query.text) : query.text;
+    const q = normalize(text);
     let list = db.cards;
     if(query.mode === "series" && query.series) list = list.filter(c => c.set.series === query.series);
     if(query.mode === "pack" && query.pack !== "") list = db.sets[Number(query.pack)]?.cards || [];

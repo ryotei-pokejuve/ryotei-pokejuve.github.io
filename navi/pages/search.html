@@ -54,7 +54,7 @@
 
       <label class="search-control" id="name-search-wrap">
         <span>カード名・カード番号</span>
-        <input id="search-input" type="search" placeholder="例: ピカチュウ、173/165" autocomplete="off">
+        <input id="search-input" type="search" placeholder="ピカチュウ / Pikachu / 173/165" autocomplete="off">
       </label>
 
 
@@ -202,6 +202,8 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" integrity="sha256-7ABBdtEBrsd67vJmqhyUQRKH/iA5xl6l9scvXhSzhH0=" crossorigin="anonymous"></script>
+<script src="../js/pokemon-name-data.js?v=1"></script>
+<script src="../js/pokemon-name-search.js?v=1"></script>
 <script src="../../market.js"></script>
 <script>
 (function(){
@@ -749,7 +751,7 @@
     els.error.style.display = "none";
 
     MARKET.searchCardsV6({
-      query: state.query,
+      query: window.RN_POKEMON_NAMES?.japaneseQuery(state.query) ?? state.query,
       rarity: state.rarity || null,
       setId: state.setId || null,
       seriesName: state.mode === "pack" ? null : (state.seriesName || null),
