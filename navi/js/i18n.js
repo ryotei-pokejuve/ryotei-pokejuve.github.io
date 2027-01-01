@@ -69,6 +69,7 @@
     "海外版カード図鑑":"International Card Catalog",
     "日本語版と海外版の違い":"Japanese vs. international prints",
     "デッキ作成":"Deck Builder",
+    "採用率・費用見積もり":"Card Usage and Deck Cost",
     "カードガイド一覧":"Card Guides",
     "海外版カードデータ：":"International card data by ",
     "メニューへ もどる":"Back to main menu",
