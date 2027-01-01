@@ -606,6 +606,30 @@ HISTORYを読み込んでいます……|Loading the site history…
 ポケモンカード 収録パック一覧・発売日｜りょていナビ|Pokémon TCG Sets and Release Dates — Ryotei NAVI
 例：SV2a、151、MEGA|e.g. SV2a, 151, MEGA
 購入先を探す|Where to buy
+初手確率|Opening Hand Odds
+初手確率・サイド落ち計算|Opening Hand and Prize Odds
+ポケカ初手確率・サイド落ち計算ツール｜りょていナビ|Pokémon TCG Opening Hand and Prize Odds — Ryotei NAVI
+ポケカの初手確率・サイド落ち計算|Pokémon TCG Opening Hand and Prize Odds
+狙ったカードが初手に来る確率を調べます。初手の7枚だけなら「引く枚数」を7にし、最初のドローまで見るなら8にします。|Find the chance of drawing a specific card. Set cards drawn to 7 for your opening hand or 8 to include your first draw.
+計算条件|Calculator settings
+マイデッキから選ぶ|Use a saved deck
+採用枚数を読み込むカード|Import the copy count for this card
+デッキ枚数|Deck size
+狙ったカードの採用枚数|Copies of the target card
+引く枚数|Cards drawn
+計算条件のリンクをコピー|Copy settings link
+計算条件のリンク|Settings link
+計算結果|Results
+1枚以上引く|Draw at least one
+1枚も引かない|Draw none
+1枚以上サイド落ち|At least one copy prized
+採用したカードがすべてサイド落ち|All copies prized
+カードを戻さずに引く確率です。サイド落ちはシャッフル直後のデッキから6枚を置く確率として計算します。引き直しやカードの効果は計算に含めません。|Cards are drawn without replacement. Prize odds use six cards from the shuffled deck. Mulligans and card effects are excluded.
+採用枚数を比べる|Compare copy counts
+採用枚数|Copies
+一人回しで初手を1万回検証|10,000 opening hands tested in solo practice
+無料ツール一覧|Free tools
+計算にはJavaScriptが必要です。60枚に4枚採用したカードを初手7枚で1枚以上引く確率は約39.95%です。|The calculator requires JavaScript. With four copies in a 60-card deck, the chance of drawing at least one in seven cards is about 39.95%.
 `.trim().split("\n").map(line=>{const boundary=line.indexOf("|");return [line.slice(0,boundary),line.slice(boundary+1)];}));
   function text(japanese){return language.text(japanese,copy.get(japanese)||japanese);}
   window.RN_PAGE_TEXT=text;

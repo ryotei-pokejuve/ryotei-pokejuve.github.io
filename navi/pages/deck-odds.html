@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja" data-navi-page>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ポケカ初手確率・サイド落ち計算ツール｜りょていナビ</title>
+  <meta name="description" content="ポケカの初手7枚やサイド6枚に狙ったカードが入る確率を無料で計算。1〜4枚採用を比較し、マイデッキの採用枚数も読み込めます。">
+  <link rel="canonical" href="https://ryotei.blog/navi/pages/deck-odds.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ポケカ初手確率・サイド落ち計算ツール｜りょていナビ">
+  <meta property="og:description" content="初手に来る確率とサイド落ちを比べられるポケカの無料ツールです。">
+  <meta property="og:url" content="https://ryotei.blog/navi/pages/deck-odds.html">
+  <meta property="og:image" content="https://ryotei.blog/navi/assets/ryotei.png">
+  <link rel="icon" href="../assets/ryotei.png">
+  <link rel="stylesheet" href="deck.css?v=14">
+  <link rel="stylesheet" href="../css/themes.css?v=15">
+  <link rel="stylesheet" href="../css/navi-page.css?v=15">
+  <link rel="stylesheet" href="deck-odds.css?v=1">
+  <script src="../js/languages.js?v=2"></script>
+  <script src="../js/page-copy.js?v=3"></script>
+  <script src="../js/navi-page.js?v=20"></script>
+  <script defer src="deck-data.js?v=7"></script>
+  <script defer src="deck-odds.js?v=1"></script>
+</head>
+<body>
+<main class="deck-shell odds-shell">
+  <nav class="actions deck-nav" aria-label="デッキのツール">
+    <a href="/" data-navi-top>トップ</a>
+    <a href="deck.html" data-odds-deck-link>デッキ作成</a>
+    <a href="deck-practice.html" data-odds-deck-link>一人回し</a>
+    <a href="deck-odds.html" aria-current="page">初手確率</a>
+  </nav>
+  <h1>ポケカの初手確率・サイド落ち計算</h1>
+  <p>狙ったカードが初手に来る確率を調べます。初手の7枚だけなら「引く枚数」を7にし、最初のドローまで見るなら8にします。</p>
+  <noscript><p>計算にはJavaScriptが必要です。60枚に4枚採用したカードを初手7枚で1枚以上引く確率は約39.95%です。</p></noscript>
+  <div class="odds-layout">
+    <section class="panel" aria-labelledby="odds-input-title">
+      <h2 id="odds-input-title">計算条件</h2>
+      <div id="odds-library" class="odds-library" hidden>
+        <label>マイデッキから選ぶ<select id="odds-deck"></select></label>
+        <label>採用枚数を読み込むカード<select id="odds-card" disabled></select></label>
+      </div>
+      <form id="odds-form">
+        <div class="odds-fields">
+          <label>デッキ枚数<input id="odds-total" type="number" min="7" max="60" step="1" value="60" inputmode="numeric" required></label>
+          <label>狙ったカードの採用枚数<input id="odds-copies" type="number" min="0" max="60" step="1" value="4" inputmode="numeric" required></label>
+          <label>引く枚数<input id="odds-drawn" type="number" min="1" max="60" step="1" value="7" inputmode="numeric" required></label>
+        </div>
+      </form>
+      <p id="odds-message" class="notice" role="status"></p>
+      <div class="odds-share">
+        <button id="odds-share" type="button" disabled>計算条件のリンクをコピー</button>
+        <label id="odds-link-field" hidden>計算条件のリンク<input id="odds-link" type="url" readonly></label>
+        <p id="odds-share-status" class="notice" role="status"></p>
+      </div>
+    </section>
+    <section class="panel odds-results" aria-labelledby="odds-results-title">
+      <h2 id="odds-results-title">計算結果</h2>
+      <dl id="odds-results" class="odds-metrics">
+        <div><dt>1枚以上引く</dt><dd id="odds-hit">—</dd></div>
+        <div><dt>1枚も引かない</dt><dd id="odds-miss">—</dd></div>
+        <div><dt>1枚以上サイド落ち</dt><dd id="odds-prize">—</dd></div>
+        <div><dt>採用したカードがすべてサイド落ち</dt><dd id="odds-all-prized">—</dd></div>
+      </dl>
+      <p class="notice">カードを戻さずに引く確率です。サイド落ちはシャッフル直後のデッキから6枚を置く確率として計算します。引き直しやカードの効果は計算に含めません。</p>
+    </section>
+  </div>
+  <section id="odds-comparison" class="panel odds-comparison" aria-labelledby="odds-comparison-title" hidden>
+    <h2 id="odds-comparison-title">採用枚数を比べる</h2>
+    <table class="odds-table">
+      <thead><tr><th scope="col">採用枚数</th><th scope="col">1枚以上引く</th><th scope="col">1枚以上サイド落ち</th></tr></thead>
+      <tbody id="odds-compare-rows"></tbody>
+    </table>
+  </section>
+  <footer><a href="solo-practice-opening-hand-guide.html">一人回しで初手を1万回検証</a> · <a href="/tools.html">無料ツール一覧</a></footer>
+</main>
+</body>
+</html>

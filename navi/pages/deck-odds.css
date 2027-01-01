@@ -1,0 +1,23 @@
+.odds-shell>p{max-width:49rem}
+.odds-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px;align-items:start}
+.odds-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.odds-fields label{font-size:.9rem}
+.odds-fields input,.odds-library select,.odds-share input{width:100%}
+.odds-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.odds-library[hidden]{display:none}
+.odds-library select{text-overflow:ellipsis}
+.odds-share,.odds-comparison{margin-top:12px}
+.odds-share label{margin-top:8px}
+.odds-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.odds-metrics>div{border:1px solid var(--line);padding:10px 12px;background:var(--bg2)}
+.odds-metrics dt{font-size:.87rem;color:var(--ink)}
+.odds-metrics dd{margin:3px 0 0;color:var(--ink);font-size:clamp(1.35rem,5vw,2rem);font-weight:750;font-variant-numeric:tabular-nums}
+.odds-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.odds-table :is(th,td){padding:8px 5px;border-bottom:1px solid var(--line);text-align:start}
+.odds-table td{text-align:end}
+.odds-table thead th:not(:first-child){text-align:end}
+.odds-table tr[data-current]{background:var(--menu-hover)}
+.odds-table meter{width:100%;height:8px;display:block;margin-top:4px;accent-color:var(--accent)}
+.odds-table meter::-webkit-meter-optimum-value{background:var(--accent)}
+@media(max-width:750px){.odds-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.odds-library{grid-template-columns:minmax(0,1fr)}.odds-table{font-size:.85rem}.odds-metrics>div{padding-inline:8px}}

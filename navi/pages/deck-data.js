@@ -256,5 +256,5 @@
     return {library:next,added,skipped};
   }
 
-  root.RYOTEI_DECK = {makeBackup,readBackup,restoreBackup,sameDeck,idPattern,limit,storageKey,makeId,readBrowserLibrary,linkDeckTools,normalize,normalizeLibrary,restoreLibrary,serialize,deserialize,shuffle,createTable,copyTable,move};
+  root.RYOTEI_DECK = {makeBackup,readBackup,restoreBackup,sameDeck,idPattern,limit,storageKey,legacyKey,makeId,readBrowserLibrary,linkDeckTools,normalize,normalizeLibrary,restoreLibrary,serialize,deserialize,shuffle,createTable,copyTable,move};
 })(typeof window === "undefined" ? globalThis : window);
