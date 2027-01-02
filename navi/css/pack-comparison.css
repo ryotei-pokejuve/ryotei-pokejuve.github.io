@@ -14,3 +14,9 @@
   .finish-gallery strong{font-size:.85rem}
   .finish-gallery small{font-size:.75rem}
 }
+
+.finish-prices{width:100%;max-width:720px;border-collapse:collapse;background:var(--lcd);font-variant-numeric:tabular-nums}
+.finish-prices th,.finish-prices td{padding:7px 9px;border-bottom:1px solid var(--panel-edge);text-align:left}
+.finish-prices td{white-space:nowrap}
+.finish-prices tbody th{font-weight:normal}
+@media(max-width:420px){.finish-prices th,.finish-prices td{padding:6px 4px;font-size:.79rem}}

@@ -45,8 +45,9 @@ def date_label(value: str) -> str:
 
 def head(title: str, description: str, path: str) -> str:
     comparison = path == "/packs/sv2a.html"
-    feature_css = '<link rel="stylesheet" href="/navi/css/pack-comparison.css?v=1">\n' if comparison else ""
-    page_copy = 5 if comparison else 1
+    feature_css = '<link rel="stylesheet" href="/navi/css/pack-comparison.css?v=2">\n' if comparison else ""
+    page_copy = 6 if comparison else 1
+    analytics = 4 if comparison else 3
     return f"""<!doctype html>
 {MARKER}
 <html lang="ja" data-theme="digital" data-navi-page>
@@ -69,7 +70,7 @@ def head(title: str, description: str, path: str) -> str:
 <script defer src="/navi/js/page-copy.js?v={page_copy}"></script>
 <script defer src="/navi/js/shop-links.js?v=13"></script>
 <script defer src="/navi/js/discovery.js?v=2"></script>
-<script defer src="/navi/js/analytics.js?v=3"></script>
+<script defer src="/navi/js/analytics.js?v={analytics}"></script>
 </head>
 <body>
 <main class="discovery">
@@ -136,6 +137,17 @@ def pikachu_151_comparison(rows: list) -> str:
 <a href="{esc(rush)}">カードラッシュの買取表</a>
 <a href="{esc(hare)}">晴れる屋2の買取表</a>
 </div>
+<h3>同じ型番で買取価格がどれくらい違う？</h3>
+<p><time datetime="2027-01-02">2027年1月2日</time>に、2店舗の買取表で型番と加工が一致する行を照合しました。表は確認時点の表示額です。</p>
+<table class="finish-prices">
+<thead><tr><th scope="col">加工</th><th scope="col">カードラッシュ</th><th scope="col">晴れる屋2</th></tr></thead>
+<tbody>
+<tr><th scope="row">通常版</th><td>10円</td><td>該当行なし</td></tr>
+<tr><th scope="row">モンスターボール柄ミラー</th><td>200円</td><td>400円</td></tr>
+<tr><th scope="row">マスターボール柄ミラー</th><td>40,000円</td><td>35,000円</td></tr>
+</tbody>
+</table>
+<p>確認時はモンスターボール柄が晴れる屋2、マスターボール柄がカードラッシュで高い表示でした。売る前に最新の買取表と、状態・送料などの条件を確認してください。</p>
 <p class="finish-credit">画像出典 <a href="https://pennysleeve.app/sets/japanese/pokemon-card-151/025">CardCorpus</a></p>
 </section>
 """
@@ -161,6 +173,10 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
         if comparison:
             description += "ピカチュウ025/165の通常版・モンスターボール柄・マスターボール柄を画像で比較できます。"
             extra_link = ' <a href="#pikachu-finishes">ピカチュウの加工違いを比較</a>' + extra_link
+    purchase_name = name + " 未開封 BOX" if comparison else name
+    purchase = f'<div data-shop-kind="packs" data-shop-name="{esc(purchase_name)}" data-shop-code="{esc(code)}"></div>'
+    in_header = purchase if not comparison else ""
+    after_comparison = f'<section class="catalog-panel" aria-labelledby="purchase-151"><h2 id="purchase-151">ポケモンカード151の未開封BOXを探す</h2><p>販売店の検索結果で、単品カードやバラパックと未開封BOXを見分けてください。</p>{purchase}</section>\n' if comparison else ""
     lead = f"""<header class="catalog-heading">
 <p class="eyebrow">{esc(group.get("series"))}</p>
 <h1>{esc(label)} 収録カード一覧</h1>
@@ -168,9 +184,9 @@ def pack_page(group: dict, rows: list, prefixes: list[str]) -> str:
 <p>カード名・番号・レアリティから探せます。気になるカードを開くと詳細と参考相場を確認できます。</p>
 <div class="rarity-list" aria-label="登録レアリティの内訳">{rarity_html}</div>
 <a class="action-link" href="{esc(live_link)}">ナビのパック図鑑で見る</a>{extra_link}
-<div data-shop-kind="packs" data-shop-name="{esc(name)}" data-shop-code="{esc(code)}"></div>
+{in_header}
 </header>
-{comparison}<section class="catalog-panel" aria-labelledby="cards-title">
+{comparison}{after_comparison}<section class="catalog-panel" aria-labelledby="cards-title">
 <div class="filter-heading"><h2 id="cards-title">収録カード</h2><label class="filter-label">カード名・型番・レアリティで絞り込み<input type="search" data-catalog-filter disabled placeholder="例：ピカチュウ、173、AR"></label></div>
 <p class="result-count" data-catalog-count role="status">{len(rows):,}件</p>
 <ul class="catalog-grid">

@@ -325,6 +325,7 @@
     frame.addEventListener("load", () => {
       const doc = frame.contentDocument;
       if(!doc) return;
+      window.RN_ANALYTICS?.watchMerchantLinks?.(doc);
       desc.url = new URL(doc.URL);
       if(current === desc) $("page-open").href = desc.url;
     });

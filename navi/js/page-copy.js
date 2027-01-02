@@ -624,6 +624,13 @@ HISTORYを読み込んでいます……|Loading the site history…
 カードラッシュの買取表|Card Rush buylist
 晴れる屋2の買取表|Hareruya 2 buylist
 画像出典|Image source
+同じ型番で買取価格がどれくらい違う？|How much do buylist prices differ for the same card number?
+に、2店舗の買取表で型番と加工が一致する行を照合しました。表は確認時点の表示額です。|— we checked two stores’ buylists against the card number and finish. The table shows the amounts listed on that date.
+加工|Finish
+該当行なし|No matching listing found
+確認時はモンスターボール柄が晴れる屋2、マスターボール柄がカードラッシュで高い表示でした。売る前に最新の買取表と、状態・送料などの条件を確認してください。|Hareruya 2 listed the higher Poké Ball price, and Card Rush listed the higher Master Ball price. Check current buylists, condition requirements and shipping costs before selling.
+ポケモンカード151の未開封BOXを探す|Find a sealed Pokémon Card 151 booster box
+販売店の検索結果で、単品カードやバラパックと未開封BOXを見分けてください。|Check each listing to distinguish sealed boxes from individual cards and loose packs.
 初手確率|Opening Hand Odds
 初手確率・サイド落ち計算|Opening Hand and Prize Odds
 ポケカ初手確率・サイド落ち計算ツール｜りょていナビ|Pokémon TCG Opening Hand and Prize Odds — Ryotei NAVI
