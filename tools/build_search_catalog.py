@@ -46,7 +46,7 @@ def date_label(value: str) -> str:
 def head(title: str, description: str, path: str) -> str:
     comparison = path == "/packs/sv2a.html"
     feature_css = '<link rel="stylesheet" href="/navi/css/pack-comparison.css?v=2">\n' if comparison else ""
-    page_copy = 6 if comparison else 1
+    page_copy = 7 if comparison else 1
     analytics = 4 if comparison else 3
     return f"""<!doctype html>
 {MARKER}
@@ -148,6 +148,7 @@ def pikachu_151_comparison(rows: list) -> str:
 </tbody>
 </table>
 <p>確認時はモンスターボール柄が晴れる屋2、マスターボール柄がカードラッシュで高い表示でした。売る前に最新の買取表と、状態・送料などの条件を確認してください。</p>
+<p><a href="/navi/pages/supplies.html?category=binders#store-search">カードを保管する用品を探す</a></p>
 <p class="finish-credit">画像出典 <a href="https://pennysleeve.app/sets/japanese/pokemon-card-151/025">CardCorpus</a></p>
 </section>
 """

@@ -160,6 +160,11 @@
   }));
   $("previous").addEventListener("click",()=>{if(page>1){page--;search();}});
   $("next").addEventListener("click",()=>{if(page<pageCount){page++;search();}});
+  const preset = new URLSearchParams(location.search).get("category");
+  if(Object.hasOwn(categories,preset)){
+    $("category").value = preset;
+    if(location.hash === "#store-search")$("store-search").open = true;
+  }
   updateLinks();$("search-button").disabled=false;
   const readyController=new AbortController();
   const readyTimeout=setTimeout(()=>readyController.abort(),8000);

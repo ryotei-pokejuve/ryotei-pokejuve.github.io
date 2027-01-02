@@ -72,6 +72,7 @@
     "採用率・費用見積もり":"Card Usage and Deck Cost",
     "初手確率":"Opening Hand Odds",
     "カードガイド一覧":"Card Guides",
+    "店舗掲載・協賛のご相談":"Shop listings and sponsorship inquiries",
     "海外版カードデータ：":"International card data by ",
     "メニューへ もどる":"Back to main menu",
     "メニュー":"Menu",

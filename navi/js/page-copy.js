@@ -624,6 +624,12 @@ HISTORYを読み込んでいます……|Loading the site history…
 カードラッシュの買取表|Card Rush buylist
 晴れる屋2の買取表|Hareruya 2 buylist
 画像出典|Image source
+カードショップ・メーカーの方へ|For card shops and manufacturers
+カードショップの掲載、買取サービスの紹介、ポケカ用品の協賛についてご相談いただけます。|Contact us about shop listings, buylist services and sponsorships for Pokémon TCG accessories.
+店舗名または会社名、公式サイト、紹介したいサービスや商品、ご希望の掲載時期を添えて、運営者のXへご連絡ください。|Include your shop or company name, official website, product or service and preferred timing when you contact the site owner on X.
+Xで掲載・協賛を相談する|Discuss listings or sponsorships on X
+掲載内容や費用は個別にご相談します。協賛の掲載箇所には「PR」または「広告」を表示します。|Placement and fees are discussed individually. Sponsored placements are labeled as ads.
+カードを保管する用品を探す|Find supplies to store these cards
 同じ型番で買取価格がどれくらい違う？|How much do buylist prices differ for the same card number?
 に、2店舗の買取表で型番と加工が一致する行を照合しました。表は確認時点の表示額です。|— we checked two stores’ buylists against the card number and finish. The table shows the amounts listed on that date.
 加工|Finish
